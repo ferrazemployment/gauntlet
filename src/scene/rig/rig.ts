@@ -4,6 +4,7 @@ import manifest from '../manifest.json'
 import type {Machine} from '../../interaction/stateMachine'
 import {tierIndex} from '../../interaction/velocityTracker'
 import {smooth,spread} from '../animations/autoAssembly'
+import {gripProgress,mechanism,waveFlex,wristMotion} from '../animations/choreography'
 import {articulation,snapPhases} from './poses'
 import {gems} from '../stones/gems'
 
@@ -39,11 +40,13 @@ export function buildRig(model:T.Group,closedAtStart=false){
    const mesh=parts.get(id+'_'+j)!
    joint.add(mesh);mesh.position.copy(pivot).negate()
    parent=joint;previous=pivot
-   return {joint,rest:joint.position.clone(),j}
+   const grip=Number(closedAtStart)
+   return {joint,rest:joint.position.clone(),j,grip,from:grip,previousX:0,previousZ:0}
   })
   return {id,joints,i}
  })
- let curl=closedAtStart?1:0
+ let closing=closedAtStart
+ let previousMotion:Machine['state']['motion']|undefined
  return (machine:Machine,dt:number)=>{
   const s=machine.state,elapsed=s.time-s.start,t=s.time-s.cycle
   const {zone,action,gain}=s.motion,sector=machine.angleSector
@@ -52,32 +55,45 @@ export function buildRig(model:T.Group,closedAtStart=false){
   const snap=snapPhases(action==='snap'?elapsed: -10)
   const unfold=spread(t,0)
   const poseScale=1-smooth(unfold*1.65)
-  curl=T.MathUtils.damp(curl,s.closed?1:0,6,dt)
+  const changed=previousMotion&&previousMotion!==s.motion
+  const blend=previousMotion?smooth(elapsed/.115):1
+  previousMotion=s.motion
   for(const {id,pivot,center,offset,layer} of sockets){
-   const k=spread(t,layer)
-   pivot.position.copy(center).addScaledVector(offset,k)
-   pivot.rotation.y=(id==='base'?-.38:id==='cuff'?.24:.14)*k
-   pivot.rotation.x=(id==='palm'?.17:id==='back'?-.12:0)*k
+   const {distance,arc,twist}=mechanism(t,layer)
+   pivot.position.copy(center).addScaledVector(offset,distance)
+   // Clear the wrist lip before the side plates fan out.
+   pivot.position.y+=(id==='base'?-.045:id==='cuff'?-.026:.038)*arc
+   pivot.position.x+=(id==='edge'?-.054:id==='back'?.048:-.018)*arc
+   pivot.rotation.y=(id==='base'?-.51:id==='cuff'?.31:id==='palm'?-.19:.18)*twist
+   pivot.rotation.x=(id==='palm'?.21:id==='back'?-.17:0)*distance
+   pivot.rotation.z=(id==='edge'?-.18:id==='back'?.12:0)*arc
   }
   for(const {id,joints,i} of fingers){
    const thumb=id==='thumb'
    const direct=zone==='finger:'+id
-   const wave=action==='wave'?Math.sin(Math.PI*smooth((elapsed-i*.105)/.72)):0
-   const local=(direct&&action==='flex'?pulse:wave)*gain
-   // The thumb closes last and opens first, so it clears the index.
-   const start=i*.065
-   const closed=smooth((curl-start)/.74)
-   const flex=poseScale*T.MathUtils.clamp(closed+(1-2*closed)*local*.68,0,1)
-   for(const {joint,rest,j} of joints){
-    const k=spread(t,1.5+(2-j)*.9+i*.31)
+   for(const link of joints){
+    const {joint,rest,j}=link
+    if(changed){
+     link.previousX=joint.rotation.x
+     link.previousZ=joint.rotation.z
+    }
+    if(s.closed!==closing)link.from=link.grip
+    const gripTime=s.time-s.gripStart
+    link.grip=T.MathUtils.lerp(link.from,Number(s.closed),gripProgress(gripTime,i,j,s.closed))
+    const wave=action==='wave'?waveFlex(elapsed,s.view,i,j,gain):0
+    const local=(direct&&action==='flex'?pulse:wave)*gain
+    const flex=poseScale*T.MathUtils.clamp(link.grip+(1-2*link.grip)*local*.68,0,1)
+    const {distance:k,arc}=mechanism(t,1.5+(2-j)*.9+i*.31)
     joint.position.copy(rest)
     joint.position.y+=k*(j===0?.16:.105)
     joint.position.x+=k*(i-1.5)*(j===0?.1:.028)
-    joint.position.z+=k*(thumb?-.09:.044)
+    joint.position.z+=k*(thumb?-.09:.044)+arc*(thumb?-.025:.021)
     const pose=articulation(i,j,flex,snap.weight,snap.strike)
-    joint.rotation.set(pose.x,(i-2)*.055*k,pose.z+k*(1.5-i)*.046)
+    joint.rotation.set(T.MathUtils.lerp(link.previousX,pose.x-.13*arc,blend),
+     (i-2)*.055*k,T.MathUtils.lerp(link.previousZ,pose.z+k*(1.5-i)*.046,blend))
    }
   }
+  closing=s.closed
   jewels.forEach((gem,i)=>{
    const spec=manifest.stones[i],active=s.focus===gem.name, k=spread(t,i*.14)
    const wave=action==='wave'?Math.sin(Math.PI*smooth((elapsed-i*.12)/.58)):0
@@ -95,6 +111,6 @@ export function buildRig(model:T.Group,closedAtStart=false){
    ;(gem.children[1] as T.Sprite).material.opacity=.25+.32*v
   })
   gold.roughness=T.MathUtils.damp(gold.roughness,.235-energy*.009,6,dt)
-  return {explode:unfold,flash:snap.flash,energy,sector}
+  return {explode:unfold,wrist:wristMotion(elapsed,action,s.closed,gain),energy,sector}
  }
 }

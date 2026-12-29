@@ -7,9 +7,9 @@ export const profiles={
 const key='manopla.avatar.graphics'
 export function readGraphics():Graphics{
  try{
-  if(localStorage.getItem(key)==='quality')return 'quality'
+  if(localStorage.getItem(key)==='performance')return 'performance'
  }catch{/* The preference still works for this session. */}
- return 'performance'
+ return 'quality'
 }
 export function saveGraphics(value:Graphics){
  try{localStorage.setItem(key,value)}catch{/* Storage may be disabled. */}

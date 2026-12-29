@@ -8,7 +8,7 @@ const gestures = [
   ["1×", "Área vazia", "Alterna entre giro lento e repouso."],
   ["2×", "Punho", "Abre ou fecha a manopla."],
   ["3×", "Estalo", "Aproxima os dedos e acende as seis joias."],
-  ["4×", "Onda", "Flexiona os dedos e ilumina as joias em sequência."],
+  ["4×", "Onda", "A sequência muda com o ângulo. Vire da palma para o dorso para inverter a onda."],
   ["5×+", "Montagem", "Separa e reencaixa as peças em etapas."],
 ];
 export function TutorialModal({ close }: { close: () => void }) {
@@ -26,7 +26,7 @@ export function TutorialModal({ close }: { close: () => void }) {
       aria-labelledby="guide-title"
       className="m-auto max-h-[86dvh] w-[min(92vw,610px)] rounded-3xl border border-white/15 bg-[#191919] text-[#f6f1e7] shadow-2xl backdrop:bg-black/70"
     >
-      <div className="p-6 sm:p-9">
+      <div className="p-6 sm:px-9">
         <div className="flex items-center justify-between">
           <h2 id="guide-title" className="text-2xl font-medium">
             Guia de movimentos
@@ -56,8 +56,8 @@ export function TutorialModal({ close }: { close: () => void }) {
           </div>
         ))}
         <p className="mt-4 text-sm text-stone-300">
-          Giros mais rápidos intensificam os reflexos e as reações em quatro
-          níveis, de suave a máximo. O ciclo automático começa após 32 segundos
+          Pressione S para girar sem inércia. A velocidade do giro muda os reflexos
+          e as reações em quatro níveis. A montagem automática começa após 32 segundos
           sem interação.
         </p>
         <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs text-stone-300">

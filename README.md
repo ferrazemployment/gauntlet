@@ -20,7 +20,9 @@ React · Three.js · TypeScript · Tailwind CSS · Tauri
 - **Mobile** — interface adaptada e fundo cósmico opcional.
 - **Desktop** — avatar transparente para macOS, com zoom, arrasto e qualidade gráfica selecionável.
 
-A seção de vídeos do desktop pode ser adicionada aqui quando as gravações estiverem prontas.
+[Ver o estalo](reports/marco-4/punho-estalo.webp) · [Ver a onda](reports/marco-4/onda.webp) · [Ver a armadura se desmontar e remontar](reports/marco-4/armadura.webp)
+
+<!-- Vídeos do desktop -->
 
 ## Comece pela Web
 
@@ -61,10 +63,12 @@ Arraste a manopla para girar e use a roda do mouse para aproximar. Um clique pod
 |---|---|---|
 | 2 | Abrir ou fechar o punho | `F` |
 | 3 | Estalo | `E` |
-| 4 | Onda nas falanges e joias | `V` |
+| 4 | Onda nas falanges e joias, com sequência dos dedos definida pelo ângulo | `V` |
 | 5 ou mais | Desmontar e remontar | `A` |
 
-`S` alterna entre giro lento e repouso. `C` liga ou desliga o ciclo automático. `R` restaura a visualização. A Web também apresenta os movimentos no botão **Movimentos**.
+`S` alterna entre giro lento e repouso. No giro lento, a peça conserva um pouco do impulso horizontal ao soltar. Em repouso, ela para no ângulo escolhido. Experimente pressionar `V` com a palma virada para você e repetir com o dorso para ver a onda percorrer o caminho inverso.
+
+`C` liga ou desliga o ciclo automático. `R` restaura a visualização. A Web também apresenta os movimentos no botão **Movimentos**.
 
 No desktop, arraste pela base ou use `Shift` enquanto arrasta para mover a manopla. Clique com o botão direito ou pressione `G` para escolher entre desempenho e qualidade. No zoom, o primeiro gesto para na vista inteira. Faça uma pequena pausa e aproxime novamente para ver detalhes. `+` e `−` ajustam o zoom, e `0` retorna ao tamanho inicial. `Esc` fecha o menu aberto ou encerra o avatar.
 
@@ -96,4 +100,4 @@ reports/           Capturas e relatórios de desenvolvimento
 
 O Tauri usa uma lista mínima de permissões e comandos específicos para interação com a janela. O projeto ainda precisa de validação em diferentes monitores e dispositivos físicos.
 
-[Relatório do Marco 1](reports/marco-1.md) · [Marco 2](reports/marco-2/README.md) · [Marco 3](reports/marco-3/README.md) · [Zoom desktop](reports/zoom-desktop/README.md)
+[Relatório do Marco 1](reports/marco-1.md) · [Marco 2](reports/marco-2/README.md) · [Marco 3](reports/marco-3/README.md) · [Marco 4](reports/marco-4/README.md) · [Zoom desktop](reports/zoom-desktop/README.md)

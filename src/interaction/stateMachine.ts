@@ -12,11 +12,15 @@ export function transition(count:number,zone:Zone,speed:number){
 }
 export function initial(rest:'slow-spin'|'still'){
  return {yaw:-.45,pitch:.14,zoom:1,rest,auto:true,closed:false,dragging:false,velocity:0,
-  time:0,lastInput:0,start:-100,cycle:-100,focus:'',motion:transition(1,'back',0),count:0}
+  time:0,lastInput:0,start:-100,cycle:-100,focus:'',motion:transition(1,'back',0),count:0,
+  view:sector(-.45,.14) as ReturnType<typeof sector>,gripStart:-100}
 }
 export class Machine {
  state:ReturnType<typeof initial>
  tracker=new VelocityTracker()
+ private glide=0
+ private lastTurn=0
+ private turnedAt=-1
  pending?:{zone:Zone,count:number,until:number,speed:number}
  interval:number
  defaultRest:'slow-spin'|'still'
@@ -25,7 +29,19 @@ export class Machine {
  }
  get assembly(){return phase(this.state.time-this.state.cycle)}
  get angleSector(){return sector(this.state.yaw,this.state.pitch)}
+ brake(){
+  this.glide=0
+  this.turnedAt=-1
+ }
+ release(){
+  const s=this.state
+  if(s.dragging&&s.rest==='slow-spin'&&this.assembly==='locked'&&s.time-this.turnedAt<.09){
+   this.glide=this.lastTurn*Math.min(.32,s.velocity*.031)
+  }
+  s.dragging=false
+ }
  click(zone:Zone){
+  this.brake()
   const s=this.state,p=this.pending
   const same=p&&p.zone===zone&&s.time<=p.until
   this.pending={zone,count:same?p.count+1:1,until:s.time+.285,speed:Math.max(s.velocity,same?p.speed:0)}
@@ -36,8 +52,11 @@ export class Machine {
   const s=this.state;s.dragging=true;s.focus='';s.lastInput=s.time
   s.yaw+=x;s.pitch=Math.max(-1.54,Math.min(1.54,s.pitch+y))
   s.velocity=this.tracker.sample(s.time,Math.hypot(x,y))
+  this.lastTurn=x/(Math.hypot(x,y)||1)
+  this.turnedAt=s.time
  }
  command(c:Command){
+  this.brake()
   this.pending=undefined
   const s=this.state
   s.lastInput=s.time
@@ -51,11 +70,14 @@ export class Machine {
   const s=this.state,move=transition(count,zone,speed)
   if(move.action==='spin'){this.command('spin');return}
   if(this.assembly!=='locked')return
+  const wasClosed=s.closed
   s.start=s.lastInput=s.time;s.motion=move;s.count=Math.min(count,5)
+  s.view=this.angleSector
   s.focus=move.action==='focus'?zone:''
   if(move.action==='assembly')s.cycle=s.time
   if(move.action==='fist')s.closed=!s.closed
   if(move.action==='open'||move.action==='close')s.closed=move.action==='close'
+  if(wasClosed!==s.closed)s.gripStart=s.time
  }
  advance(dt:number){
   const s=this.state;s.time+=dt
@@ -63,6 +85,11 @@ export class Machine {
   if(p&&p.until<=s.time){this.pending=undefined;this.apply(p.count,p.zone,p.speed)}
   if(s.focus&&s.time-s.start>3.4)s.focus=''
   const idle=!s.dragging&&!this.pending&&!s.focus
+  if(idle&&Math.abs(this.glide)>.0001){
+   const travel=this.glide*(1-Math.exp(-dt*9))
+   s.yaw+=travel
+   this.glide-=travel
+  }
   if(idle&&s.auto&&s.time-s.lastInput>=this.interval&&this.assembly==='locked')this.command('assembly')
   const turn=idle&&s.rest==='slow-spin'&&s.time-s.lastInput>1.4&&this.assembly==='locked'
   if(turn)s.yaw+=.105*dt

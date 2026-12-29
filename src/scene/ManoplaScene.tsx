@@ -57,7 +57,9 @@ export function ManoplaScene({graphics,onFallback}:Props){
   let frame:ReturnType<typeof fitAvatar>|undefined
   let report=telemetry(r,m)
   let last=0,rendered=0,lastZoom=1,wakeUntil=0
-  let errorTimer=0,viewZoom=1
+  let errorTimer=0,viewZoom=1,wrist=0
+  const resetClock=()=>{last=rendered=0}
+  document.addEventListener('visibilitychange',resetClock)
   load.current=mode=>{
    const id=++request
    if(current&&mode===active)return
@@ -90,8 +92,10 @@ export function ManoplaScene({graphics,onFallback}:Props){
    })
   }
   r.setAnimationLoop(t=>{
-    if(!animate)return
-    m.advance(last?Math.min(.1,(t-last)*.001):0)
+    if(!animate||document.hidden)return
+    // Use elapsed time for the gesture timeline even on slow frames.
+    // Hidden windows reset the clock instead of skipping a whole cycle.
+    m.advance(last?(t-last)*.001:0)
     last=t
     const s=m.state,focus=manifest.stones.find(f=>'stone:'+f.id===s.focus)
     // Keep time and input at display cadence. In still mode only the glow
@@ -102,18 +106,20 @@ export function ManoplaScene({graphics,onFallback}:Props){
     const ms=rendered?t-rendered:0
     if(limited&&rendered!==0&&ms<49)return
     rendered=t
-    const dt=Math.min(.1,ms*.001)
+    const dt=ms*.001
     if(focus){
      const [x,y,z]=focus.normal,angle=-Math.atan2(x,z)+.08*Math.sin((s.time-s.start)*2)
      const delta=angle-s.yaw
      s.yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*6))
      s.pitch=T.MathUtils.damp(s.pitch,Math.asin(y),6,dt)
     }
-    const {explode,flash,energy,sector}=animate(m,dt)
+    const pose=animate(m,dt)
+    const {explode,energy,sector}=pose
+    wrist=T.MathUtils.damp(wrist,pose.wrist,32,dt)
     const clock=s.rest==='still'?0:s.time
     const rock=Math.sin(clock*1.75)
     const roll=sector==='Polegar'?.05:sector==='Lateral'?-.05:sector==='Palma'?.03:-.09
-    root.rotation.set(s.pitch+flash*.14,s.yaw,T.MathUtils.damp(root.rotation.z,roll+energy*.025,5,dt),'XYZ')
+    root.rotation.set(s.pitch+wrist,s.yaw,T.MathUtils.damp(root.rotation.z,roll+energy*.025,5,dt),'XYZ')
     root.position.y=.016*rock
     // Keep the native surface fixed. Only the camera interpolates wheel input.
     const scale=frame?1:s.zoom
@@ -137,7 +143,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
     r.render(scene,camera)
     report(ms,t,limited)
   })
-  return ()=>{request++;load.current=null;clearTimeout(errorTimer);avatar?.dispose();unbind();window.removeEventListener('resize',resize);r.setAnimationLoop(null);release(root);disposeStudio();r.dispose()}
+  return ()=>{request++;load.current=null;clearTimeout(errorTimer);avatar?.dispose();unbind();window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',resetClock);r.setAnimationLoop(null);release(root);disposeStudio();r.dispose()}
  },[onFallback])
  useEffect(()=>{load.current?.(graphics)},[graphics,onFallback])
  return <><canvas className="cursor-grab active:cursor-grabbing" ref={ref} aria-label="Manopla 3D"/>

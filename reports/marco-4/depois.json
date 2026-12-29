@@ -1,0 +1,35 @@
+{
+  "perf": {
+    "frameMs": 88.664,
+    "fps": 11.278534692772714,
+    "p1": 9.990009990009954,
+    "frames": 100
+  },
+  "active": {
+    "target": "web-desktop",
+    "limited": false,
+    "frames": 127,
+    "fps": 10.242431085375099,
+    "p1": 9.990009990009954,
+    "frameMs": 97.63307086614174,
+    "drawCalls": 32,
+    "triangles": 52338,
+    "geometries": 27,
+    "textures": 3,
+    "dpr": 1,
+    "tier": "drift",
+    "radPerSec": 0.105,
+    "sector": "Dorso",
+    "angle": 41,
+    "zoom": 1,
+    "assembly": "locked",
+    "auto": true,
+    "rest": "slow-spin",
+    "zone": "back",
+    "action": "open",
+    "clicks": 0,
+    "focus": ""
+  },
+  "elapsed": 4.502,
+  "errors": []
+}

@@ -36,6 +36,7 @@ export function bind(canvas:HTMLCanvasElement,m:Machine,hit:(x:number,y:number)=
    }
   }
   pointer=e.pointerId
+  m.brake()
   m.state.lastInput=m.state.time
   canvas.setPointerCapture(pointer)
  },opt)
@@ -65,6 +66,7 @@ export function bind(canvas:HTMLCanvasElement,m:Machine,hit:(x:number,y:number)=
   if(pointer!==e.pointerId)return
   if(anchor)follow(e)
   if(!m.state.dragging&&!anchor?.shift)m.click(hit(e.clientX,e.clientY))
+  if(!anchor)m.release()
   finish()
  },opt)
  for(const event of ['lostpointercapture','pointercancel'] as const){
