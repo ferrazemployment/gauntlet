@@ -2,7 +2,7 @@
 // intact and put the new bevels on their own normals inside the same draw call.
 export function lineCuts(parts,add,digits){
  for(const [name,part] of parts){
-  if(name==='edge')continue
+  if(['edge','cuff','arch','crest'].includes(name))continue
   const [id,segment]=name.split('_')
   const digit=digits.find(d=>d.id===id)
   const key=v=>v.slice(0,3).map(x=>Math.round(x*1e5)).join(',')

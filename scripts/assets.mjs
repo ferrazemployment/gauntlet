@@ -11,6 +11,7 @@ const {MeshoptSimplifier:simplifier}=meshopt
 await simplifier.ready
 import {classifyFingers} from './digit-islands.mjs'
 import {sidePlate} from './side-plate.mjs'
+import {splitWrist,wristParts,wristLining} from './wrist-panels.mjs'
 const hash = data => createHash('sha256').update(data).digest('hex')
 const archive='modelos/manopla-infinito-3d-model.zip'
 const describe=(path,b)=>({path,bytes:b.length,sha256:hash(b)})
@@ -101,9 +102,7 @@ const fingerFor=classifyFingers(vertices,indices,1.425)
 for(let k=0;k<indices.length;k+=3){
  const tri=Array.from(indices.subarray(k,k+3),i=>vertices[i])
  const [poly]=clip(tri,distance)
- const [upper,base]=sliceY(poly,.56)
- const [hand,cuff]=sliceY(upper,.88)
- emit('base',base);emit('cuff',cuff)
+ const hand=splitWrist(poly,clip,emit)
  if(!hand.length)continue
  const [above,below]=sliceY(hand,1.055)
  const [thumb,main]=clip(above,([x,y,z])=>Math.min(x-.222,-z-.065,1.46-y))
@@ -131,6 +130,7 @@ for(const {points} of parts.values())for(const v of points){
  v[2]+=Math.max(0,-.095+.35*(-x-.14)-z)*inner
 }
 sidePlate(add)
+wristLining(parts,add,simplifier)
 lineCuts(parts,add,digits)
 const shade=metalOcclusion(parts)
 const counts=Object.fromEntries([...parts].map(([name,p])=>[name,p.indices.length/3]))
@@ -203,6 +203,6 @@ for(const [name,original] of parts){
  lod[target]={...describe(path,bytes),texture:width,triangles}
 
 }
-const manifest={sources:sources.filter(f=>!f.path.endsWith('webp')),files,frames,original:{meshes:doc.meshes.length,vertices:p.length/3,triangles:indices.length/3,skins:doc.skins?.length??0},lod,counts,stones,digits,palm:['palm','edge'],dorsal:['back'],cuff:['cuff','base']}
+const manifest={sources:sources.filter(f=>!f.path.endsWith('webp')),files,frames,original:{meshes:doc.meshes.length,vertices:p.length/3,triangles:indices.length/3,skins:doc.skins?.length??0},lod,counts,stones,digits,palm:['palm','edge'],dorsal:['back'],cuff:wristParts}
 writeFileSync('src/scene/manifest.json',JSON.stringify(manifest,null,2)+'\n')
 console.log(manifest.original,counts,lod)

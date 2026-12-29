@@ -123,7 +123,9 @@ export function ManoplaScene({graphics,onFallback}:Props){
     root.position.y=.016*rock
     // Keep the native surface fixed. Only the camera interpolates wheel input.
     const scale=frame?1:s.zoom
-    root.scale.setScalar(T.MathUtils.damp(root.scale.x,scale*(focus?1.065:1)/(1+.48*explode),7,dt))
+    // The wrist panels slide sideways beyond the fingers on narrow screens.
+    const clearance=frame?0:.22*(1-T.MathUtils.smoothstep(camera.aspect,.59,.74))
+    root.scale.setScalar(T.MathUtils.damp(root.scale.x,scale*(focus?1.065:1)/(1+(.48+clearance)*explode),7,dt))
     const reflection=rock*.055+energy*.09+(sector==='Topo'?.5:sector==='Base'?-.5:0)
     scene.environmentRotation.y=T.MathUtils.damp(scene.environmentRotation.y,reflection,5,dt)
     if(frame){

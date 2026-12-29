@@ -1,0 +1,69 @@
+{
+  "log": [
+    {
+      "target": "web-desktop",
+      "label": "montada",
+      "angle": 334,
+      "assembly": "locked",
+      "drawCalls": 34,
+      "triangles": 58403
+    },
+    {
+      "target": "web-desktop",
+      "label": "soltura",
+      "angle": 334,
+      "assembly": "disassembling",
+      "drawCalls": 34,
+      "triangles": 58403
+    },
+    {
+      "target": "web-desktop",
+      "label": "aberta",
+      "angle": 334,
+      "assembly": "disassembling",
+      "drawCalls": 34,
+      "triangles": 58403
+    },
+    {
+      "target": "web-desktop",
+      "label": "frente",
+      "angle": 0,
+      "assembly": "assembling",
+      "drawCalls": 34,
+      "triangles": 58403
+    },
+    {
+      "target": "web-desktop",
+      "label": "perfil",
+      "angle": 62,
+      "assembly": "assembling",
+      "drawCalls": 34,
+      "triangles": 58403
+    },
+    {
+      "target": "web-desktop",
+      "label": "retorno",
+      "angle": 62,
+      "assembly": "assembling",
+      "drawCalls": 34,
+      "triangles": 58403
+    },
+    {
+      "target": "mobile",
+      "label": "mobile",
+      "angle": 334,
+      "assembly": "disassembling",
+      "drawCalls": 34,
+      "triangles": 40769
+    },
+    {
+      "target": "tauri-avatar",
+      "label": "tauri-avatar",
+      "angle": 334,
+      "assembly": "disassembling",
+      "drawCalls": 34,
+      "triangles": 58403
+    }
+  ],
+  "errors": []
+}

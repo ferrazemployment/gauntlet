@@ -20,7 +20,8 @@ export function buildRig(model:T.Group,closedAtStart=false){
  const jewels=gems();model.add(...jewels)
  const plates=[
   ['back',.02,.07,.34,1],['palm',0,.02,-.28,2],['edge',-.18,.02,-.22,2],
-  ['cuff',-.06,-.12,0,4],['base',.04,-.34,0,5]
+  ['crest',-.64,-.20,.33,1],['arch',.69,-.16,.22,1.65],
+  ['cuff',0,-.09,0,4],['base',.02,-.34,0,5]
  ] as const
  // Rotate plates about their sockets instead of the model origin.
  const sockets=plates.map(([id,x,y,z,layer])=>{
@@ -60,11 +61,20 @@ export function buildRig(model:T.Group,closedAtStart=false){
   previousMotion=s.motion
   for(const {id,pivot,center,offset,layer} of sockets){
    const {distance,arc,twist}=mechanism(t,layer)
+   // Lift out of the seat before sliding sideways. Reverse the path to
+   // align the two prongs before the last stroke back into the bell.
+   if(id==='crest'||id==='arch'){
+    const slide=smooth((distance-.18)/.82)
+    pivot.position.copy(center).addScaledVector(offset,slide)
+    pivot.position.z=center.z+offset.z*smooth(distance/.65)
+    pivot.rotation.set(0,(id==='crest'?.3:-.25)*slide,(id==='crest'?-.1:.1)*arc)
+    continue
+   }
    pivot.position.copy(center).addScaledVector(offset,distance)
    // Clear the wrist lip before the side plates fan out.
    pivot.position.y+=(id==='base'?-.045:id==='cuff'?-.026:.038)*arc
    pivot.position.x+=(id==='edge'?-.054:id==='back'?.048:-.018)*arc
-   pivot.rotation.y=(id==='base'?-.51:id==='cuff'?.31:id==='palm'?-.19:.18)*twist
+   pivot.rotation.y=(id==='base'?-.12:id==='cuff'?.14:id==='palm'?-.19:.18)*twist
    pivot.rotation.x=(id==='palm'?.21:id==='back'?-.17:0)*distance
    pivot.rotation.z=(id==='edge'?-.18:id==='back'?.12:0)*arc
   }

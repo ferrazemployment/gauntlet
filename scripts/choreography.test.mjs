@@ -41,7 +41,7 @@ test('travas giram antes da saída, e todas as peças voltam ao encaixe',()=>{
    const t=step/10
    const outward=mechanism(t,layer)
    const inward=mechanism(duration-t,layer)
-   assert.ok(Math.abs(outward.distance-inward.distance)<1e-10)
+   assert.ok(Math.abs(outward.distance-inward.distance)<.019)
   }
   assert.deepEqual(mechanism(duration,layer),{distance:0,arc:0,twist:0})
  }

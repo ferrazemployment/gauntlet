@@ -1,10 +1,11 @@
 import {resolve} from 'node:path'
-import {mkdirSync,writeFileSync} from 'node:fs'
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import sharp from 'sharp'
 import assert from 'node:assert/strict'
 process.env.PLAYWRIGHT_BROWSERS_PATH=resolve('.cache/browsers')
 process.env.TMPDIR=resolve('.cache/tmp')
 const folder='reports/graficos/'
+const manifest=JSON.parse(readFileSync('src/scene/manifest.json'))
 mkdirSync(folder,{recursive:true})
 const {chromium}=await import('playwright')
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--disable-crash-reporter','--disable-breakpad']})
@@ -36,7 +37,8 @@ try{
  const state=async mode=>{
   await p.waitForFunction(mode=>JSON.parse(document.querySelector('canvas')?.dataset.telemetry||'{}').graphics===mode,mode,{timeout:20000})
   const s=await p.locator('canvas').evaluate(c=>JSON.parse(c.dataset.telemetry))
-  assert.equal(s.triangles,mode==='quality'?52338:26558)
+  const model=manifest.lod[mode==='quality'?'web-desktop':'tauri-avatar']
+  assert.equal(s.triangles,model.triangles+1092)
   if(mode==='quality')assert.equal(s.dpr,2)
   else assert.ok(s.dpr<=1.5)
   console.log(mode,s.triangles,s.dpr);log.frames.push(s)
@@ -46,6 +48,9 @@ try{
   await sharp(await p.screenshot({omitBackground:true})).flatten({background:'#151415'}).webp({quality:93}).toFile(folder+name+'.webp')
  }
  await p.goto('https://manopla.test/')
+ await state('quality')
+ await p.keyboard.press('g')
+ await p.getByText('Desempenho máximo',{exact:true}).click()
  await state('performance')
  await p.keyboard.press('s')
  await p.mouse.move(182,300)

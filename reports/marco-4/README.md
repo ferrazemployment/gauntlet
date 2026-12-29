@@ -33,3 +33,7 @@ O relógio da animação acompanha o tempo entre quadros enquanto a janela está
 Os 23 testes passaram. A verificação integrada no Chromium acionou a onda, interrompeu com o fechamento do punho e acompanhou o ciclo até o encaixe nas três versões. O guia apareceu na Web e os seis controles ficaram acessíveis no avatar. [Mobile](mobile.webp) · [Avatar](tauri-avatar.webp)
 
 O pacote do macOS foi compilado e teve sua assinatura local conferida. A validação desta etapa usou os frontends no Chromium. O desempenho desses gestos no WebKit e num celular físico ainda precisa ser medido.
+
+## Refinamento do encaixe
+
+A remontagem recebeu uma pequena correção amortecida na etapa final do fechamento das travas. A duração continua em 4,6 segundos e as peças terminam na posição original. A prévia da armadura acima foi atualizada, assim como os três builds e o pacote desktop. Os 23 testes passaram. A alteração é sutil e ainda precisa ser avaliada na janela nativa.

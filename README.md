@@ -20,7 +20,7 @@ React · Three.js · TypeScript · Tailwind CSS · Tauri
 - **Mobile** — interface adaptada e fundo cósmico opcional.
 - **Desktop** — avatar transparente para macOS, com zoom, arrasto e qualidade gráfica selecionável.
 
-[Ver o estalo](reports/marco-4/punho-estalo.webp) · [Ver a onda](reports/marco-4/onda.webp) · [Ver a armadura se desmontar e remontar](reports/marco-4/armadura.webp)
+[Ver o estalo](reports/marco-4/punho-estalo.webp) · [Ver a onda](reports/marco-4/onda.webp) · [Ver a armadura se desmontar e remontar](reports/punho/armadura.webp)
 
 <!-- Vídeos do desktop -->
 
@@ -67,6 +67,8 @@ Arraste a manopla para girar e use a roda do mouse para aproximar. Um clique pod
 | 5 ou mais | Desmontar e remontar | `A` |
 
 `S` alterna entre giro lento e repouso. No giro lento, a peça conserva um pouco do impulso horizontal ao soltar. Em repouso, ela para no ângulo escolhido. Experimente pressionar `V` com a palma virada para você e repetir com o dorso para ver a onda percorrer o caminho inverso.
+
+Com o dorso virado para você, pressione `A` ou clique no punho. A placa em V sai inteira pela esquerda e o arco se solta pela direita. A base conserva a borda inferior. [Compare os encaixes antes e depois](reports/punho/comparacao.webp).
 
 `C` liga ou desliga o ciclo automático. `R` restaura a visualização. A Web também apresenta os movimentos no botão **Movimentos**.
 
