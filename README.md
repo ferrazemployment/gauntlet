@@ -18,11 +18,19 @@ React · Three.js · TypeScript · Tailwind CSS · Tauri
 
 - **Web** — cena em tela cheia com guia de movimentos.
 - **Mobile** — interface adaptada e fundo cósmico opcional.
-- **Desktop** — avatar transparente para macOS, com zoom, arrasto e qualidade gráfica selecionável.
+- **Desktop** — avatar transparente para macOS, com seis joias em órbita, zoom e qualidade gráfica selecionável.
 
 [Ver o estalo](reports/marco-4/punho-estalo.webp) · [Ver a onda](reports/marco-4/onda.webp) · [Ver a armadura se desmontar e remontar](reports/punho/armadura.webp)
 
 <!-- Vídeos do desktop -->
+
+### Joias em órbita no desktop
+
+![A Joia do Poder em órbita e o encaixe no dorso](reports/joias/orbita-e-encaixe.webp)
+
+Segure uma joia e espere a manopla virar o encaixe iluminado para o centro da tela. Arraste a joia até o anel da mesma cor e solte. A janela volta ao tamanho e à posição anteriores. Para retirar a joia, puxe-a para fora do encaixe e solte longe do anel. Durante o arraste, `Esc` cancela o gesto. `R` restaura a vista e devolve as seis joias à órbita.
+
+Um clique curto destaca a joia. No navegador e no celular, as joias começam encaixadas.
 
 ## Comece pela Web
 

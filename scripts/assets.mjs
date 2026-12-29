@@ -12,6 +12,7 @@ await simplifier.ready
 import {classifyFingers} from './digit-islands.mjs'
 import {sidePlate} from './side-plate.mjs'
 import {splitWrist,wristParts,wristLining} from './wrist-panels.mjs'
+import {levelTimeSeat,timeBezel} from './time-socket.mjs'
 const hash = data => createHash('sha256').update(data).digest('hex')
 const archive='modelos/manopla-infinito-3d-model.zip'
 const describe=(path,b)=>({path,bytes:b.length,sha256:hash(b)})
@@ -26,7 +27,8 @@ const data=i=>{const v=doc.bufferViews[i];return bin.subarray(v.byteOffset,v.byt
 const floats=i=>new Float32Array(data(i).buffer,data(i).byteOffset,data(i).length/4)
 const p=floats(0),n=floats(1),uv=floats(2),indices=new Uint16Array(data(3).buffer,data(3).byteOffset,data(3).length/2)
 const frames=[]
-for(const f of sources.filter(f=>f.path.endsWith('.webp'))){
+const imageFile=/\.(webp|jpe?g|png)$/i
+for(const f of sources.filter(f=>imageFile.test(f.path))){
   const px=await sharp(f.path).resize(128).raw().toBuffer()
   let light=0,color=0
   for(let i=0;i<px.length;i+=3){
@@ -64,6 +66,8 @@ function add(name,tri){
 // Rest coordinates after the Blender node rotation. Trim the reflected extra thumb
 // against the ulnar edge of the palm and close the cut with a gold side plate.
 const vertices=Array.from({length:p.length/3},(_,i)=>[p[i*3],-p[i*3+2],p[i*3+1],n[i*3],-n[i*3+2],n[i*3+1],uv[i*2],uv[i*2+1]])
+const timeStone=stones.find(s=>s.id==='time')
+levelTimeSeat(vertices,indices,timeStone)
 // Recess the remaining mirrored socket into the palm, fading into the wrist.
 const clamp=t=>Math.max(0,Math.min(1,t))
 for(const vertex of vertices){
@@ -132,6 +136,7 @@ for(const {points} of parts.values())for(const v of points){
 sidePlate(add)
 wristLining(parts,add,simplifier)
 lineCuts(parts,add,digits)
+timeBezel(add,timeStone)
 const shade=metalOcclusion(parts)
 const counts=Object.fromEntries([...parts].map(([name,p])=>[name,p.indices.length/3]))
 const tex=await sharp(data(4)).removeAlpha().raw().toBuffer({resolveWithObject:true})
@@ -203,6 +208,6 @@ for(const [name,original] of parts){
  lod[target]={...describe(path,bytes),texture:width,triangles}
 
 }
-const manifest={sources:sources.filter(f=>!f.path.endsWith('webp')),files,frames,original:{meshes:doc.meshes.length,vertices:p.length/3,triangles:indices.length/3,skins:doc.skins?.length??0},lod,counts,stones,digits,palm:['palm','edge'],dorsal:['back'],cuff:wristParts}
+const manifest={sources:sources.filter(f=>!imageFile.test(f.path)),files,frames,original:{meshes:doc.meshes.length,vertices:p.length/3,triangles:indices.length/3,skins:doc.skins?.length??0},lod,counts,stones,digits,palm:['palm','edge'],dorsal:['back'],cuff:wristParts}
 writeFileSync('src/scene/manifest.json',JSON.stringify(manifest,null,2)+'\n')
 console.log(manifest.original,counts,lod)

@@ -1,10 +1,10 @@
 import * as T from 'three'
 
 // Project each vertex in camera space. Reusing the matrix coefficients avoids
-// allocations per vertex and keeps the icon strip close to the actual silhouette.
+// allocations per vertex. Loose gems have their own orbit bounds.
 export function fitAvatar(root:T.Group,camera:T.PerspectiveCamera,measure?:(halfHeight:number)=>void){
  const pieces:T.Mesh[]=[]
- root.traverse(o=>{if(o instanceof T.Mesh)pieces.push(o)})
+ root.traverse(o=>{if(o instanceof T.Mesh&&!o.name.startsWith('stone:'))pieces.push(o)})
  const matrix=new T.Matrix4()
  let started=false
  return (dt:number,requested=1,hLimit=.93,vLimit=.93)=>{

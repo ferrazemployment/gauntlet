@@ -64,7 +64,8 @@ for(const [name,target,width,height] of [['web','web-desktop',1360,860],['mobile
  }else assert.equal(await p.locator('dialog').count(),0)
  if(name==='avatar'){
    const {data,info}=await sharp(folder+'avatar.webp').ensureAlpha().raw().toBuffer({resolveWithObject:true})
-   assert.equal(data[3],0);assert.equal(data[4*(info.width*height/2+(width-36)/2)+3],255)
+   assert.equal(await p.locator('.avatar-stones').count(),0)
+   assert.equal(data[3],0);assert.equal(data[4*(info.width*height/2+width/2)+3],255)
  }
  if(name==='web'){
    await p.getByRole('button',{name:'Tempo',exact:true}).click()

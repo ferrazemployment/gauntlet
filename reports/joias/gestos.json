@@ -1,0 +1,581 @@
+{
+  "frames": [
+    {
+      "time": 0.55,
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 0.9000000000000001,
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 6.425000000000001,
+      "seated": [
+        "stone:power"
+      ],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 0.55,
+      "seated": [
+        "stone:power"
+      ],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 0.9000000000000001,
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 9.9,
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 0.55,
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 0.9000000000000001,
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 1.2600000000000002,
+      "held": "stone:power",
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 1.8100000000000003,
+      "held": "stone:power",
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 2.2100000000000004,
+      "held": "stone:power",
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 2.5600000000000005,
+      "held": "stone:power",
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 3.0100000000000007,
+      "seated": [
+        "stone:power"
+      ],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 3.6600000000000006,
+      "seated": [
+        "stone:power"
+      ],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 4.0200000000000005,
+      "held": "stone:space",
+      "seated": [
+        "stone:power"
+      ],
+      "angle": 350,
+      "assembly": "locked"
+    },
+    {
+      "time": 4.57,
+      "held": "stone:space",
+      "seated": [
+        "stone:power"
+      ],
+      "angle": 352,
+      "assembly": "locked"
+    },
+    {
+      "time": 4.970000000000001,
+      "held": "stone:space",
+      "seated": [
+        "stone:power"
+      ],
+      "angle": 352,
+      "assembly": "locked"
+    },
+    {
+      "time": 5.32,
+      "held": "stone:space",
+      "seated": [
+        "stone:power"
+      ],
+      "angle": 352,
+      "assembly": "locked"
+    },
+    {
+      "time": 5.7700000000000005,
+      "seated": [
+        "stone:power",
+        "stone:space"
+      ],
+      "angle": 352,
+      "assembly": "locked"
+    },
+    {
+      "time": 6.420000000000001,
+      "seated": [
+        "stone:power",
+        "stone:space"
+      ],
+      "angle": 352,
+      "assembly": "locked"
+    },
+    {
+      "time": 6.780000000000001,
+      "held": "stone:reality",
+      "seated": [
+        "stone:power",
+        "stone:space"
+      ],
+      "angle": 9,
+      "assembly": "locked"
+    },
+    {
+      "time": 7.330000000000001,
+      "held": "stone:reality",
+      "seated": [
+        "stone:power",
+        "stone:space"
+      ],
+      "angle": 11,
+      "assembly": "locked"
+    },
+    {
+      "time": 7.730000000000001,
+      "held": "stone:reality",
+      "seated": [
+        "stone:power",
+        "stone:space"
+      ],
+      "angle": 11,
+      "assembly": "locked"
+    },
+    {
+      "time": 8.080000000000002,
+      "held": "stone:reality",
+      "seated": [
+        "stone:power",
+        "stone:space"
+      ],
+      "angle": 11,
+      "assembly": "locked"
+    },
+    {
+      "time": 8.530000000000001,
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality"
+      ],
+      "angle": 11,
+      "assembly": "locked"
+    },
+    {
+      "time": 9.180000000000001,
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality"
+      ],
+      "angle": 11,
+      "assembly": "locked"
+    },
+    {
+      "time": 9.540000000000001,
+      "held": "stone:mind",
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality"
+      ],
+      "angle": 3,
+      "assembly": "locked"
+    },
+    {
+      "time": 10.090000000000002,
+      "held": "stone:mind",
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality"
+      ],
+      "angle": 2,
+      "assembly": "locked"
+    },
+    {
+      "time": 10.490000000000002,
+      "held": "stone:mind",
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality"
+      ],
+      "angle": 2,
+      "assembly": "locked"
+    },
+    {
+      "time": 10.840000000000002,
+      "held": "stone:mind",
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality"
+      ],
+      "angle": 2,
+      "assembly": "locked"
+    },
+    {
+      "time": 11.290000000000001,
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind"
+      ],
+      "angle": 2,
+      "assembly": "locked"
+    },
+    {
+      "time": 11.940000000000001,
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind"
+      ],
+      "angle": 2,
+      "assembly": "locked"
+    },
+    {
+      "time": 12.3,
+      "held": "stone:soul",
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind"
+      ],
+      "angle": 22,
+      "assembly": "locked"
+    },
+    {
+      "time": 12.850000000000001,
+      "held": "stone:soul",
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind"
+      ],
+      "angle": 25,
+      "assembly": "locked"
+    },
+    {
+      "time": 13.250000000000002,
+      "held": "stone:soul",
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind"
+      ],
+      "angle": 25,
+      "assembly": "locked"
+    },
+    {
+      "time": 13.600000000000001,
+      "held": "stone:soul",
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind"
+      ],
+      "angle": 25,
+      "assembly": "locked"
+    },
+    {
+      "time": 14.05,
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind",
+        "stone:soul"
+      ],
+      "angle": 25,
+      "assembly": "locked"
+    },
+    {
+      "time": 14.700000000000001,
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind",
+        "stone:soul"
+      ],
+      "angle": 25,
+      "assembly": "locked"
+    },
+    {
+      "time": 15.06,
+      "held": "stone:time",
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind",
+        "stone:soul"
+      ],
+      "angle": 245,
+      "assembly": "locked"
+    },
+    {
+      "time": 15.610000000000001,
+      "held": "stone:time",
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind",
+        "stone:soul"
+      ],
+      "angle": 228,
+      "assembly": "locked"
+    },
+    {
+      "time": 16.01,
+      "held": "stone:time",
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind",
+        "stone:soul"
+      ],
+      "angle": 227,
+      "assembly": "locked"
+    },
+    {
+      "time": 16.360000000000003,
+      "held": "stone:time",
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind",
+        "stone:soul"
+      ],
+      "angle": 227,
+      "assembly": "locked"
+    },
+    {
+      "time": 16.810000000000002,
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind",
+        "stone:soul",
+        "stone:time"
+      ],
+      "angle": 227,
+      "assembly": "locked"
+    },
+    {
+      "time": 17.46,
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind",
+        "stone:soul",
+        "stone:time"
+      ],
+      "angle": 227,
+      "assembly": "locked"
+    },
+    {
+      "time": 18.36,
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind",
+        "stone:soul",
+        "stone:time"
+      ],
+      "angle": 0,
+      "assembly": "locked"
+    },
+    {
+      "time": 19.009999999999998,
+      "held": "stone:power",
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind",
+        "stone:soul",
+        "stone:time"
+      ],
+      "angle": 335,
+      "assembly": "locked"
+    },
+    {
+      "time": 19.409999999999997,
+      "held": "stone:power",
+      "seated": [
+        "stone:power",
+        "stone:space",
+        "stone:reality",
+        "stone:mind",
+        "stone:soul",
+        "stone:time"
+      ],
+      "angle": 335,
+      "assembly": "locked"
+    },
+    {
+      "time": 19.959999999999997,
+      "seated": [
+        "stone:space",
+        "stone:reality",
+        "stone:mind",
+        "stone:soul",
+        "stone:time"
+      ],
+      "angle": 335,
+      "assembly": "locked"
+    },
+    {
+      "time": 21.759999999999998,
+      "seated": [
+        "stone:space",
+        "stone:reality",
+        "stone:mind",
+        "stone:soul",
+        "stone:time"
+      ],
+      "angle": 335,
+      "assembly": "disassembling"
+    },
+    {
+      "time": 23.759999999999998,
+      "seated": [
+        "stone:space",
+        "stone:reality",
+        "stone:mind",
+        "stone:soul",
+        "stone:time"
+      ],
+      "angle": 335,
+      "assembly": "assembling"
+    },
+    {
+      "time": 24.759999999999998,
+      "seated": [
+        "stone:space",
+        "stone:reality",
+        "stone:mind",
+        "stone:soul",
+        "stone:time"
+      ],
+      "angle": 335,
+      "assembly": "locked"
+    },
+    {
+      "time": 0.55,
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 0.9000000000000001,
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 1.35,
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 1.71,
+      "held": "stone:power",
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 2.26,
+      "held": "stone:power",
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 2.6599999999999997,
+      "held": "stone:power",
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 2.9599999999999995,
+      "held": "stone:power",
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    },
+    {
+      "time": 3.4599999999999995,
+      "seated": [],
+      "angle": 334,
+      "assembly": "locked"
+    }
+  ],
+  "errors": [],
+  "stages": [
+    true,
+    false,
+    true,
+    false,
+    true,
+    false,
+    true
+  ]
+}

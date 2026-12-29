@@ -91,11 +91,25 @@
       "chroma": 39
     },
     {
+      "path": "modelos/joia do tempo 2.jpeg",
+      "bytes": 63190,
+      "sha256": "4c69310edf380d9add03bef02ade869e4415108b94162f808271f2fc00c29af1",
+      "brightness": 84,
+      "chroma": 27
+    },
+    {
       "path": "modelos/10-6_optmzd_80.webp",
       "bytes": 178944,
       "sha256": "42d4f225cf79d84afa71abb852c281d44063ffacfe688e2263246fa75ddd75bd",
       "brightness": 70,
       "chroma": 38
+    },
+    {
+      "path": "modelos/joia do tempo.jpeg",
+      "bytes": 34585,
+      "sha256": "01026a3b92fbf8b7066b4e22dd056a2ef01cb06e40513d000e7f80a2ed253c76",
+      "brightness": 73,
+      "chroma": 30
     },
     {
       "path": "modelos/09-6_optmzd_80.webp",
@@ -117,6 +131,20 @@
       "sha256": "f40c726b7fc28b3acd990929d396beaa2b496277796ea5872dda5a7b51502b63",
       "brightness": 38,
       "chroma": 25
+    },
+    {
+      "path": "modelos/joia-do-poder.jpg",
+      "bytes": 51624,
+      "sha256": "3bb3b036bcd8d11103d6ecda824e279fadf980576249b4502acd1aaab8ab201a",
+      "brightness": 43,
+      "chroma": 15
+    },
+    {
+      "path": "modelos/joias-do-infinito.jpg",
+      "bytes": 88107,
+      "sha256": "b0e859f4649402b2b7152f3eff464b0c13b0697529f7f637bd56011b34be0ad0",
+      "brightness": 33,
+      "chroma": 12
     }
   ],
   "original": {
@@ -128,24 +156,24 @@
   "lod": {
     "web-desktop": {
       "path": "/models/manopla-2048.glb",
-      "bytes": 2975912,
-      "sha256": "77da8d89ff738a792eb8437e9483ae7ba7f76dc660944362e4f17ca8d8dc7dd5",
+      "bytes": 3012060,
+      "sha256": "ab5203d48953fcd194c0a1b78ef15e3fc86647ab952c4d24a13630f009ef2870",
       "texture": 2048,
-      "triangles": 57311
+      "triangles": 58847
     },
     "mobile": {
       "path": "/models/manopla-1024.glb",
-      "bytes": 1885772,
-      "sha256": "681dc51887ec17d3150ab89845346f4a2e371756c8cb8b37bd3d10897e9476d8",
+      "bytes": 1911600,
+      "sha256": "69e2f5f32da028d05fa8a1d1739fe4fce39eda77f90576b21c05be749d632342",
       "texture": 1024,
-      "triangles": 39677
+      "triangles": 40729
     },
     "tauri-avatar": {
       "path": "/models/manopla-512.glb",
-      "bytes": 1453688,
-      "sha256": "dd7bacf3efa5c8957e2eb5612a9316f723274c485872a6f20411f57e3c382775",
+      "bytes": 1474656,
+      "sha256": "d3b4fe1c1ce6da2fd62c38bf1b44c0e663718ff92cb6396e0874d913291f77dc",
       "texture": 512,
-      "triangles": 29429
+      "triangles": 30131
     }
   },
   "counts": {
@@ -162,7 +190,7 @@
     "cuff": 4832,
     "base": 9959,
     "crest": 4090,
-    "palm": 6672,
+    "palm": 8208,
     "thumb_1": 1104,
     "thumb_2": 696,
     "thumb_0": 954,

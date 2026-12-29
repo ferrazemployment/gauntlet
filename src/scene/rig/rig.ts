@@ -17,7 +17,7 @@ export function buildRig(model:T.Group,closedAtStart=false){
  for(const part of parts.values())part.material=part.name==='edge'?edge:gold
  source.dispose()
  const normals=manifest.stones.map(s=>new T.Vector3().fromArray(s.normal).normalize())
- const jewels=gems();model.add(...jewels)
+ const jewels=gems();model.add(...jewels.map(j=>j.mesh))
  const plates=[
   ['back',.02,.07,.34,1],['palm',0,.02,-.28,2],['edge',-.18,.02,-.22,2],
   ['crest',-.64,-.20,.33,1],['arch',.69,-.16,.22,1.65],
@@ -104,7 +104,7 @@ export function buildRig(model:T.Group,closedAtStart=false){
    }
   }
   closing=s.closed
-  jewels.forEach((gem,i)=>{
+  jewels.forEach(({mesh:gem,illuminate},i)=>{
    const spec=manifest.stones[i],active=s.focus===gem.name, k=spread(t,i*.14)
    const wave=action==='wave'?Math.sin(Math.PI*smooth((elapsed-i*.12)/.58)):0
    const flash=snap.flash
@@ -114,13 +114,9 @@ export function buildRig(model:T.Group,closedAtStart=false){
    gem.position.x+=(spec.position[0]*.86)*k
    gem.position.y+=k*(i%2?.10:-.04)
    gem.scale.fromArray(spec.radii).multiplyScalar(1+.18*focus)
-   gem.material.emissiveIntensity=.38+.09*Math.sin(s.time*2+i)+v*.72
-   const lamp=gem.children[0] as T.PointLight
-   lamp.intensity=.006+v*.022
-   gem.children[1].scale.setScalar(4.4+v)
-   ;(gem.children[1] as T.Sprite).material.opacity=.25+.32*v
+   illuminate(s.time,v)
   })
   gold.roughness=T.MathUtils.damp(gold.roughness,.235-energy*.009,6,dt)
-  return {explode:unfold,wrist:wristMotion(elapsed,action,s.closed,gain),energy,sector}
+  return {explode:unfold,wrist:wristMotion(elapsed,action,s.closed,gain),energy,sector,jewels}
  }
 }

@@ -3,6 +3,7 @@ import {sector} from '../scene/animations/angleSectors.ts'
 import {tiers,tierIndex,VelocityTracker} from './velocityTracker.ts'
 export type Zone='palm'|'back'|'cuff'|'void'|`finger:${string}`|`stone:${string}`
 export type Command='spin'|'auto'|'reset'|'assembly'|'snap'|'fist'|'wave'|`stone:${string}`
+type HeldStone={zone:`stone:${string}`,x:number,y:number,start:number}
 export function transition(count:number,zone:Zone,speed:number){
  const single=zone.startsWith('stone:')?'focus':zone.startsWith('finger:')?'flex':
   zone==='palm'?'close':zone==='back'?'open':zone==='cuff'?'assembly':'spin'
@@ -17,6 +18,9 @@ export function initial(rest:'slow-spin'|'still'){
 }
 export class Machine {
  state:ReturnType<typeof initial>
+ readonly seated=new Set<string>()
+ held?:HeldStone
+ docked?:{zone:string,time:number}
  tracker=new VelocityTracker()
  private glide=0
  private lastTurn=0
@@ -29,6 +33,35 @@ export class Machine {
  }
  get assembly(){return phase(this.state.time-this.state.cycle)}
  get angleSector(){return sector(this.state.yaw,this.state.pitch)}
+ hold(zone:HeldStone['zone'],x:number,y:number){
+  if(this.assembly!=='locked'||this.held)return false
+  const s=this.state
+  this.brake()
+  s.focus=''
+  s.lastInput=s.time
+  this.held={zone,x,y,start:s.time}
+  return true
+ }
+ moveStone(x:number,y:number){
+  if(!this.held)return
+  this.held.x=x
+  this.held.y=y
+  this.pending=undefined
+  this.state.dragging=true
+ }
+ drop(inside:boolean,cancel=false){
+  if(!this.held)return
+  const {zone}=this.held,s=this.state
+  this.held=undefined
+  s.lastInput=s.time
+  if(!cancel&&s.dragging){
+   if(inside){
+    this.seated.add(zone)
+    this.docked={zone,time:s.time}
+   }else this.seated.delete(zone)
+  }else if(!cancel)this.click(zone)
+  s.dragging=false
+ }
  brake(){
   this.glide=0
   this.turnedAt=-1
@@ -56,11 +89,16 @@ export class Machine {
   this.turnedAt=s.time
  }
  command(c:Command){
+  if(this.held&&c!=='reset')return
   this.brake()
   this.pending=undefined
   const s=this.state
   s.lastInput=s.time
-  if(c==='reset'){this.state=initial(this.defaultRest);this.tracker=new VelocityTracker();return}
+  if(c==='reset'){
+   this.held=this.docked=undefined
+   this.seated.clear()
+   this.state=initial(this.defaultRest);this.tracker=new VelocityTracker();return
+  }
   if(c==='auto'){s.auto=!s.auto;return}
   if(c==='spin'){s.rest=s.rest==='still'?'slow-spin':'still';s.focus='';return}
   if(c.startsWith('stone:'))this.apply(1,c as Zone,s.velocity)
@@ -82,9 +120,9 @@ export class Machine {
  advance(dt:number){
   const s=this.state;s.time+=dt
   const p=this.pending
-  if(p&&p.until<=s.time){this.pending=undefined;this.apply(p.count,p.zone,p.speed)}
+  if(!this.held&&p&&p.until<=s.time){this.pending=undefined;this.apply(p.count,p.zone,p.speed)}
   if(s.focus&&s.time-s.start>3.4)s.focus=''
-  const idle=!s.dragging&&!this.pending&&!s.focus
+  const idle=!s.dragging&&!this.pending&&!s.focus&&!this.held
   if(idle&&Math.abs(this.glide)>.0001){
    const travel=this.glide*(1-Math.exp(-dt*9))
    s.yaw+=travel

@@ -1,0 +1,205 @@
+import {resolve} from 'node:path'
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import sharp from 'sharp'
+import assert from 'node:assert/strict'
+import {orbit} from '../src/scene/stones/orbit.ts'
+process.env.PLAYWRIGHT_BROWSERS_PATH=resolve('.cache/browsers')
+process.env.TMPDIR=resolve('.cache/tmp')
+const folder='reports/joias'
+mkdirSync(folder,{recursive:true})
+const {chromium}=await import('playwright')
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--disable-crash-reporter','--disable-breakpad']})
+const before=process.argv.includes('--before'),label=before?'antes':process.argv.includes('--quick')?'gestos':'depois'
+const log={frames:[],errors:[]}
+try{
+ const p=await browser.newPage({viewport:{width:396,height:600},deviceScaleFactor:1})
+ const dir=resolve('dist/tauri-avatar')
+ p.on('pageerror',e=>log.errors.push(e.message))
+ p.on('console',e=>{if(e.type()==='error'){console.log(e.text());log.errors.push(e.text())}})
+ await p.route('**/*',route=>{
+  const url=new URL(route.request().url())
+  const file=resolve(dir,'.'+(url.pathname==='/'?'/index.html':url.pathname))
+  if(url.origin!=='https://manopla.test'||!file.startsWith(dir+'/'))return route.abort()
+  return route.fulfill({path:file})
+ })
+ const moves=[],stages=[]
+ await p.exposeFunction('ipc',async(cmd,args)=>{
+  if(cmd==='move_avatar')moves.push(args)
+  if(cmd==='stone_stage')stages.push(args.active)
+  return null
+ })
+ await p.addInitScript(()=>{window.__TAURI__={core:{invoke:window.ipc}}})
+ await p.goto('https://manopla.test/')
+ await p.waitForSelector('canvas[data-telemetry]')
+ await p.keyboard.press('r');await p.keyboard.press('c')
+ const snap=async name=>{
+  const img=await p.screenshot({omitBackground:true})
+  await sharp(img).flatten({background:'#111016'}).webp({quality:95}).toFile(folder+'/'+name+'.webp')
+ }
+ await snap(label)
+ if(!process.argv.includes('--quick')){
+  log.perf=await p.evaluate(async()=>{
+   const samples=[]
+   let prev=await new Promise(requestAnimationFrame)
+   for(let i=0;i<110;i++){
+    const now=await new Promise(requestAnimationFrame)
+    if(i>=10)samples.push(now-prev)
+    prev=now
+   }
+   const ms=samples.reduce((a,b)=>a+b)/samples.length
+   const {triangles,drawCalls,graphics,dpr}=JSON.parse(document.querySelector('canvas').dataset.telemetry)
+   return {fps:1000/ms,p1:1000/Math.max(...samples),ms,triangles,drawCalls,graphics,dpr}
+  })
+  console.log(log.perf)
+ }
+ if(!before){
+  assert.equal(await p.locator('.avatar-stones,dialog').count(),0)
+  await p.evaluate(async()=>{
+   const real=requestAnimationFrame,queue=[]
+   window.requestAnimationFrame=fn=>queue.push(fn)
+   let now=await new Promise(r=>real(r))
+   window.tick=ms=>{
+    now+=ms
+    for(const fn of queue.splice(0))fn(now)
+    return JSON.parse(document.querySelector('canvas').dataset.telemetry)
+   }
+  })
+  let time=0
+  const tick=async ms=>{
+   time+=ms*.001
+   const state=await p.evaluate(ms=>window.tick(ms),ms)
+   log.frames.push({time,held:state.held,seated:state.seated,angle:state.angle,assembly:state.assembly})
+   return state
+  }
+  const ids=['power','space','reality','soul','mind','time']
+  const reset=async()=>{
+   for(const key of ['r','c','s'])await p.keyboard.press(key)
+   time=0
+   await tick(550)
+   await tick(350)
+  }
+  const hold=async i=>{
+   const path=orbit(i,time)
+   const unit=4.12*Math.tan(Math.PI*31/360)/(.76*300)
+   await p.mouse.move(216+path.x*.76/unit,300-path.y*.76/unit)
+   await p.mouse.down()
+   const state=await tick(360)
+   assert.equal(state.held,'stone:'+ids[i])
+   await tick(550)
+   await tick(400)
+  }
+  await reset()
+  await snap('orbita')
+  // Diagnostic overlay only. Trace the instantaneous ellipse, not a trail
+  // through different orbital inclinations. Rear segments go behind WebGL.
+  const {stones}=JSON.parse(readFileSync('src/scene/manifest.json'))
+  const paths=stones.map(({color},i)=>({
+   color,points:Array.from({length:181},(_,step)=>{
+    const {x,y,z}=orbit(i,time,step*Math.PI/90)
+    const reach=.76*.76*300/(4.12*Math.tan(Math.PI*31/360))
+    return [216+x*reach,300-y*reach,z]
+   })
+  }))
+  await p.evaluate(paths=>{
+   const canvas=document.querySelector('canvas')
+   for(const front of [false,true]){
+    const layer=document.createElementNS('http://www.w3.org/2000/svg','svg')
+    layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
+    layer.setAttribute('class','qa-orbit')
+    if(front)canvas.after(layer)
+    else canvas.before(layer)
+    for(const {points,color} of paths){
+     const path=document.createElementNS(layer.namespaceURI,'path')
+     const d=points.map(([x,y,z],i)=>((!i||(z>0)!==front)?'M':'L')+x+' '+y).join(' ')
+     path.setAttribute('d',d)
+     path.setAttribute('stroke',color)
+     path.setAttribute('stroke-width','1.4')
+     path.setAttribute('fill','none')
+     path.setAttribute('opacity',front?'.86':'.57')
+     layer.append(path)
+    }
+   }
+  },paths)
+  await snap('trajetorias')
+  await p.locator('.qa-orbit').evaluateAll(nodes=>nodes.forEach(n=>n.remove()))
+  if(process.argv.includes('--clip')){
+   const frames=[],delay=[]
+   const width=396,height=600
+   let fromX=0,fromY=0
+   for(let i=0;i<82;i++){
+    if(i===28){
+     const path=orbit(0,time),unit=4.12*Math.tan(Math.PI*31/360)/(.76*300)
+     fromX=216+path.x*.76/unit;fromY=300-path.y*.76/unit
+     await p.mouse.move(fromX,fromY);await p.mouse.down()
+    }
+    if(i>=40&&i<=57){
+     const a=.5-.5*Math.cos(Math.PI*(i-40)/17)
+     await p.mouse.move(fromX+(198-fromX)*a,fromY+(300-fromY)*a)
+    }
+    if(i===60)await p.mouse.up()
+    const {url,offset}=await p.evaluate(()=>{
+     window.tick(62.5)
+     const c=document.querySelector('canvas')
+     return {url:c.toDataURL().split(',')[1],offset:Math.round(c.getBoundingClientRect().left)}
+    })
+    time+=.0625
+    const raw=await sharp(Buffer.from(url,'base64')).flatten({background:'#111016'})
+     .extract({left:0,top:0,width:width-offset,height})
+     .extend({left:offset,background:'#111016'}).raw().toBuffer()
+    frames.push(raw)
+    delay.push(i%2?62:63)
+   }
+   assert.deepEqual((await tick(400)).seated,['stone:power'])
+   const raw={width,height:height*frames.length,pageHeight:height,channels:3}
+   await sharp(Buffer.concat(frames),{raw}).webp({quality:86,delay,loop:0}).toFile(folder+'/orbita-e-encaixe.webp')
+   await reset()
+  }
+  await tick(9000)
+  await snap('orbita-9s')
+  await reset()
+  for(const i of [0,1,2,4,3,5]){
+   await hold(i)
+   if(i===0||i===5)await snap('alvo-'+ids[i])
+   await p.mouse.move(198,300,{steps:4})
+   await tick(350)
+   if(i===0)await snap('poder')
+   await p.mouse.up()
+   const state=await tick(450)
+   assert.ok(state.seated.includes('stone:'+ids[i]))
+   await tick(650)
+   console.log(ids[i],state.seated)
+   if(i===0)await snap('encaixada')
+  }
+  await p.mouse.move(217,251);await p.mouse.down()
+  const last=log.frames.at(-1)
+  await p.mouse.move(217+(360-last.angle)/.009*Math.PI/180,251+52)
+  await p.mouse.up();await tick(900)
+  await snap('completa')
+  await p.mouse.move(262,216)
+  await p.mouse.down()
+  assert.equal((await tick(650)).held,'stone:power')
+  await p.mouse.move(39,45,{steps:4})
+  await tick(400)
+  await p.mouse.up()
+  assert.equal((await tick(550)).seated.length,5)
+  await snap('retirada')
+  await p.keyboard.press('a');await tick(1800);await tick(2000)
+  const restored=await tick(1000)
+  assert.equal(restored.assembly,'locked')
+  assert.equal(restored.seated.length,5)
+  await reset()
+  await tick(450)
+  await snap('reset')
+  await hold(0)
+  await p.mouse.move(42,52);await tick(300)
+  await p.mouse.up()
+  assert.deepEqual((await tick(500)).seated,[])
+  assert.equal(moves.length,0)
+  log.stages=stages
+  assert.ok(stages.includes(true))
+ }
+ assert.deepEqual(log.errors,[])
+}finally{
+ writeFileSync(folder+'/'+label+'.json',JSON.stringify(log,null,2)+'\n')
+ await browser.close()
+}
