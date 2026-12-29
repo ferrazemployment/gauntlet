@@ -1,0 +1,99 @@
+<div align="center">
+
+# MANOPLA
+
+**Uma manopla 3D interativa que vive no navegador e na sua área de trabalho.**
+
+Gire, explore, feche o punho, estale os dedos e acompanhe a armadura se desmontar e montar novamente.
+
+![Prévia da versão Web](reports/marco-3/qa/web.webp)
+
+React · Three.js · TypeScript · Tailwind CSS · Tauri
+
+</div>
+
+> Projeto em desenvolvimento. A geometria, os movimentos e o acabamento continuam evoluindo.
+
+## Três formas de explorar
+
+- **Web** — cena em tela cheia com guia de movimentos.
+- **Mobile** — interface adaptada e fundo cósmico opcional.
+- **Desktop** — avatar transparente para macOS, com zoom, arrasto e qualidade gráfica selecionável.
+
+A seção de vídeos do desktop pode ser adicionada aqui quando as gravações estiverem prontas.
+
+## Comece pela Web
+
+Você precisa de Node.js 24 e pnpm 9.15.4. Na pasta do projeto, execute:
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm dev:web
+```
+
+Abra [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Pressione `Ctrl+C` no terminal para encerrar o servidor.
+
+Para acompanhar outras versões, use um terminal separado para cada comando.
+
+| Versão | Comando | Acesso |
+|---|---|---|
+| Web | `pnpm dev:web` | http://127.0.0.1:5173/ |
+| Mobile | `pnpm dev:mobile` | http://127.0.0.1:5174/ |
+| Desktop nativo | `pnpm dev:desktop` | Janela Tauri e Vite na porta 1420 |
+| Prévia do avatar no navegador | `pnpm dev:avatar` | http://127.0.0.1:1420/ |
+
+Os dois últimos comandos usam a mesma porta. Execute apenas um deles por vez. O desktop exige Rust e Cargo. Neste projeto, o script `scripts/local-rust.sh` procura a instalação local em `.cache/`. No macOS arm64, `sh scripts/local-rust.sh sh scripts/install-rust.sh` prepara essa instalação. O primeiro build pode demorar.
+
+Para gerar e abrir o aplicativo macOS localmente:
+
+```sh
+pnpm build:desktop
+open dist/Manopla.app
+```
+
+O pacote é assinado localmente para desenvolvimento e não é notarizado para distribuição.
+
+## Movimentos
+
+Arraste a manopla para girar e use a roda do mouse para aproximar. Um clique pode focalizar uma joia, flexionar um dedo, abrir ou fechar a mão e iniciar a montagem, conforme a região atingida.
+
+| Cliques consecutivos | Movimento | Atalho |
+|---|---|---|
+| 2 | Abrir ou fechar o punho | `F` |
+| 3 | Estalo | `E` |
+| 4 | Onda nas falanges e joias | `V` |
+| 5 ou mais | Desmontar e remontar | `A` |
+
+`S` alterna entre giro lento e repouso. `C` liga ou desliga o ciclo automático. `R` restaura a visualização. A Web também apresenta os movimentos no botão **Movimentos**.
+
+No desktop, arraste pela base ou use `Shift` enquanto arrasta para mover a manopla. Clique com o botão direito ou pressione `G` para escolher entre desempenho e qualidade. No zoom, o primeiro gesto para na vista inteira. Faça uma pequena pausa e aproxime novamente para ver detalhes. `+` e `−` ajustam o zoom, e `0` retorna ao tamanho inicial. `Esc` fecha o menu aberto ou encerra o avatar.
+
+## Configuração de ambiente
+
+Nenhuma variável é necessária para começar. O arquivo `.env` está reservado para configurações locais e não entra no Git. O arquivo `.env.example` pode ser compartilhado com a equipe.
+
+O Vite expõe ao navegador variáveis com prefixo `VITE_`. Por isso, não coloque senhas, tokens privados ou outras credenciais nesses valores. Os scripts já selecionam `VITE_TARGET` para cada versão.
+
+## Desenvolvimento
+
+```sh
+pnpm test          # testes automatizados
+pnpm build:all     # builds Web, Mobile e avatar
+pnpm assets        # recria os modelos derivados a partir dos originais
+```
+
+Os originais ficam em `modelos/`. O pipeline gera derivados em `public/models/` e registra o mapeamento em `src/scene/manifest.json`. Para a verificação visual automatizada, `pnpm qa` usa o Chromium local após `pnpm build:all`. Os relatórios em `reports/` reúnem capturas, testes e limitações observadas.
+
+```text
+src/app/           Interfaces e configuração de cada versão
+src/scene/         Cena 3D, materiais, articulações e animações
+src/interaction/   Controles e máquina de estados
+src-tauri/         Janela e comandos nativos do avatar
+modelos/           Referências e modelos originais
+public/models/     Modelos derivados para execução
+reports/           Capturas e relatórios de desenvolvimento
+```
+
+O Tauri usa uma lista mínima de permissões e comandos específicos para interação com a janela. O projeto ainda precisa de validação em diferentes monitores e dispositivos físicos.
+
+[Relatório do Marco 1](reports/marco-1.md) · [Marco 2](reports/marco-2/README.md) · [Marco 3](reports/marco-3/README.md) · [Zoom desktop](reports/zoom-desktop/README.md)

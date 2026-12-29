@@ -1,0 +1,40 @@
+@import "tailwindcss" source("./");
+html,body,#root{width:100%;height:100%;overflow:hidden;background:transparent}
+html:not([data-target="tauri-avatar"]){color-scheme:dark}
+canvas{display:block;touch-action:none}
+body {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;user-select:none}
+button{cursor:pointer;transition:color .2s,background .2s,border-color .2s}
+button:focus-visible{outline:2px solid #eac887;outline-offset:3px}
+.tool{@apply grid size-10 place-items-center rounded-full text-stone-300 hover:bg-white/10 hover:text-white aria-pressed:bg-[#eec579]/10 aria-pressed:text-[#eec579]}
+.gem-icon{display:block;width:18px;height:21px;filter:drop-shadow(0 0 6px currentColor);transition:transform .2s}
+.gem-icon::after{content:"";display:block;width:100%;height:100%;background:conic-gradient(from 25deg,#fff9,transparent 16%,#0005 17%,transparent 38%,#fff8 39%,transparent 59%,#0004 60%,#fffb 81%,transparent 82%),currentColor;clip-path:polygon(50% 0,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%)}
+@media(max-height:580px){.jewels{display:none}}
+
+/* Only the six stones and the model receive clicks. The column follows
+   the projected edge of the gauntlet, inside the transparent surface. */
+.avatar-layout{
+ position:relative;width:100vw;height:100dvh;padding-right:36px;
+}
+.avatar-stones{
+ position:absolute;top:var(--stones-y,50%);left:var(--stones-x,calc(100% - 36px));
+ transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;
+ gap:clamp(1px,1.4vh,9px);pointer-events:none;
+}
+.avatar-stones button{
+ display:grid;place-items:center;width:32px;height:clamp(25px,9vh,32px);
+ border-radius:50%;pointer-events:auto;
+}
+.avatar-stones button:is(:hover,:focus-visible,[aria-pressed=true]) .gem-icon{transform:scale(1.22)}
+@media(max-height:265px){
+ .avatar-stones .gem-icon{width:15px;height:18px}
+}
+
+.graphics-menu{
+ position:fixed;z-index:3;top:0;left:0;width:min(222px,calc(100vw - 12px));
+ padding:7px;background:#191817fa;color:#f7f2e9;border:1px solid #92784e80;
+ border-radius:14px;box-shadow:0 6px 20px #0005;font-size:14px;
+}
+.graphics-menu div{padding:5px 11px 6px;font-size:10px;font-weight:650;letter-spacing:.17em;color:#ecc789}
+.graphics-menu label{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;cursor:pointer}
+.graphics-menu label:hover,.graphics-menu label:focus-within{background:#f3c88415}
+.graphics-menu input{accent-color:#ffd28c;color-scheme:dark;cursor:pointer;width:15px;height:15px}

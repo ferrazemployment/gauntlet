@@ -1,0 +1,145 @@
+import {avatarBounds} from '../interaction/avatarZoom'
+import {profiles,saveGraphics,type Graphics} from '../app/graphics'
+import {useEffect,useRef,useState} from 'react'
+import * as T from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {config} from '../app/config'
+import manifest from './manifest.json'
+import {studio} from './studio'
+import {fitAvatar} from './fitAvatar'
+import {buildRig} from './rig/rig'
+import {Machine} from '../interaction/stateMachine'
+import {bind} from '../interaction/controls'
+import {raycastZones} from '../interaction/raycastZones'
+import {avatarHitTest} from '../app/avatarHitTest'
+import {telemetry} from '../qa/telemetry'
+
+function release(root:T.Object3D){
+ const resources=new Set<{dispose:()=>void}>()
+ root.traverse(o=>{
+  if(o instanceof T.Mesh||o instanceof T.Sprite){
+   if(o instanceof T.Mesh)resources.add(o.geometry)
+   resources.add(o.material)
+   if(o.material.map)resources.add(o.material.map)
+  }
+ })
+ resources.forEach(res=>res.dispose())
+}
+type Props={graphics?:Graphics,onFallback?:(mode:Graphics)=>void}
+export function ManoplaScene({graphics,onFallback}:Props){
+ const load=useRef<((mode?:Graphics)=>void)|null>(null)
+ const ref=useRef<HTMLCanvasElement>(null)
+ const [error,setError]=useState('')
+ useEffect(()=>{
+  const canvas=ref.current!
+  const r=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
+  r.setClearColor(0,0);r.setPixelRatio(Math.min(devicePixelRatio,config.dpr))
+  r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.95
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(31,1,.1,20)
+  const disposeStudio=studio(r,scene)
+  const root=new T.Group();scene.add(root)
+  const resize=()=>{
+   const width=canvas.parentElement!.clientWidth,height=canvas.parentElement!.clientHeight
+   if(!width||!height)return
+   camera.aspect=width/height;camera.position.z=(config.showTutorialModal?4.43:4.12)*Math.max(1,.59/camera.aspect)
+   camera.updateProjectionMatrix();r.setSize(width,height)
+  }
+  resize();window.addEventListener('resize',resize)
+  const m=new Machine(config.restMode,config.autoAssemblyInterval)
+  const ray=raycastZones(root,camera,canvas)
+  const avatar=import.meta.env.VITE_TARGET==='tauri-avatar'?avatarHitTest(canvas,ray):undefined
+  let halfHeight=0,shiftY=0,room=0,baseY=0
+  const panY=(dy:number)=>{shiftY=T.MathUtils.clamp(baseY+shiftY+dy,-room,room)-baseY}
+  const unbind=bind(canvas,m,ray,avatar?.move,!!avatar,avatar?.move?panY:undefined)
+  let request=0,active:Graphics|undefined
+  let current:T.Group|undefined
+  let animate:ReturnType<typeof buildRig>|undefined
+  let frame:ReturnType<typeof fitAvatar>|undefined
+  let report=telemetry(r,m)
+  let last=0,rendered=0,lastZoom=1,wakeUntil=0
+  let errorTimer=0,viewZoom=1
+  load.current=mode=>{
+   const id=++request
+   if(current&&mode===active)return
+   const profile=mode&&profiles[mode]
+   const lod=profile?.lod??config.target
+   new GLTFLoader().load(manifest.lod[lod].path,({scene:model})=>{
+    if(id!==request){release(model);return}
+    const next=buildRig(model,m.state.closed)
+    // Keep the camera, interaction clock and previous mesh alive until ready.
+    if(current){root.remove(current);release(current)}
+    current=model
+    active=mode
+    model.position.y=-.883;root.add(model)
+    animate=next
+    frame=import.meta.env.VITE_TARGET==='tauri-avatar'?fitAvatar(root,camera,value=>{halfHeight=value}):undefined
+    delete document.documentElement.dataset.economy
+    r.setPixelRatio(Math.min(devicePixelRatio,profile?.dpr??config.dpr))
+    report=telemetry(r,m,mode)
+    rendered=0
+    setError('')
+    if(mode)saveGraphics(mode)
+   },undefined,()=>{
+    if(id!==request)return
+    if(active||mode==='quality'){
+     onFallback?.(active??'performance')
+     setError('Falha na troca de qualidade.')
+     clearTimeout(errorTimer)
+     errorTimer=window.setTimeout(()=>setError(''),3000)
+    }else setError('Falha ao carregar a manopla. Recarregue a página.')
+   })
+  }
+  r.setAnimationLoop(t=>{
+    if(!animate)return
+    m.advance(last?Math.min(.1,(t-last)*.001):0)
+    last=t
+    const s=m.state,focus=manifest.stones.find(f=>'stone:'+f.id===s.focus)
+    // Keep time and input at display cadence. In still mode only the glow
+    // needs repainting once camera easing and joint motion have settled.
+    if(s.zoom!==lastZoom||s.dragging||focus||m.assembly!=='locked')wakeUntil=t+1250
+    lastZoom=s.zoom
+    const limited=s.rest==='still'&&s.time-s.lastInput>1.6&&t>wakeUntil&&!m.pending
+    const ms=rendered?t-rendered:0
+    if(limited&&rendered!==0&&ms<49)return
+    rendered=t
+    const dt=Math.min(.1,ms*.001)
+    if(focus){
+     const [x,y,z]=focus.normal,angle=-Math.atan2(x,z)+.08*Math.sin((s.time-s.start)*2)
+     const delta=angle-s.yaw
+     s.yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*6))
+     s.pitch=T.MathUtils.damp(s.pitch,Math.asin(y),6,dt)
+    }
+    const {explode,flash,energy,sector}=animate(m,dt)
+    const clock=s.rest==='still'?0:s.time
+    const rock=Math.sin(clock*1.75)
+    const roll=sector==='Polegar'?.05:sector==='Lateral'?-.05:sector==='Palma'?.03:-.09
+    root.rotation.set(s.pitch+flash*.14,s.yaw,T.MathUtils.damp(root.rotation.z,roll+energy*.025,5,dt),'XYZ')
+    root.position.y=.016*rock
+    // Keep the native surface fixed. Only the camera interpolates wheel input.
+    const scale=frame?1:s.zoom
+    root.scale.setScalar(T.MathUtils.damp(root.scale.x,scale*(focus?1.065:1)/(1+.48*explode),7,dt))
+    const reflection=rock*.055+energy*.09+(sector==='Topo'?.5:sector==='Base'?-.5:0)
+    scene.environmentRotation.y=T.MathUtils.damp(scene.environmentRotation.y,reflection,5,dt)
+    if(frame){
+     viewZoom=T.MathUtils.damp(viewZoom,s.zoom,9,dt)
+     const width=canvas.clientWidth,height=canvas.clientHeight
+     const bounds=avatarBounds(width,height,viewZoom)
+     const edge=frame(dt,bounds.requested,bounds.horizontal,bounds.vertical)
+     baseY=bounds.y
+     room=Math.max(0,height*.5-Math.max(halfHeight*height*.5+8,128))
+     const y=T.MathUtils.clamp(baseY+shiftY,-room,room)
+     canvas.style.transform='translate('+bounds.x.toFixed(2)+'px,'+y.toFixed(2)+'px)'
+     const x=Math.min(innerWidth-36,bounds.x+(1+edge)*width*.5+3)
+     const style=canvas.parentElement!.parentElement!.style
+     style.setProperty('--stones-x',x.toFixed(1)+'px')
+     style.setProperty('--stones-y',(y+height*.5).toFixed(1)+'px')
+    }
+    r.render(scene,camera)
+    report(ms,t,limited)
+  })
+  return ()=>{request++;load.current=null;clearTimeout(errorTimer);avatar?.dispose();unbind();window.removeEventListener('resize',resize);r.setAnimationLoop(null);release(root);disposeStudio();r.dispose()}
+ },[onFallback])
+ useEffect(()=>{load.current?.(graphics)},[graphics,onFallback])
+ return <><canvas className="cursor-grab active:cursor-grabbing" ref={ref} aria-label="Manopla 3D"/>
+ {error&&<p role="alert" className="pointer-events-none fixed inset-0 grid place-items-center">{error}</p>}</>
+}

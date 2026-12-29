@@ -1,0 +1,43 @@
+{
+  "name": "manopla",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "assets": "node scripts/assets.mjs",
+    "dev": "vite",
+    "dev:web": "vite",
+    "build:all": "tsc --noEmit && vite build && VITE_TARGET=mobile vite build && VITE_TARGET=tauri-avatar vite build",
+    "dev:avatar": "VITE_TARGET=tauri-avatar vite --port 1420 --strictPort",
+    "dev:mobile": "VITE_TARGET=mobile vite",
+    "build": "tsc --noEmit && vite build",
+    "build:avatar": "VITE_TARGET=tauri-avatar pnpm run build",
+    "build:mobile": "VITE_TARGET=mobile pnpm run build",
+    "test": "node --experimental-strip-types --test scripts/*.test.mjs",
+    "qa": "node scripts/check.mjs",
+    "tauri": "sh scripts/local-rust.sh tauri",
+    "dev:desktop": "pnpm tauri dev",
+    "build:desktop": "pnpm tauri build --bundles app && sh scripts/package-macos.sh"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.180.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "meshoptimizer": "0.22.0",
+    "playwright": "1.56",
+    "sharp": "^0.34.5",
+    "typescript": "5.9",
+    "vite": "^7.3.8",
+    "tailwindcss": "^4.1.0",
+    "@tailwindcss/vite": "^4.1.0"
+  },
+  "packageManager": "pnpm@9.15.4"
+}

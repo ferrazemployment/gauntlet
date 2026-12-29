@@ -1,0 +1,438 @@
+{
+  "sources": [
+    {
+      "path": "modelos/manopla-infinito-3d-model.zip",
+      "bytes": 7977754,
+      "sha256": "9c3a24670175a2d9c8b4fa939299465af691bfcb450ce0e7ba4bcb2f12fd02e9"
+    },
+    {
+      "path": "modelos/moodelo2.html",
+      "bytes": 1126,
+      "sha256": "3a071002804f05148a37e4f1363c7cdef8a85c12469b99cd643a2a617a395689"
+    }
+  ],
+  "files": [
+    {
+      "path": "source/manoplainfinitoglb.glb",
+      "bytes": 4764512,
+      "sha256": "79c5ba2ff4f8cba3302c615e83df43fbee4c7638946546cce9efc7163828585a"
+    },
+    {
+      "path": "textures/texture_metallic-texture_roughness_1@channels=B.png",
+      "bytes": 3149,
+      "sha256": "881654e6ecfc2a1586e9403b40b727a9899ecca5b3ad4b7b16e693d0e2fdb89f"
+    },
+    {
+      "path": "textures/texture_metallic-texture_roughness_1@channels=G.png",
+      "bytes": 3149,
+      "sha256": "881654e6ecfc2a1586e9403b40b727a9899ecca5b3ad4b7b16e693d0e2fdb89f"
+    },
+    {
+      "path": "textures/shaded_0.png",
+      "bytes": 3206278,
+      "sha256": "c8636323bffa76c170dfe4b5a4a501aac92e0eb7cf993af4fd442777efd6f3a4"
+    }
+  ],
+  "frames": [
+    {
+      "path": "modelos/imagegallery-infinitygauntlet-11_optmzd_80.webp",
+      "bytes": 325278,
+      "sha256": "2c2cddd10274bf51f9aa6f1f4568b25eb60ec09267e942458ccbd02803eb0fa4",
+      "brightness": 134,
+      "chroma": 72
+    },
+    {
+      "path": "modelos/imagegallery-infinitygauntlet-12_optmzd_80.webp",
+      "bytes": 274946,
+      "sha256": "3fba8126fc6ac6167f0a8cba79119523a64ba34f985b014105eff02ab0c141ba",
+      "brightness": 115,
+      "chroma": 72
+    },
+    {
+      "path": "modelos/04-7_optmzd_80.webp",
+      "bytes": 187298,
+      "sha256": "1db90a4eed585894dc2e0ae7fc69d9bd2dc71a5d82a21aeb56c219ad8b01a280",
+      "brightness": 112,
+      "chroma": 56
+    },
+    {
+      "path": "modelos/05-7_optmzd_80.webp",
+      "bytes": 226208,
+      "sha256": "2c8a9e7f43600ed6d13c4c78c1a6f1eeba29a9e0e38f750323249639fa79f11f",
+      "brightness": 104,
+      "chroma": 54
+    },
+    {
+      "path": "modelos/imagegallery-infinitygauntlet-13_optmzd_80.webp",
+      "bytes": 255248,
+      "sha256": "e845e9f700d08d90b5269502935b4efc21634cfad488eedc7af5db9a5a0467f9",
+      "brightness": 95,
+      "chroma": 47
+    },
+    {
+      "path": "modelos/imagegallery-infinitygauntlet-15_optmzd_80.webp",
+      "bytes": 170614,
+      "sha256": "53a3a31fe3caeed48ecd77f21b027fecfe34b9142316d7af76c656c07e338056",
+      "brightness": 86,
+      "chroma": 54
+    },
+    {
+      "path": "modelos/07-6_optmzd_80.webp",
+      "bytes": 259176,
+      "sha256": "d9641f2e8a1fd78ae449d1447acf8002ddd92e302629afec3b31a4beffd1c6d3",
+      "brightness": 83,
+      "chroma": 37
+    },
+    {
+      "path": "modelos/03-7_optmzd_80.webp",
+      "bytes": 284570,
+      "sha256": "562bafbe4e074378bea98c6b1b06c7ea7950e8af0c9d2d09e5d19b91857269ed",
+      "brightness": 72,
+      "chroma": 39
+    },
+    {
+      "path": "modelos/10-6_optmzd_80.webp",
+      "bytes": 178944,
+      "sha256": "42d4f225cf79d84afa71abb852c281d44063ffacfe688e2263246fa75ddd75bd",
+      "brightness": 70,
+      "chroma": 38
+    },
+    {
+      "path": "modelos/09-6_optmzd_80.webp",
+      "bytes": 223414,
+      "sha256": "da058f904a0172793d66dea9a00843f467af8436e01f7b53bad7f299c2c330ce",
+      "brightness": 66,
+      "chroma": 31
+    },
+    {
+      "path": "modelos/imagegallery-infinitygauntlet-14_optmzd_80.webp",
+      "bytes": 165538,
+      "sha256": "4684b45a0767b55e674096f9a6eeb680990ed15fe9d8b279b3691444c2404bf6",
+      "brightness": 59,
+      "chroma": 30
+    },
+    {
+      "path": "modelos/02-8_optmzd_80.webp",
+      "bytes": 186016,
+      "sha256": "f40c726b7fc28b3acd990929d396beaa2b496277796ea5872dda5a7b51502b63",
+      "brightness": 38,
+      "chroma": 25
+    }
+  ],
+  "original": {
+    "meshes": 1,
+    "vertices": 19988,
+    "triangles": 34272,
+    "skins": 0
+  },
+  "lod": {
+    "web-desktop": {
+      "path": "/models/manopla-2048.glb",
+      "bytes": 2569292,
+      "sha256": "2bb797deac74afaed749b2be938de352305e4aeea706e412009975a8cd4095b5",
+      "texture": 2048,
+      "triangles": 51246
+    },
+    "mobile": {
+      "path": "/models/manopla-1024.glb",
+      "bytes": 1528108,
+      "sha256": "645efa4d6bf58b1143edd1c27e77090ce41ce8788c37afa2442dfb037552a2d6",
+      "texture": 1024,
+      "triangles": 35494
+    },
+    "tauri-avatar": {
+      "path": "/models/manopla-512.glb",
+      "bytes": 1105048,
+      "sha256": "a5442f276a1107f6f2416d35f0695aa1475310fea98d9b112811cf2693df5bd1",
+      "texture": 512,
+      "triangles": 25466
+    }
+  },
+  "counts": {
+    "little_2": 866,
+    "little_1": 1042,
+    "back": 8038,
+    "index_0": 1304,
+    "index_1": 1192,
+    "index_2": 1092,
+    "middle_1": 1234,
+    "middle_2": 926,
+    "middle_0": 1320,
+    "cuff": 8526,
+    "base": 9109,
+    "palm": 6491,
+    "thumb_1": 1104,
+    "thumb_2": 696,
+    "thumb_0": 954,
+    "ring_2": 1070,
+    "ring_1": 1296,
+    "ring_0": 1140,
+    "little_0": 934,
+    "edge": 2912
+  },
+  "stones": [
+    {
+      "id": "power",
+      "name": "Poder",
+      "color": "#c848ff",
+      "position": [
+        0.182,
+        1.304,
+        0.213
+      ],
+      "radii": [
+        0.039,
+        0.05,
+        0.025
+      ],
+      "normal": [
+        0.43,
+        0,
+        0.9
+      ]
+    },
+    {
+      "id": "space",
+      "name": "Espaço",
+      "color": "#168aff",
+      "position": [
+        0.052,
+        1.327,
+        0.244
+      ],
+      "radii": [
+        0.039,
+        0.052,
+        0.026
+      ],
+      "normal": [
+        0.14,
+        0.1,
+        1
+      ]
+    },
+    {
+      "id": "reality",
+      "name": "Realidade",
+      "color": "#ff163b",
+      "position": [
+        -0.1,
+        1.332,
+        0.241
+      ],
+      "radii": [
+        0.039,
+        0.05,
+        0.024
+      ],
+      "normal": [
+        -0.2,
+        0.1,
+        1
+      ]
+    },
+    {
+      "id": "soul",
+      "name": "Alma",
+      "color": "#ff7816",
+      "position": [
+        -0.196,
+        1.308,
+        0.208
+      ],
+      "radii": [
+        0.037,
+        0.047,
+        0.025
+      ],
+      "normal": [
+        -0.42,
+        0.05,
+        0.9
+      ]
+    },
+    {
+      "id": "mind",
+      "name": "Mente",
+      "color": "#ffd524",
+      "position": [
+        -0.012,
+        1.1,
+        0.283
+      ],
+      "radii": [
+        0.075,
+        0.093,
+        0.039
+      ],
+      "normal": [
+        -0.04,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "time",
+      "name": "Tempo",
+      "color": "#16f787",
+      "position": [
+        0.321,
+        0.925,
+        -0.106
+      ],
+      "radii": [
+        0.045,
+        0.038,
+        0.025
+      ],
+      "normal": [
+        0.67,
+        -0.45,
+        -0.62
+      ]
+    }
+  ],
+  "digits": [
+    {
+      "id": "little",
+      "name": "Mínimo",
+      "pivots": [
+        [
+          -0.216,
+          1.43,
+          0.081
+        ],
+        [
+          -0.225,
+          1.49,
+          0.061
+        ],
+        [
+          -0.227,
+          1.56,
+          0.033
+        ]
+      ],
+      "joints": [
+        "MCP",
+        "PIP",
+        "DIP"
+      ]
+    },
+    {
+      "id": "ring",
+      "name": "Anelar",
+      "pivots": [
+        [
+          -0.105,
+          1.43,
+          0.083
+        ],
+        [
+          -0.107,
+          1.525,
+          0.058
+        ],
+        [
+          -0.109,
+          1.63,
+          -0.009
+        ]
+      ],
+      "joints": [
+        "MCP",
+        "PIP",
+        "DIP"
+      ]
+    },
+    {
+      "id": "middle",
+      "name": "Médio",
+      "pivots": [
+        [
+          0.031,
+          1.43,
+          0.089
+        ],
+        [
+          0.028,
+          1.55,
+          0.063
+        ],
+        [
+          0.027,
+          1.665,
+          -0.005
+        ]
+      ],
+      "joints": [
+        "MCP",
+        "PIP",
+        "DIP"
+      ]
+    },
+    {
+      "id": "index",
+      "name": "Indicador",
+      "pivots": [
+        [
+          0.177,
+          1.43,
+          0.074
+        ],
+        [
+          0.191,
+          1.535,
+          0.035
+        ],
+        [
+          0.199,
+          1.62,
+          -0.014
+        ]
+      ],
+      "joints": [
+        "MCP",
+        "PIP",
+        "DIP"
+      ]
+    },
+    {
+      "id": "thumb",
+      "name": "Polegar",
+      "pivots": [
+        [
+          0.3,
+          1.055,
+          -0.15
+        ],
+        [
+          0.326,
+          1.17,
+          -0.17
+        ],
+        [
+          0.329,
+          1.295,
+          -0.202
+        ]
+      ],
+      "joints": [
+        "CMC",
+        "MCP",
+        "IP"
+      ]
+    }
+  ],
+  "palm": [
+    "palm",
+    "edge"
+  ],
+  "dorsal": [
+    "back"
+  ],
+  "cuff": [
+    "cuff",
+    "base"
+  ]
+}

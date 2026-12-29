@@ -1,0 +1,118 @@
+{
+  "mode": "Chromium com ponte Tauri simulada, eventos reais de ponteiro e janela fixa",
+  "frames": [
+    {
+      "label": "inicial",
+      "width": 396,
+      "height": 600,
+      "margin": [
+        96,
+        122,
+        83,
+        117
+      ],
+      "gap": 11,
+      "modelHeight": 361
+    },
+    {
+      "label": "zoom-maximo",
+      "width": 396,
+      "height": 600,
+      "margin": [
+        52,
+        28,
+        32,
+        21
+      ],
+      "gap": 11,
+      "modelHeight": 551
+    },
+    {
+      "label": "zoom-topo",
+      "width": 396,
+      "height": 600,
+      "margin": [
+        83,
+        114,
+        67,
+        164
+      ],
+      "gap": 10,
+      "modelHeight": 322
+    },
+    {
+      "label": "zoom-desmontagem",
+      "width": 396,
+      "height": 600,
+      "margin": [
+        92,
+        92,
+        12,
+        150
+      ],
+      "gap": 10,
+      "modelHeight": 358
+    },
+    {
+      "label": "restaurado",
+      "width": 396,
+      "height": 600,
+      "margin": [
+        96,
+        120,
+        82,
+        118
+      ],
+      "gap": 10,
+      "modelHeight": 362
+    },
+    {
+      "label": "zoom-minimo",
+      "width": 396,
+      "height": 600,
+      "margin": [
+        117,
+        169,
+        105,
+        165
+      ],
+      "gap": 7,
+      "modelHeight": 266
+    }
+  ],
+  "errors": [],
+  "cuff": {
+    "x": 55,
+    "y": -31
+  },
+  "shift": {
+    "x": -42,
+    "y": 18
+  },
+  "zoomTrack": [
+    280.2,
+    295.3,
+    302.8,
+    311.2,
+    315.3,
+    320,
+    323.3,
+    325.7,
+    327.3,
+    328.1,
+    329.1,
+    329.7,
+    330.3,
+    330.6,
+    330.8,
+    330.9
+  ],
+  "stones": [
+    "Poder",
+    "Espaço",
+    "Realidade",
+    "Alma",
+    "Mente",
+    "Tempo"
+  ]
+}

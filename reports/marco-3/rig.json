@@ -1,0 +1,77 @@
+{
+  "log": [
+    {
+      "name": "palma",
+      "delay": 600,
+      "action": "open",
+      "assembly": "locked",
+      "angle": 178,
+      "triangles": 52338
+    },
+    {
+      "name": "punho",
+      "delay": 850,
+      "action": "fist",
+      "assembly": "locked",
+      "angle": 178,
+      "triangles": 52338
+    },
+    {
+      "name": "contato",
+      "delay": 480,
+      "action": "snap",
+      "assembly": "locked",
+      "angle": 178,
+      "triangles": 52338
+    },
+    {
+      "name": "soltura",
+      "delay": 190,
+      "action": "snap",
+      "assembly": "locked",
+      "angle": 178,
+      "triangles": 52338
+    },
+    {
+      "name": "retorno",
+      "delay": 600,
+      "action": "snap",
+      "assembly": "locked",
+      "angle": 178,
+      "triangles": 52338
+    },
+    {
+      "name": "separacao",
+      "delay": 820,
+      "action": "assembly",
+      "assembly": "disassembling",
+      "angle": 334,
+      "triangles": 52338
+    },
+    {
+      "name": "desmontada",
+      "delay": 1250,
+      "action": "assembly",
+      "assembly": "disassembling",
+      "angle": 334,
+      "triangles": 52338
+    },
+    {
+      "name": "remontagem",
+      "delay": 1650,
+      "action": "assembly",
+      "assembly": "assembling",
+      "angle": 334,
+      "triangles": 52338
+    },
+    {
+      "name": "travada",
+      "delay": 1230,
+      "action": "assembly",
+      "assembly": "locked",
+      "angle": 334,
+      "triangles": 52338
+    }
+  ],
+  "errors": []
+}

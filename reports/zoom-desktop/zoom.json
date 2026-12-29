@@ -1,0 +1,174 @@
+{
+  "mode": "Chromium com ponte Tauri simulada, eventos reais de ponteiro e janela fixa",
+  "frames": [
+    {
+      "label": "compacta",
+      "margin": [
+        492,
+        362,
+        83,
+        117
+      ],
+      "modelHeight": 361,
+      "column": {
+        "x": 676.1875,
+        "y": 421.5,
+        "width": 32,
+        "height": 237
+      },
+      "state": {
+        "target": "tauri-avatar",
+        "graphics": "performance",
+        "limited": true,
+        "frames": 17,
+        "fps": 18.89098788754306,
+        "p1": 14.992503748125978,
+        "frameMs": 52.93529411764706,
+        "drawCalls": 32,
+        "triangles": 26558,
+        "geometries": 27,
+        "textures": 3,
+        "dpr": 1,
+        "tier": "drift",
+        "radPerSec": 0,
+        "sector": "Dorso",
+        "angle": 334,
+        "zoom": 1,
+        "assembly": "locked",
+        "auto": true,
+        "rest": "still",
+        "zone": "back",
+        "action": "open",
+        "clicks": 0,
+        "focus": ""
+      }
+    },
+    {
+      "label": "inteira",
+      "margin": [
+        199,
+        28,
+        170,
+        39
+      ],
+      "modelHeight": 773,
+      "column": {
+        "x": 589,
+        "y": 290.5,
+        "width": 32,
+        "height": 237
+      },
+      "state": {
+        "target": "tauri-avatar",
+        "graphics": "performance",
+        "limited": true,
+        "frames": 20,
+        "fps": 8.000320012800513,
+        "p1": 7.496251874062989,
+        "frameMs": 124.99499999999998,
+        "drawCalls": 32,
+        "triangles": 26558,
+        "geometries": 27,
+        "textures": 3,
+        "dpr": 1,
+        "tier": "drift",
+        "radPerSec": 0,
+        "sector": "Dorso",
+        "angle": 334,
+        "zoom": 1.7,
+        "assembly": "locked",
+        "auto": true,
+        "rest": "still",
+        "zone": "back",
+        "action": "open",
+        "clicks": 0,
+        "focus": ""
+      }
+    },
+    {
+      "label": "detalhe",
+      "margin": [
+        134,
+        0,
+        95,
+        0
+      ],
+      "modelHeight": 840,
+      "column": {
+        "x": 664.09375,
+        "y": 301.5,
+        "width": 32,
+        "height": 237
+      },
+      "state": {
+        "target": "tauri-avatar",
+        "graphics": "performance",
+        "limited": true,
+        "frames": 19,
+        "fps": 5.816801371540531,
+        "p1": 5.452562704471058,
+        "frameMs": 171.9157894736843,
+        "drawCalls": 32,
+        "triangles": 26558,
+        "geometries": 27,
+        "textures": 3,
+        "dpr": 1,
+        "tier": "drift",
+        "radPerSec": 0,
+        "sector": "Dorso",
+        "angle": 334,
+        "zoom": 2.4,
+        "assembly": "locked",
+        "auto": true,
+        "rest": "still",
+        "zone": "back",
+        "action": "open",
+        "clicks": 0,
+        "focus": ""
+      }
+    },
+    {
+      "label": "restaurada",
+      "margin": [
+        492,
+        351,
+        83,
+        128
+      ],
+      "modelHeight": 361,
+      "column": {
+        "x": 676.1875,
+        "y": 410.5,
+        "width": 32,
+        "height": 237
+      },
+      "state": {
+        "target": "tauri-avatar",
+        "graphics": "performance",
+        "limited": true,
+        "frames": 18,
+        "fps": 15.653535090007807,
+        "p1": 12.004801920767887,
+        "frameMs": 63.88333333333341,
+        "drawCalls": 32,
+        "triangles": 26558,
+        "geometries": 27,
+        "textures": 3,
+        "dpr": 1,
+        "tier": "drift",
+        "radPerSec": 0,
+        "sector": "Dorso",
+        "angle": 334,
+        "zoom": 1,
+        "assembly": "locked",
+        "auto": true,
+        "rest": "still",
+        "zone": "back",
+        "action": "open",
+        "clicks": 0,
+        "focus": ""
+      }
+    }
+  ],
+  "errors": []
+}

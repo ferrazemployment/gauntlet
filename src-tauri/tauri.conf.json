@@ -1,0 +1,27 @@
+{
+  "$schema":"../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName":"Manopla",
+  "version":"0.1.0",
+  "identifier":"local.manopla.avatar",
+  "build":{
+    "devUrl":"http://127.0.0.1:1420",
+    "beforeDevCommand":"pnpm dev:avatar",
+    "beforeBuildCommand":"pnpm build:avatar",
+    "frontendDist":"../dist/tauri-avatar"
+  },
+  "app":{
+    "macOSPrivateApi":true,
+    "withGlobalTauri":true,
+    "windows":[{
+      "label":"main","title":"Manopla","width":396,"height":600,"preventOverflow":true,
+      "transparent":true,"decorations":false,"shadow":false,"resizable":false,
+      "focus":false,"alwaysOnTop":false,"visible":false,"acceptFirstMouse":true,
+      "dragDropEnabled":false,"skipTaskbar":true
+    }],
+    "security":{
+      "capabilities":["avatar"],
+      "csp":"default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost blob:; object-src 'none'; frame-src 'none'"
+    }
+  },
+  "bundle":{"active":true,"targets":["app"],"icon":["icons/icon.png"]}
+}

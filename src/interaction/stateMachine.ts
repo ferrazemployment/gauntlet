@@ -1,0 +1,71 @@
+import {phase} from '../scene/animations/autoAssembly.ts'
+import {sector} from '../scene/animations/angleSectors.ts'
+import {tiers,tierIndex,VelocityTracker} from './velocityTracker.ts'
+export type Zone='palm'|'back'|'cuff'|'void'|`finger:${string}`|`stone:${string}`
+export type Command='spin'|'auto'|'reset'|'assembly'|'snap'|'fist'|'wave'|`stone:${string}`
+export function transition(count:number,zone:Zone,speed:number){
+ const single=zone.startsWith('stone:')?'focus':zone.startsWith('finger:')?'flex':
+  zone==='palm'?'close':zone==='back'?'open':zone==='cuff'?'assembly':'spin'
+ const action=([single,'fist','snap','wave','assembly'] as const)[Math.min(5,Math.max(1,count))-1]
+ const index=tierIndex(speed)
+ return {action,zone,tier:tiers[index],gain:1+index*.26}
+}
+export function initial(rest:'slow-spin'|'still'){
+ return {yaw:-.45,pitch:.14,zoom:1,rest,auto:true,closed:false,dragging:false,velocity:0,
+  time:0,lastInput:0,start:-100,cycle:-100,focus:'',motion:transition(1,'back',0),count:0}
+}
+export class Machine {
+ state:ReturnType<typeof initial>
+ tracker=new VelocityTracker()
+ pending?:{zone:Zone,count:number,until:number,speed:number}
+ interval:number
+ defaultRest:'slow-spin'|'still'
+ constructor(rest:'slow-spin'|'still',interval:number){
+  this.state=initial(rest);this.interval=interval;this.defaultRest=rest
+ }
+ get assembly(){return phase(this.state.time-this.state.cycle)}
+ get angleSector(){return sector(this.state.yaw,this.state.pitch)}
+ click(zone:Zone){
+  const s=this.state,p=this.pending
+  const same=p&&p.zone===zone&&s.time<=p.until
+  this.pending={zone,count:same?p.count+1:1,until:s.time+.285,speed:Math.max(s.velocity,same?p.speed:0)}
+  s.lastInput=s.time
+ }
+ drag(x:number,y:number){
+  this.pending=undefined
+  const s=this.state;s.dragging=true;s.focus='';s.lastInput=s.time
+  s.yaw+=x;s.pitch=Math.max(-1.54,Math.min(1.54,s.pitch+y))
+  s.velocity=this.tracker.sample(s.time,Math.hypot(x,y))
+ }
+ command(c:Command){
+  this.pending=undefined
+  const s=this.state
+  s.lastInput=s.time
+  if(c==='reset'){this.state=initial(this.defaultRest);this.tracker=new VelocityTracker();return}
+  if(c==='auto'){s.auto=!s.auto;return}
+  if(c==='spin'){s.rest=s.rest==='still'?'slow-spin':'still';s.focus='';return}
+  if(c.startsWith('stone:'))this.apply(1,c as Zone,s.velocity)
+  else this.apply(c==='fist'?2:c==='snap'?3:c==='wave'?4:5,'back',s.velocity)
+ }
+ apply(count:number,zone:Zone,speed:number){
+  const s=this.state,move=transition(count,zone,speed)
+  if(move.action==='spin'){this.command('spin');return}
+  if(this.assembly!=='locked')return
+  s.start=s.lastInput=s.time;s.motion=move;s.count=Math.min(count,5)
+  s.focus=move.action==='focus'?zone:''
+  if(move.action==='assembly')s.cycle=s.time
+  if(move.action==='fist')s.closed=!s.closed
+  if(move.action==='open'||move.action==='close')s.closed=move.action==='close'
+ }
+ advance(dt:number){
+  const s=this.state;s.time+=dt
+  const p=this.pending
+  if(p&&p.until<=s.time){this.pending=undefined;this.apply(p.count,p.zone,p.speed)}
+  if(s.focus&&s.time-s.start>3.4)s.focus=''
+  const idle=!s.dragging&&!this.pending&&!s.focus
+  if(idle&&s.auto&&s.time-s.lastInput>=this.interval&&this.assembly==='locked')this.command('assembly')
+  const turn=idle&&s.rest==='slow-spin'&&s.time-s.lastInput>1.4&&this.assembly==='locked'
+  if(turn)s.yaw+=.105*dt
+  s.velocity=this.tracker.sample(s.time)+(turn?.105:0)
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "identifier":"avatar",
+ "description":"Avatar local sem permissões de plugins ou do sistema de arquivos.",
+ "windows":["main"],
+ "permissions":[]
+}

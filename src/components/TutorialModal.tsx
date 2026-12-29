@@ -1,0 +1,82 @@
+import { useEffect, useRef } from "react";
+import { Icon } from "./Icon";
+const gestures = [
+  ["1×", "Joia", "Ilumina e aproxima a joia por alguns segundos."],
+  ["1×", "Dedo", "Flexiona o dedo escolhido."],
+  ["1×", "Palma ou dorso", "A palma fecha o punho. O dorso abre."],
+  ["1×", "Punho ou base", "Desmonta e remonta as placas."],
+  ["1×", "Área vazia", "Alterna entre giro lento e repouso."],
+  ["2×", "Punho", "Abre ou fecha a manopla."],
+  ["3×", "Estalo", "Aproxima os dedos e acende as seis joias."],
+  ["4×", "Onda", "Flexiona os dedos e ilumina as joias em sequência."],
+  ["5×+", "Montagem", "Separa e reencaixa as peças em etapas."],
+];
+export function TutorialModal({ close }: { close: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      onClose={close}
+      onClick={(e) => {
+        if (e.currentTarget === e.target) ref.current?.close();
+      }}
+      aria-labelledby="guide-title"
+      className="m-auto max-h-[86dvh] w-[min(92vw,610px)] rounded-3xl border border-white/15 bg-[#191919] text-[#f6f1e7] shadow-2xl backdrop:bg-black/70"
+    >
+      <div className="p-6 sm:p-9">
+        <div className="flex items-center justify-between">
+          <h2 id="guide-title" className="text-2xl font-medium">
+            Guia de movimentos
+          </h2>
+          <button
+            className="tool"
+            aria-label="Fechar guia"
+            onClick={() => ref.current?.close()}
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+        <p className="my-4 text-sm leading-relaxed text-stone-300">
+          Arraste em qualquer direção para explorar os 360°. Use a roda do mouse
+          para aproximar. Faça os cliques seguidos na mesma região.
+        </p>
+        {gestures.map(([n, what, how]) => (
+          <div
+            key={what}
+            className="grid grid-cols-[36px_1fr] gap-1 border-t border-white/10 py-2 text-sm sm:grid-cols-[40px_125px_1fr]"
+          >
+            <span className="text-[#f0c379]">{n}</span>
+            <strong className="font-medium">{what}</strong>
+            <span className="col-start-2 text-stone-400 sm:col-start-auto">
+              {how}
+            </span>
+          </div>
+        ))}
+        <p className="mt-4 text-sm text-stone-300">
+          Giros mais rápidos intensificam os reflexos e as reações em quatro
+          níveis, de suave a máximo. O ciclo automático começa após 32 segundos
+          sem interação.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs text-stone-300">
+          {[
+            "S Giro",
+            "F Punho",
+            "E Estalo",
+            "V Onda",
+            "A Montagem",
+            "C Ciclo",
+            "R Restaurar",
+          ].map((k) => (
+            <span key={k}>
+              <kbd className="mr-1 text-[#f0c379]">{k[0]}</kbd>
+              {k.slice(2)}
+            </span>
+          ))}
+        </div>
+      </div>
+    </dialog>
+  );
+}
