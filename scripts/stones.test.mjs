@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs'
 import {Euler,Vector3} from 'three'
 import {Machine} from '../src/interaction/stateMachine.ts'
 import {bind} from '../src/interaction/controls.ts'
-import {isNear,orbit,socketAngles} from '../src/scene/stones/orbit.ts'
+import {trails} from '../src/scene/stones/trails.ts'
+import {isNear,orbit,orbitPeriod,orbitRadius,socketAngles} from '../src/scene/stones/orbit.ts'
 
 const {stones}=JSON.parse(readFileSync('src/scene/manifest.json'))
 
@@ -18,20 +19,45 @@ test('cada normal aponta para a câmera, inclusive no polegar',()=>{
  assert.ok(!isNear(156,300,198,300,9))
 })
 
-test('as seis órbitas mudam de plano, passam à frente e atrás e respeitam os limites',()=>{
+test('as seis joias giram junto ao pulso, sem se agrupar ou subir até os dedos',()=>{
  for(let i=0;i<6;i++){
   let min=0,max=0,prev=orbit(i,0)
   for(let step=1;step<=3600;step++){
    const p=orbit(i,step*.05)
    assert.ok(Math.abs(Math.hypot(p.x,p.y,p.z)-1)<1e-6)
    assert.ok(Math.hypot(p.x-prev.x,p.y-prev.y)<.03)
+   assert.ok(Math.abs(p.y)<.31)
+   const next=orbit((i+1)%6,step*.05)
+   assert.ok(Math.hypot(p.x-next.x,p.y-next.y,p.z-next.z)>.85)
    min=Math.min(min,p.z);max=Math.max(max,p.z);prev=p
   }
   assert.ok(min<-.4&&max>.4)
-  const period=[36,42,39,45,43,38][i]
-  const a=orbit(i,0),b=orbit(i,period)
-  assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>.25)
+  assert.ok(orbitRadius<.6&&orbitPeriod<36)
+  const a=orbit(i,0),b=orbit(i,orbitPeriod)
+  assert.ok(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)<1e-6)
  }
+})
+
+test('rastro acompanha a joia livre, reduz poeira em economia e some no encaixe',()=>{
+ const {points,update}=trails(stones.map(s=>s.color))
+ const motions=stones.map(()=>({mode:'free',blend:1}))
+ const {geometry}=points
+ update(3,12,motions,false)
+ const perStone=geometry.drawRange.count/stones.length
+ for(let i=0;i<stones.length;i++){
+  const head=new Vector3().fromBufferAttribute(geometry.attributes.position,i*perStone)
+  const p=orbit(i,3)
+  assert.ok(head.distanceTo(new Vector3(p.x,p.y,p.z))<1e-6)
+ }
+ motions[0].mode='held'
+ update(3,12,motions,false)
+ assert.equal(geometry.drawRange.count,5*perStone)
+ update(3,12,motions,true)
+ assert.ok(geometry.drawRange.count>0&&geometry.drawRange.count<5*perStone)
+ for(const motion of motions)motion.mode='seated'
+ update(3,12,motions,false)
+ assert.equal(points.visible,false)
+ assert.equal(geometry.drawRange.count,0)
 })
 
 test('segurar interrompe o giro e a montagem, encaixar é reversível e R solta todas',()=>{

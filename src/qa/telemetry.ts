@@ -6,7 +6,7 @@ import {config} from '../app/config'
 export function telemetry(r:WebGLRenderer,m:Machine,graphics?:import('../app/graphics').Graphics){
  const frames:number[]=[]
  let last=0,reduced=false,wasLimited=false
- return (ms:number,time:number,limited:boolean)=>{
+ return (ms:number,time:number,limited:boolean,orbit?:{x:number,y:number,focal:number,distance:number,matrix:number[]})=>{
   if(ms<=0||document.hidden)return
   if(wasLimited!==limited){
    wasLimited=limited
@@ -26,7 +26,7 @@ export function telemetry(r:WebGLRenderer,m:Machine,graphics?:import('../app/gra
    frameMs:avg,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,...r.info.memory,dpr:r.getPixelRatio(),
    tier:tiers[tierIndex(s.velocity)],radPerSec:s.velocity,sector:m.angleSector,angle:((Math.round(s.yaw*180/Math.PI)%360)+360)%360,
    zoom:s.zoom,assembly:m.assembly,auto:s.auto,rest:s.rest,zone:s.motion.zone,action:s.motion.action,clicks:s.count,focus:s.focus,
-   held:m.held?.zone,seated:[...m.seated]}
+   orbit,held:m.held?.zone,seated:[...m.seated]}
   r.domElement.dataset.telemetry=JSON.stringify(data)
   controls.dispatchEvent(new CustomEvent('status',{detail:data}))
  }

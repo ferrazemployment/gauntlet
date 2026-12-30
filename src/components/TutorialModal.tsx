@@ -43,6 +43,10 @@ export function TutorialModal({ close }: { close: () => void }) {
           Arraste em qualquer direção para explorar os 360°. Use a roda do mouse
           para aproximar. Faça os cliques seguidos na mesma região.
         </p>
+        <p className="mb-4 text-sm leading-relaxed text-stone-300">
+          Segure uma joia em órbita e solte-a no anel iluminado. Para retirá-la,
+          arraste-a para longe do anel. Esc cancela o gesto e R devolve todas à órbita.
+        </p>
         {gestures.map(([n, what, how]) => (
           <div
             key={what}

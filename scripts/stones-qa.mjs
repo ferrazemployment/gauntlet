@@ -1,19 +1,23 @@
 import {resolve} from 'node:path'
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import sharp from 'sharp'
+import {Matrix4,Vector3} from 'three'
 import assert from 'node:assert/strict'
-import {orbit} from '../src/scene/stones/orbit.ts'
+import {orbit,orbitPeriod} from '../src/scene/stones/orbit.ts'
 process.env.PLAYWRIGHT_BROWSERS_PATH=resolve('.cache/browsers')
 process.env.TMPDIR=resolve('.cache/tmp')
-const folder='reports/joias'
+const web=process.argv.includes('--web')
+const folder='reports/joias/pulso'+(web?'/web':'')
+const viewport=web?{width:1280,height:800}:{width:396,height:600}
+const midX=viewport.width/2,midY=viewport.height/2
 mkdirSync(folder,{recursive:true})
 const {chromium}=await import('playwright')
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--disable-crash-reporter','--disable-breakpad']})
 const before=process.argv.includes('--before'),label=before?'antes':process.argv.includes('--quick')?'gestos':'depois'
 const log={frames:[],errors:[]}
 try{
- const p=await browser.newPage({viewport:{width:396,height:600},deviceScaleFactor:1})
- const dir=resolve('dist/tauri-avatar')
+ const p=await browser.newPage({viewport,deviceScaleFactor:1})
+ const dir=resolve('dist',web?'web-desktop':'tauri-avatar')
  p.on('pageerror',e=>log.errors.push(e.message))
  p.on('console',e=>{if(e.type()==='error'){console.log(e.text());log.errors.push(e.text())}})
  await p.route('**/*',route=>{
@@ -28,13 +32,19 @@ try{
   if(cmd==='stone_stage')stages.push(args.active)
   return null
  })
- await p.addInitScript(()=>{window.__TAURI__={core:{invoke:window.ipc}}})
+ if(!web)await p.addInitScript(()=>{window.__TAURI__={core:{invoke:window.ipc}}})
  await p.goto('https://manopla.test/')
  await p.waitForSelector('canvas[data-telemetry]')
  await p.keyboard.press('r');await p.keyboard.press('c')
  const snap=async name=>{
   const img=await p.screenshot({omitBackground:true})
   await sharp(img).flatten({background:'#111016'}).webp({quality:95}).toFile(folder+'/'+name+'.webp')
+ }
+ if(web){
+  await p.getByRole('button',{name:'Movimentos'}).click()
+  assert.ok(await p.locator('dialog[open]').getByText(/Segure uma joia/).isVisible())
+  await snap('guia')
+  await p.keyboard.press('Escape')
  }
  await snap(label)
  if(!process.argv.includes('--quick')){
@@ -64,11 +74,12 @@ try{
     return JSON.parse(document.querySelector('canvas').dataset.telemetry)
    }
   })
-  let time=0
+  let time=0,frame
   const tick=async ms=>{
    time+=ms*.001
    const state=await p.evaluate(ms=>window.tick(ms),ms)
-   log.frames.push({time,held:state.held,seated:state.seated,angle:state.angle,assembly:state.assembly})
+   frame=state.orbit
+   log.frames.push({time,orbit:frame,held:state.held,seated:state.seated,angle:state.angle,assembly:state.assembly})
    return state
   }
   const ids=['power','space','reality','soul','mind','time']
@@ -78,10 +89,18 @@ try{
    await tick(550)
    await tick(350)
   }
+  const project=(i,offset=0)=>{
+   const path=orbit(i,time,offset)
+   const matrix=new Matrix4().fromArray(frame.matrix)
+   const point=new Vector3(path.x,path.y,path.z).applyMatrix4(matrix)
+   const pixels=frame.focal/(frame.distance-point.z)
+   return [frame.x+point.x*pixels,frame.y-point.y*pixels,point.z-frame.matrix[14]]
+  }
   const hold=async i=>{
-   const path=orbit(i,time)
-   const unit=4.12*Math.tan(Math.PI*31/360)/(.76*300)
-   await p.mouse.move(216+path.x*.76/unit,300-path.y*.76/unit)
+   // A stone behind the wrist cannot be picked until it returns to the front.
+   for(let n=0;n<32&&project(i)[2]<.15;n++)await tick(500)
+   const [x,y]=project(i)
+   await p.mouse.move(x,y)
    await p.mouse.down()
    const state=await tick(360)
    assert.equal(state.held,'stone:'+ids[i])
@@ -94,11 +113,7 @@ try{
   // through different orbital inclinations. Rear segments go behind WebGL.
   const {stones}=JSON.parse(readFileSync('src/scene/manifest.json'))
   const paths=stones.map(({color},i)=>({
-   color,points:Array.from({length:181},(_,step)=>{
-    const {x,y,z}=orbit(i,time,step*Math.PI/90)
-    const reach=.76*.76*300/(4.12*Math.tan(Math.PI*31/360))
-    return [216+x*reach,300-y*reach,z]
-   })
+   color,points:Array.from({length:181},(_,step)=>project(i,step*Math.PI/90))
   }))
   await p.evaluate(paths=>{
    const canvas=document.querySelector('canvas')
@@ -122,14 +137,31 @@ try{
   },paths)
   await snap('trajetorias')
   await p.locator('.qa-orbit').evaluateAll(nodes=>nodes.forEach(n=>n.remove()))
-  if(process.argv.includes('--clip')){
-   const frames=[],delay=[]
-   const width=396,height=600
+  if(!web&&process.argv.includes('--clip')){
+   const clip=async(name,count,step)=>{
+    const frames=[],delay=[]
+    const width=396,height=600
+    for(let i=0;i<count;i++){
+     await step(i)
+     const {url,offset}=await p.evaluate(()=>{
+      window.tick(62.5)
+      const c=document.querySelector('canvas')
+      return {url:c.toDataURL().split(',')[1],offset:Math.round(c.getBoundingClientRect().left)}
+     })
+     time+=.0625
+     const raw=await sharp(Buffer.from(url,'base64')).flatten({background:'#111016'})
+      .extract({left:0,top:0,width:width-offset,height})
+      .extend({left:offset,background:'#111016'}).raw().toBuffer()
+     frames.push(raw)
+     delay.push(i%2?62:63)
+    }
+    const raw={width,height:height*frames.length,pageHeight:height,channels:3}
+    await sharp(Buffer.concat(frames),{raw}).webp({quality:86,delay,loop:0}).toFile(folder+'/'+name+'.webp')
+   }
    let fromX=0,fromY=0
-   for(let i=0;i<82;i++){
+   await clip('orbita-e-encaixe',82,async i=>{
     if(i===28){
-     const path=orbit(0,time),unit=4.12*Math.tan(Math.PI*31/360)/(.76*300)
-     fromX=216+path.x*.76/unit;fromY=300-path.y*.76/unit
+     ;[fromX,fromY]=project(0)
      await p.mouse.move(fromX,fromY);await p.mouse.down()
     }
     if(i>=40&&i<=57){
@@ -137,30 +169,41 @@ try{
      await p.mouse.move(fromX+(198-fromX)*a,fromY+(300-fromY)*a)
     }
     if(i===60)await p.mouse.up()
-    const {url,offset}=await p.evaluate(()=>{
-     window.tick(62.5)
-     const c=document.querySelector('canvas')
-     return {url:c.toDataURL().split(',')[1],offset:Math.round(c.getBoundingClientRect().left)}
-    })
-    time+=.0625
-    const raw=await sharp(Buffer.from(url,'base64')).flatten({background:'#111016'})
-     .extract({left:0,top:0,width:width-offset,height})
-     .extend({left:offset,background:'#111016'}).raw().toBuffer()
-    frames.push(raw)
-    delay.push(i%2?62:63)
-   }
+   })
    assert.deepEqual((await tick(400)).seated,['stone:power'])
-   const raw={width,height:height*frames.length,pageHeight:height,channels:3}
-   await sharp(Buffer.concat(frames),{raw}).webp({quality:86,delay,loop:0}).toFile(folder+'/orbita-e-encaixe.webp')
+   await reset()
+   const startMatrix=frame.matrix
+   await p.mouse.move(217,251)
+   await p.mouse.down()
+   await clip('inclinacao',96,async i=>{
+    const angle=2*Math.PI*i/95
+    await p.mouse.move(217+145*Math.sin(angle),251+86*(1-Math.cos(angle)))
+   })
+   await p.mouse.up()
+   await tick(500)
+   await reset()
+   for(let i=0;i<2;i++){
+    await p.mouse.move(217,251)
+    await p.mouse.down()
+    await p.mouse.move(217-(Math.PI-.45)/.018,251-.22/.018)
+    await p.mouse.up()
+    await tick(450)
+   }
+   for(let i=0;i<4;i++)await p.keyboard.press('+')
+   const palm=await tick(1200)
+   assert.ok(Math.abs(palm.angle-180)<2)
+   assert.ok(startMatrix[0]>0&&frame.matrix[0]<0,'o eixo X da órbita deve girar com a palma')
+   await snap('palma')
+   await clip('volta',orbitPeriod*16,async()=>{})
    await reset()
   }
   await tick(9000)
   await snap('orbita-9s')
   await reset()
-  for(const i of [0,1,2,4,3,5]){
+  for(const i of [0,1,2,3,4,5]){
    await hold(i)
    if(i===0||i===5)await snap('alvo-'+ids[i])
-   await p.mouse.move(198,300,{steps:4})
+   await p.mouse.move(midX,midY,{steps:4})
    await tick(350)
    if(i===0)await snap('poder')
    await p.mouse.up()
@@ -170,23 +213,25 @@ try{
    console.log(ids[i],state.seated)
    if(i===0)await snap('encaixada')
   }
-  await p.mouse.move(217,251);await p.mouse.down()
-  const last=log.frames.at(-1)
-  await p.mouse.move(217+(360-last.angle)/.009*Math.PI/180,251+52)
-  await p.mouse.up();await tick(900)
-  await snap('completa')
-  await p.mouse.move(262,216)
-  await p.mouse.down()
-  assert.equal((await tick(650)).held,'stone:power')
-  await p.mouse.move(39,45,{steps:4})
-  await tick(400)
-  await p.mouse.up()
-  assert.equal((await tick(550)).seated.length,5)
-  await snap('retirada')
-  await p.keyboard.press('a');await tick(1800);await tick(2000)
-  const restored=await tick(1000)
-  assert.equal(restored.assembly,'locked')
-  assert.equal(restored.seated.length,5)
+  if(!web){
+   await p.mouse.move(217,251);await p.mouse.down()
+   const last=log.frames.at(-1)
+   await p.mouse.move(217+(360-last.angle)/.009*Math.PI/180,251+52)
+   await p.mouse.up();await tick(900)
+   await snap('completa')
+   await p.mouse.move(262,216)
+   await p.mouse.down()
+   assert.equal((await tick(650)).held,'stone:power')
+   await p.mouse.move(39,45,{steps:4})
+   await tick(400)
+   await p.mouse.up()
+   assert.equal((await tick(550)).seated.length,5)
+   await snap('retirada')
+   await p.keyboard.press('a');await tick(1800);await tick(2000)
+   const restored=await tick(1000)
+   assert.equal(restored.assembly,'locked')
+   assert.equal(restored.seated.length,5)
+  }else await snap('completa')
   await reset()
   await tick(450)
   await snap('reset')
@@ -196,7 +241,7 @@ try{
   assert.deepEqual((await tick(500)).seated,[])
   assert.equal(moves.length,0)
   log.stages=stages
-  assert.ok(stages.includes(true))
+  assert.equal(stages.includes(true),!web)
  }
  assert.deepEqual(log.errors,[])
 }finally{

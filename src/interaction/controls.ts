@@ -31,7 +31,7 @@ export function bind(canvas:HTMLCanvasElement,m:Machine,hit:(x:number,y:number)=
  canvas.addEventListener('pointerdown',e=>{
   if(pointer!==-1||e.button!==0||(move&&e.ctrlKey))return
   x=e.clientX;y=e.clientY;sx=e.screenX;sy=e.screenY
-  if(avatar){
+  if(avatar||nearSocket){
    const zone=hit(x,y)
    if(move&&zone==='void')return
    if(move&&(e.shiftKey||zone==='cuff')){

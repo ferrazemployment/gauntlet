@@ -2,7 +2,8 @@ import * as T from 'three'
 import type {Machine} from '../../interaction/stateMachine'
 import manifest from '../manifest.json'
 import type {Jewel} from './gems'
-import {orbit,isNear} from './orbit'
+import {trails} from './trails'
+import {orbit,orbitRadius,isNear} from './orbit'
 
 const {damp,clamp}=T.MathUtils
 const front=new T.Vector3(0,0,1)
@@ -44,10 +45,15 @@ export function desktopStones(model:T.Group,root:T.Group,camera:T.PerspectiveCam
  }))
  ring.raycast=()=>{}
  ring.visible=false
- model.add(ring)
+ const wake=trails(specs.map(s=>s.color))
+ wake.points.position.set(-.01,.757,.035)
+ model.add(ring,wake.points)
  const inverse=new T.Matrix4(),rotation=new T.Quaternion()
  const pos=new T.Vector3(),scale=new T.Vector3(),q=new T.Quaternion()
  const axis=new T.Vector3(),local=new T.Vector3(),spin=new T.Quaternion()
+ const wrist=new T.Vector3()
+ const orbitWorld=wake.points.matrixWorld
+ const frame={matrix:orbitWorld.elements,x:0,y:0,focal:0,distance:0}
  const target={x:0,y:0,radius:0,zone:''}
  const near=(x:number,y:number)=>target.zone===m.held?.zone&&isNear(x,y,target.x,target.y,target.radius)
  function update(jewels:Jewel[],dt:number,width:number,height:number,left:number,top:number){
@@ -56,10 +62,21 @@ export function desktopStones(model:T.Group,root:T.Group,camera:T.PerspectiveCam
   rotation.copy(root.quaternion).invert()
   const focal=height*.5*camera.projectionMatrix.elements[5]
   const unit=camera.position.z/focal
-  const halfW=Math.min(width*.5-left,width*.5+left)
-  const halfH=height*.5-Math.abs(top)
+  // Build the orbit in the collar's local frame. Only the viewport
+  // clearance is measured in pixels, so drag and idle share the same axes.
+  wrist.copy(wake.points.position).applyMatrix4(model.matrixWorld)
+  const distance=camera.position.z-wrist.z
   const radius=clamp(.063/unit,11,23)
-  const reach=Math.max(1,Math.min(.76/unit,Math.min(halfW,halfH)-radius-13))
+  const margin=radius+13
+  const roomX=width*.5-Math.abs(left+wrist.x*focal/distance)-margin
+  const roomY=height*.5-Math.abs(top-wrist.y*focal/distance)-margin
+  const reach=Math.max(1,Math.min(orbitRadius*root.scale.x*focal/distance,roomX,roomY))
+  wake.points.scale.setScalar(reach*distance/(focal*root.scale.x))
+  wake.points.updateMatrixWorld()
+  frame.x=width*.5+left
+  frame.y=height*.5+top
+  frame.focal=focal
+  frame.distance=camera.position.z
   const held=m.held
   target.zone=''
   ring.visible=false
@@ -93,12 +110,12 @@ export function desktopStones(model:T.Group,root:T.Group,camera:T.PerspectiveCam
     scale.copy(mesh.scale).multiplyScalar(root.scale.x)
     if(pulse>.001)illuminate(s.time,1.9*pulse)
    }else{
-    const z=grabbed?1.45:path.z*1.03
-    const pixel=(camera.position.z-z)/focal
-    const x=grabbed?held.x-left-width*.5:path.x*reach
-    const y=grabbed?height*.5+top-held.y:path.y*reach
-    pos.set(x*pixel,y*pixel,z)
-    const r=radius*pixel*(grabbed?1.34:active?1.23:1+.14*path.z)
+    if(grabbed){
+     const pixel=(camera.position.z-1.45)/focal
+     pos.set((held.x-frame.x)*pixel,(frame.y-held.y)*pixel,1.45)
+    }else pos.set(path.x,path.y,path.z).applyMatrix4(orbitWorld)
+    const pixel=(camera.position.z-pos.z)/focal
+    const r=radius*pixel*(grabbed?1.34:active?1.23:1+.14*(pos.z-wrist.z)/orbitRadius)
     scale.set(r*.87,r*1.07,r*.76)
     q.setFromAxisAngle(axis.set(0,0,1),.45*Math.sin(s.time*.47+i*1.8))
     q.multiply(spin.setFromAxisAngle(axis.set(0,1,0),s.time*.38+i))
@@ -122,6 +139,7 @@ export function desktopStones(model:T.Group,root:T.Group,camera:T.PerspectiveCam
    mesh.scale.copy(scale).divideScalar(root.scale.x)
    mesh.quaternion.copy(rotation).multiply(q)
   }
+  wake.update(s.time,radius,motions,!!document.documentElement.dataset.economy)
  }
- return {update,near}
+ return {update,near,frame}
 }

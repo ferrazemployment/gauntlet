@@ -24,13 +24,17 @@ React · Three.js · TypeScript · Tailwind CSS · Tauri
 
 <!-- Vídeos do desktop -->
 
-### Joias em órbita no desktop
+### Joias em órbita na Web e no avatar
 
-![A Joia do Poder em órbita e o encaixe no dorso](reports/joias/orbita-e-encaixe.webp)
+As seis joias giram perto do pulso e deixam um rastro de luz e poeira da própria cor. A órbita acompanha a inclinação da manopla. Cada volta leva 26 segundos em relação ao pulso.
 
-Segure uma joia e espere a manopla virar o encaixe iluminado para o centro da tela. Arraste a joia até o anel da mesma cor e solte. A janela volta ao tamanho e à posição anteriores. Para retirar a joia, puxe-a para fora do encaixe e solte longe do anel. Durante o arraste, `Esc` cancela o gesto. `R` restaura a vista e devolve as seis joias à órbita.
+![A órbita acompanha a inclinação da manopla](reports/joias/pulso/inclinacao.webp)
 
-Um clique curto destaca a joia. No navegador e no celular, as joias começam encaixadas.
+[Ver uma volta completa](reports/joias/pulso/volta.webp) · [Ver o encaixe da Joia do Poder](reports/joias/pulso/orbita-e-encaixe.webp)
+
+Segure uma joia e espere a manopla virar o encaixe iluminado para o centro da tela. Arraste a joia até o anel da mesma cor e solte. No avatar, a janela volta ao tamanho e à posição anteriores. Para retirar a joia, puxe-a para fora do encaixe e solte longe do anel. Durante o arraste, `Esc` cancela o gesto. `R` restaura a vista e devolve as seis joias à órbita.
+
+Um clique curto destaca a joia. Na versão Mobile, as joias começam encaixadas.
 
 ## Comece pela Web
 
@@ -111,3 +115,5 @@ reports/           Capturas e relatórios de desenvolvimento
 O Tauri usa uma lista mínima de permissões e comandos específicos para interação com a janela. O projeto ainda precisa de validação em diferentes monitores e dispositivos físicos.
 
 [Relatório do Marco 1](reports/marco-1.md) · [Marco 2](reports/marco-2/README.md) · [Marco 3](reports/marco-3/README.md) · [Marco 4](reports/marco-4/README.md) · [Zoom desktop](reports/zoom-desktop/README.md)
+
+[Joias em órbita — comparativo visual e desempenho](reports/joias/README.md)

@@ -19,8 +19,8 @@ import {telemetry} from '../qa/telemetry'
 function release(root:T.Object3D){
  const resources=new Set<{dispose:()=>void}>()
  root.traverse(o=>{
-  if(o instanceof T.Mesh||o instanceof T.Sprite){
-   if(o instanceof T.Mesh)resources.add(o.geometry)
+  if(o instanceof T.Mesh||o instanceof T.Sprite||o instanceof T.Points){
+   if(o instanceof T.Mesh||o instanceof T.Points)resources.add(o.geometry)
    resources.add(o.material)
    if(o.material.map)resources.add(o.material.map)
   }
@@ -54,7 +54,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
   const panY=(dy:number)=>{shiftY=T.MathUtils.clamp(baseY+shiftY+dy,-room,room)-baseY}
   let stones:ReturnType<typeof desktopStones>|undefined
   const unbind=bind(canvas,m,ray,avatar?.move,!!avatar,avatar?.move?panY:undefined,
-   (x,y)=>stones?.near(x,y)??false)
+   config.target==='mobile'?undefined:(x,y)=>stones?.near(x,y)??false)
   const aim=new T.Vector3()
   let centering=0
   let request=0,active:Graphics|undefined
@@ -81,7 +81,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
     model.position.y=-.883;root.add(model)
     animate=next
     frame=import.meta.env.VITE_TARGET==='tauri-avatar'?fitAvatar(root,camera,value=>{halfHeight=value}):undefined
-    if(import.meta.env.VITE_TARGET==='tauri-avatar')stones=desktopStones(model,root,camera,m)
+    if(import.meta.env.VITE_TARGET!=='mobile')stones=desktopStones(model,root,camera,m)
     delete document.documentElement.dataset.economy
     r.setPixelRatio(Math.min(devicePixelRatio,profile?.dpr??config.dpr))
     report=telemetry(r,m,mode)
@@ -155,9 +155,13 @@ export function ManoplaScene({graphics,onFallback}:Props){
      const x=(bounds.x+originX+(w-width)*.5)*(1-centering)
      canvas.style.transform='translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px)'
      stones?.update(pose.jewels,dt,width,height,x,y)
+    }else if(stones){
+     root.updateMatrixWorld()
+     camera.updateMatrixWorld()
+     stones.update(pose.jewels,dt,canvas.clientWidth,canvas.clientHeight,0,0)
     }
     r.render(scene,camera)
-    report(ms,t,limited)
+    report(ms,t,limited,stones?.frame)
   })
   return ()=>{request++;load.current=null;clearTimeout(errorTimer);avatar?.dispose();unbind();window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',resetClock);r.setAnimationLoop(null);release(root);disposeStudio();r.dispose()}
  },[onFallback])
