@@ -1,0 +1,47 @@
+{
+  "baseline": "bd0f25e",
+  "input": "mockHand(0) → mockHand(1500)",
+  "units": "ms, % do deslocamento horizontal aplicado pelo filtro",
+  "series": [
+    {
+      "times": [
+        50
+      ],
+      "before": 62,
+      "after": 62
+    },
+    {
+      "times": [
+        50,
+        100
+      ],
+      "before": 85.56,
+      "after": 85.56
+    },
+    {
+      "times": [
+        100
+      ],
+      "before": 62,
+      "after": 85.56
+    },
+    {
+      "times": [
+        33,
+        100
+      ],
+      "before": 85.56,
+      "after": 85.56
+    },
+    {
+      "times": [
+        25,
+        50,
+        75,
+        100
+      ],
+      "before": 97.915,
+      "after": 85.56
+    }
+  ]
+}

@@ -16,6 +16,8 @@ React · Three.js · TypeScript · Tailwind CSS · Tauri
 
 ## Três formas de explorar
 
+A MANOPLA foi projetada para funcionar com vídeo integrado, sem exigir placa de vídeo dedicada. A cena 3D usa WebGL 2 com aceleração gráfica. O rastreamento opcional de mão usa a CPU por padrão. A opção GPU no painel muda apenas o processamento da câmera.
+
 - **Web** — cena em tela cheia com guia de movimentos.
 - **Mobile** — interface adaptada e fundo cósmico opcional.
 - **Desktop** — avatar transparente para macOS, com seis joias em órbita, zoom e qualidade gráfica selecionável.
@@ -73,7 +75,13 @@ Para testar com câmera, use localhost, HTTPS ou o aplicativo macOS. Selecione C
 
 **Parar**, **×**, **H** ou ocultar a página libera a câmera. **−** apenas recolhe o painel e mantém o indicador visível. O processamento é local, sem gravação ou envio de quadros. Mouse, teclado e animações em curso têm prioridade. Para excluir o modelo, o Worker e o painel do pacote, use `VITE_TRACKING=0 pnpm build:all` ou `VITE_TRACKING=0 pnpm build:desktop`.
 
-[Relatório da PoC, privacidade, métricas e limitações](reports/tracking/poc-01/README.md) · [Captura simulada](reports/tracking/poc-01/simulacao.png)
+O painel atualiza os tempos a cada meio segundo. **Inferência recente** mede o reconhecimento. **Até a resposta** inclui também a preparação e transferência da imagem até o retorno do resultado. O tempo de exibição da cena fica fora dessa medida.
+
+Quando a palma está visível, o rastreamento busca cerca de 20 leituras por segundo. A suavização considera o intervalo real entre as leituras. Após dois segundos sem mão, se uma busca levar 40 ms ou mais, o programa espera 50 ms antes de tentar outra vez. Isso pode atrasar um pouco a primeira detecção no retorno da mão. O ritmo normal volta assim que ela é reconhecida.
+
+Para comparar os dois estados, mantenha a mão visível por alguns segundos, tire-a do campo da câmera e clique em **Parar**. O resumo mostra as médias de inferência com e sem mão detectada até a última atualização. Exclui a primeira leitura e os resultados descartados por atraso de 250 ms ou mais. O resumo desaparece ao fechar o painel ou iniciar outra sessão.
+
+[Relatório da PoC, privacidade, métricas e limitações](reports/tracking/poc-01/README.md) · [Captura simulada](reports/tracking/poc-01/simulacao.png) · [Movimento com vídeo integrado](reports/tracking/poc-01/movimento/README.md)
 
 ## Comece pela Web
 

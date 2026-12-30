@@ -1,11 +1,12 @@
 import {resolve} from 'node:path'
-import {writeFileSync} from 'node:fs'
+import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 process.env.PLAYWRIGHT_BROWSERS_PATH=resolve('.cache/browsers')
 process.env.TMPDIR=resolve('.cache/tmp')
 const {chromium}=await import('playwright')
 const browser=await chromium.launch({args:[...(process.platform==='darwin'?['--enable-gpu','--use-gl=angle','--use-angle=metal']:[]),'--disable-crash-reporter','--disable-breakpad','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
-const output='reports/tracking/poc-01/'
+const output=process.argv.includes('--motion')?'reports/tracking/poc-01/movimento/':'reports/tracking/poc-01/'
+mkdirSync(output,{recursive:true})
 const base=process.argv.includes('--before')
 const duration=Number(process.argv.find(v=>v.startsWith('--seconds='))?.split('=')[1]??10)
 const data={duration,external:[],errors:[]}
@@ -116,6 +117,7 @@ try{
   await p.waitForFunction(()=>JSON.parse(document.querySelector('[data-stats]').dataset.stats).losses===1)
   await p.waitForFunction(()=>JSON.parse(document.querySelector('[data-stats]').dataset.stats).grip==='aberta')
   await stop()
+  assert.equal(await panel.getByRole('status').count(),0)
   for(const backend of ['CPU','GPU']){
    await panel.getByLabel('Processador').selectOption(backend)
    await click('Ativar câmera')
@@ -123,9 +125,17 @@ try{
    const error=await panel.locator('[role=alert]').allTextContents()
    if(error.length){data.errors.push(...error);console.error(error);continue}
    data[backend]=await measure(duration)
-   assert(data[backend].tracking.count>8)
+   const {tracking}=data[backend]
+   assert(tracking.count>8)
+   assert.equal(tracking.withHand,0)
+   assert(tracking.withoutHand>0&&tracking.withoutHandMs>0)
+   assert.equal(await panel.getByRole('status').count(),0)
    console.log(backend,data[backend])
    await stop()
+   const summary=await panel.getByRole('status').innerText()
+   assert.match(summary,/Com mão —/)
+   assert.match(summary,/Sem mão [\d.]+ ms/)
+   if(backend==='CPU')await panel.screenshot({path:output+'resumo.png'})
   }
   await click('Fechar e desligar')
   assert.equal(await panel.count(),0)

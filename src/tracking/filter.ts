@@ -41,15 +41,18 @@ export class HandFilter{
    this.count=0
    return
   }
-  const prev=at-this.last<250?this.pose:undefined
+  const elapsed=at-this.last
+  const prev=elapsed<250?this.pose:undefined
   this.present=true
   this.last=at
   this.neutral??=raw
   const {dead,smoothing}=this.config
+  // Preserve the tuned response at 20 Hz even when camera frames arrive unevenly.
+  const gain=1-Math.pow(smoothing,elapsed/50)
   const mix=(key:'x'|'y'|'tilt'|'roll',angular=false)=>{
    if(!prev)return raw[key]
    const diff=angular?wrap(raw[key]-prev[key]):raw[key]-prev[key]
-   return prev[key]+(Math.abs(diff)<dead*(angular?3:1)?0:diff*(1-smoothing))
+   return prev[key]+(Math.abs(diff)<dead*(angular?3:1)?0:diff*gain)
   }
   this.count=prev&&this.candidate===raw.grip?this.count+1:1
   this.candidate=raw.grip

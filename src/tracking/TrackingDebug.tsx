@@ -7,6 +7,7 @@ import type {Backend,Hand} from './types'
 import './tracking.css'
 
 let root:Root|undefined
+const duration=(ms:number|null)=>ms===null?'—':ms.toFixed(1)+' ms'
 function close(){
  root?.unmount()
  root=undefined
@@ -50,6 +51,7 @@ function TrackingDebug({simulate}:{simulate:boolean}){
  const [mini,minimize]=useState(false)
  const [error,warn]=useState('')
  const [stats,report]=useState(initial)
+ const [summary,setSummary]=useState<string>()
  function release(){
   session.current?.abort()
   session.current=null
@@ -57,8 +59,16 @@ function TrackingDebug({simulate}:{simulate:boolean}){
  }
  function stop(message=''){
   release()
+  setSummary(undefined)
   setMode('off');warn(message);report(initial);minimize(false)
   if(canvas.current)skeleton(canvas.current)
+ }
+ function finish(){
+  stop()
+  if(mode!=='camera'||!stats.count)return
+  const average=(count:number,ms:number)=>count?duration(ms)+' · '+count+(count===1?' leitura':' leituras'):'—'
+  setSummary('Com mão '+average(stats.withHand,stats.withHandMs)+'\nSem mão '+
+   average(stats.withoutHand,stats.withoutHandMs)+'\nDescartes '+stats.discarded)
  }
  function start(source:'mock'|'camera'){
   stop()
@@ -101,7 +111,7 @@ function TrackingDebug({simulate}:{simulate:boolean}){
  const state=stats.grip?stats.grip:stats.count?'Sem mão':camera?'Iniciando…':'Aguardando'
  return <aside className="hand-panel" aria-label="Rastreamento experimental" data-mode={mode} data-stats={JSON.stringify(stats)}>
   <div className="hand-head"><strong>{off?'RASTREAMENTO':camera?'● CÂMERA':'● SIMULAÇÃO'}</strong>
-   {!off&&<button onClick={()=>stop()}>Parar</button>}
+   {!off&&<button onClick={finish}>Parar</button>}
    {!off&&<button aria-label={mini?'Expandir':'Recolher'} onClick={()=>minimize(!mini)}>{mini?'+':'−'}</button>}
    <button aria-label="Fechar e desligar" onClick={close}>×</button></div>
   <div hidden={mini}>
@@ -114,13 +124,14 @@ function TrackingDebug({simulate}:{simulate:boolean}){
      <option>CPU</option><option>GPU</option></select></div>
     <div className="hand-line"><button onClick={()=>start('mock')}>Simular</button>
      <button onClick={()=>start('camera')}>Ativar câmera</button></div>
+    {summary&&<p role="status" className="whitespace-pre-line"><b>Última sessão · inferência média</b><br/>{summary}</p>}
     {error&&<p role="alert">{error}</p>}
    </>:<>
     <div className="hand-line"><b>{state}</b><span>{stats.side&&((stats.side==='Right'?'Direita':stats.side==='Left'?'Esquerda':'Indefinida')+' · '+Math.round(stats.score*100)+'%')}</span></div>
     <dl>{[
      ['Manopla',stats.fps.toFixed(1)+' FPS'],['Rastreamento',stats.hz.toFixed(1)+' Hz'],
      ['Câmera',camera?stats.camera.toFixed(1)+' FPS':'—'],['Resolução',camera?stats.width+' × '+stats.height:'—'],
-     ['Inferência',camera?stats.ms.toFixed(1)+' ms':'—'],['Latência est.',camera?stats.latency.toFixed(1)+' ms':'—'],
+     ['Inferência recente',camera?duration(stats.recentMs):'—'],['Até a resposta',camera?duration(stats.recentDelay):'—'],
      ['Motor',camera?backend+' · Worker':'Simulado'],['Perdas',stats.losses]
     ].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     <button disabled={!stats.grip} onClick={()=>handControls.source?.calibrate()}>Calibrar posição neutra</button>

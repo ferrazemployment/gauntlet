@@ -4,6 +4,12 @@
 
 Construir e evoluir o projeto **MANOPLA** (HTML/Web fullscreen, Mobile com espaço cósmico opcional e app Desktop **Tauri** em modo avatar/taskbar transparente e sem bordas), usando exclusivamente as referências em `./modelos` para entregar uma manopla 3D articulada, desmontável/montável, flutuante (sem mão humana visível) e reativa a ângulo, velocidade de rotação e contagem/região de cliques.
 
+## Compatibilidade com vídeo integrado
+
+- Toda a MANOPLA deve funcionar sem placa de vídeo dedicada, inclusive os recursos futuros na Web, no Mobile e no avatar. A referência é a experiência fluida que o usuário já tem no MacBook com vídeo integrado.
+- WebGL com aceleração integrada é parte do projeto. Preserve a qualidade visual atual, mantenha a inferência por CPU disponível e use aceleração adicional apenas como opção. Evite dependências que exijam GPU dedicada, VRAM exclusiva ou hardware de um fabricante específico.
+- Ao alterar renderização, modelos ou rastreamento, compare fluidez e custo com a referência no mesmo perfil. Verifique o uso simultâneo da cena e do recurso novo. Registre limitações e diferenças entre simulação, câmera física e renderização por software.
+
 ## Autonomia e Comunicação Contínua
 
 - Atue de forma **autônoma**, mas **sempre informe o que está fazendo** antes, durante e ao concluir cada etapa (ex.: `[PASSO]`, `[INSPEÇÃO]`, `[BUILD]`, `[RISCO]`, `[PRONTO]`).

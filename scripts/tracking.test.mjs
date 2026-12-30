@@ -45,6 +45,31 @@ test('EMA, zona morta, sensibilidade e calibração',()=>{
  f.calibrate()
  assert.equal(f.target.x,0)
 })
+test('a palma responde igual em 100 ms com leituras regulares, irregulares ou um quadro perdido',()=>{
+ const move=times=>{
+  const f=new HandFilter()
+  f.sample(mockHand(0),0)
+  // A fixed displacement makes the filter response independent of the path.
+  for(const at of times)f.sample(mockHand(1500),at)
+  return f.target.x
+ }
+ const reference=move([50,100])
+ assert.ok(reference<-.18)
+ for(const times of [[100],[33,100],[25,50,75,100]]){
+  assert.ok(Math.abs(reference-move(times))<1e-8)
+ }
+})
+test('o filtro trata a reentrada como nova pose e mantém a confirmação do punho',()=>{
+ const f=new HandFilter()
+ f.sample(mockHand(0),0)
+ f.sample(mockHand(8100),50)
+ f.sample(mockHand(8100),100)
+ f.sample(mockHand(8100),380)
+ assert.equal(f.target.grip,'parcial')
+ f.sample(mockHand(8100),460)
+ f.sample(mockHand(8100),530)
+ assert.equal(f.target.grip,'fechada')
+})
 function setup(){
  const a=new HandControls(),m=new Machine('slow-spin',32)
  const f=a.source=new HandFilter()
@@ -198,7 +223,7 @@ test('perda não dispara ciclo automático acumulado nem desfaz um comando manua
  assert.equal(m.assembly,'locked')
 })
 
-test('apenas um quadro em voo, sem fila e com descarte na desativação',async t=>{
+async function fakeVision(t){
  const {vision}=await import('../src/tracking/vision.ts')
  const controller=new AbortController()
  let worker,callback,closed=0,terminated=0,received=0
@@ -217,20 +242,49 @@ test('apenas um quadro em voo, sem fila e com descarte na desativação',async t
  vision(v,'CPU',controller.signal,()=>received++,()=>{},assert.fail)
  assert.deepEqual(sent,[{backend:'CPU'}])
  worker.onmessage({data:{ready:true}})
+ return {worker,sent,v,controller,tick:()=>callback(),status:()=>({received,terminated,closed,callback})}
+}
+test('apenas um quadro em voo, sem fila e com descarte na desativação',async t=>{
+ const {worker,sent,v,controller,tick:callback,status}=await fakeVision(t)
  await callback()
  for(let i=1;i<5;i++){v.currentTime=i;await callback()}
  assert.equal(sent.length,2)
  worker.onmessage({data:{at:sent[1].at,ms:2,blocked:0}})
- assert.equal(received,1)
+ assert.equal(status().received,1)
  await new Promise(resolve=>setTimeout(resolve,60))
  v.currentTime++
  const pending=callback()
  controller.abort()
  await pending
- assert.equal(terminated,1)
- assert.equal(closed,1)
+ assert.equal(status().terminated,1)
+ assert.equal(status().closed,1)
  assert.equal(sent.length,2)
- assert.equal(callback,undefined)
+ assert.equal(status().callback,undefined)
+})
+
+test('busca cara só faz pausa após dois segundos sem mão e retoma ao detectar a palma',async t=>{
+ let now=0
+ t.mock.method(performance,'now',()=>now)
+ const {worker,sent,v,tick}=await fakeVision(t)
+ async function frame(at,expected,ms=45,hand){
+  now=at
+  v.currentTime=at/1000
+  const before=sent.length
+  await tick()
+  assert.equal(sent.length-before,Number(expected),'quadro em '+at+' ms')
+  if(!expected)return
+  now+=ms
+  worker.onmessage({data:{at,ms,hand,blocked:0}})
+ }
+ await frame(0,true)
+ await frame(50,true)
+ await frame(2000,true,20)
+ await frame(2050,true)
+ await frame(2100,false)
+ await frame(2150,true,45,mockHand(0))
+ await frame(2200,true,45,mockHand(0))
+ await frame(2250,true)
+ await frame(2300,true)
 })
 
 test('hit-test do avatar inclui apenas controles do painel sobre o fundo vazio',async t=>{
