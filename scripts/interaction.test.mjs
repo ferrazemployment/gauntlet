@@ -61,7 +61,11 @@ test('derivados, originais e roteamento de todas as peças',()=>{
   assert.equal(data.length,f.bytes);assert.equal(createHash('sha256').update(data).digest('hex'),f.sha256)
  }
  assert.equal(manifest.stones.length,6);assert.equal(manifest.digits.length,5)
- assert.equal(Object.keys(manifest.counts).length,20)
+ assert.deepEqual(manifest.cuff,['cuff','arch','crest','base'])
+ for(const name of manifest.cuff)assert.equal(zoneFor(name),'cuff')
+ const expected=[...manifest.digits.flatMap(d=>d.pivots.map((_,i)=>d.id+'_'+i)),
+  ...manifest.palm,...manifest.dorsal,...manifest.cuff]
+ assert.deepEqual(Object.keys(manifest.counts).sort(),expected.sort())
  for(const name of Object.keys(manifest.counts)){
   assert.ok(zones.some(([zone])=>zone===zoneFor(name)))
   assert.ok(manifest.counts[name]>0)

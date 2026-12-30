@@ -1,8 +1,10 @@
+import {powerDuration,rewind} from '../scene/stones/powers.ts'
 import {phase} from '../scene/animations/autoAssembly.ts'
 import {sector} from '../scene/animations/angleSectors.ts'
 import {tiers,tierIndex,VelocityTracker} from './velocityTracker.ts'
 export type Zone='palm'|'back'|'cuff'|'void'|`finger:${string}`|`stone:${string}`
 export type Command='spin'|'auto'|'reset'|'assembly'|'snap'|'fist'|'wave'|`stone:${string}`
+type HeldStone={zone:`stone:${string}`,x:number,y:number}
 export function transition(count:number,zone:Zone,speed:number){
  const single=zone.startsWith('stone:')?'focus':zone.startsWith('finger:')?'flex':
   zone==='palm'?'close':zone==='back'?'open':zone==='cuff'?'assembly':'spin'
@@ -12,11 +14,15 @@ export function transition(count:number,zone:Zone,speed:number){
 }
 export function initial(rest:'slow-spin'|'still'){
  return {yaw:-.45,pitch:.14,zoom:1,rest,auto:true,closed:false,dragging:false,velocity:0,
-  time:0,lastInput:0,start:-100,cycle:-100,focus:'',motion:transition(1,'back',0),count:0,
+  time:0,orbitTime:0,lastTracking:0,lastInput:0,start:-100,cycle:-100,focus:'',motion:transition(1,'back',0),count:0,
   view:sector(-.45,.14) as ReturnType<typeof sector>,gripStart:-100}
 }
 export class Machine {
  state:ReturnType<typeof initial>
+ readonly seated=new Set<string>()
+ pressedStone?:HeldStone['zone']
+ held?:HeldStone
+ docked?:{zone:string,time:number}
  tracker=new VelocityTracker()
  private glide=0
  private lastTurn=0
@@ -29,6 +35,41 @@ export class Machine {
  }
  get assembly(){return phase(this.state.time-this.state.cycle)}
  get angleSector(){return sector(this.state.yaw,this.state.pitch)}
+ pressStone(zone:HeldStone['zone']){
+  if(this.assembly!=='locked'||this.held||this.pressedStone)return false
+  this.pressedStone=zone
+  return true
+ }
+ hold(zone:HeldStone['zone'],x:number,y:number){
+  if(this.assembly!=='locked'||this.held)return false
+  const s=this.state
+  this.brake()
+  s.focus=''
+  s.lastInput=s.time
+  this.pressedStone=undefined
+  this.held={zone,x,y}
+  return true
+ }
+ moveStone(x:number,y:number){
+  if(!this.held)return
+  this.held.x=x
+  this.held.y=y
+  this.pending=undefined
+  this.state.dragging=true
+ }
+ drop(inside:boolean,cancel=false){
+  if(!this.held)return
+  const {zone}=this.held,s=this.state
+  this.held=undefined
+  s.lastInput=s.time
+  if(!cancel&&s.dragging){
+   if(inside){
+    this.seated.add(zone)
+    this.docked={zone,time:s.time}
+   }else this.seated.delete(zone)
+  }else if(!cancel)this.click(zone)
+  s.dragging=false
+ }
  brake(){
   this.glide=0
   this.turnedAt=-1
@@ -56,11 +97,16 @@ export class Machine {
   this.turnedAt=s.time
  }
  command(c:Command){
+  if((this.held||this.pressedStone)&&c!=='reset')return
   this.brake()
   this.pending=undefined
   const s=this.state
   s.lastInput=s.time
-  if(c==='reset'){this.state=initial(this.defaultRest);this.tracker=new VelocityTracker();return}
+  if(c==='reset'){
+   this.pressedStone=this.held=this.docked=undefined
+   this.seated.clear()
+   this.state=initial(this.defaultRest);this.tracker=new VelocityTracker();return
+  }
   if(c==='auto'){s.auto=!s.auto;return}
   if(c==='spin'){s.rest=s.rest==='still'?'slow-spin':'still';s.focus='';return}
   if(c.startsWith('stone:'))this.apply(1,c as Zone,s.velocity)
@@ -79,18 +125,23 @@ export class Machine {
   if(move.action==='open'||move.action==='close')s.closed=move.action==='close'
   if(wasClosed!==s.closed)s.gripStart=s.time
  }
- advance(dt:number){
-  const s=this.state;s.time+=dt
+ advance(dt:number,tracking=false){
+  const s=this.state
+  const elapsed=s.time-s.start
+  s.orbitTime+=dt
+  if(s.focus==='stone:time')s.orbitTime-=rewind(elapsed+dt)-rewind(elapsed)
+  s.time+=dt
   const p=this.pending
-  if(p&&p.until<=s.time){this.pending=undefined;this.apply(p.count,p.zone,p.speed)}
-  if(s.focus&&s.time-s.start>3.4)s.focus=''
-  const idle=!s.dragging&&!this.pending&&!s.focus
+  if(!this.held&&p&&p.until<=s.time){this.pending=undefined;this.apply(p.count,p.zone,p.speed)}
+  if(s.focus&&s.time-s.start>=powerDuration)s.focus=''
+  if(tracking)s.lastTracking=s.time
+  const idle=!tracking&&!this.pressedStone&&!s.dragging&&!this.pending&&!s.focus&&!this.held
   if(idle&&Math.abs(this.glide)>.0001){
    const travel=this.glide*(1-Math.exp(-dt*9))
    s.yaw+=travel
    this.glide-=travel
   }
-  if(idle&&s.auto&&s.time-s.lastInput>=this.interval&&this.assembly==='locked')this.command('assembly')
+  if(idle&&s.auto&&s.time-Math.max(s.lastInput,s.lastTracking)>=this.interval&&this.assembly==='locked')this.command('assembly')
   const turn=idle&&s.rest==='slow-spin'&&s.time-s.lastInput>1.4&&this.assembly==='locked'
   if(turn)s.yaw+=.105*dt
   s.velocity=this.tracker.sample(s.time)+(turn?.105:0)

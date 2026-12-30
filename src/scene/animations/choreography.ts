@@ -36,9 +36,13 @@ export function mechanism(t:number,layer:number){
  const local=Math.min(t,duration-t)-layer*.15
  const latch=smooth(local/.21)
  const travel=smooth((local-.14)/.93)
- const distance=.095*latch+.905*travel
+ const returning=t>duration/2
+ // During return, decelerate at the socket, then make a small damped
+ // correction while the latch closes. The offset vanishes at both ends.
+ const settle=returning?.018*Math.sin(Math.PI*latch)*Math.sin(2*Math.PI*latch):0
+ const distance=.095*latch+.905*travel+settle
  const arc=4*travel*(1-travel)
- return {distance,arc,twist:.45*latch+.55*travel}
+ return {distance,arc,twist:.45*latch+.55*travel+settle*.5}
 }
 
 export function wristMotion(t:number,action:string,closed:boolean,gain:number){

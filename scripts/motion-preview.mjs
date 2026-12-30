@@ -3,7 +3,8 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
 
-const folder='reports/marco-4'
+const wrist=process.argv.includes('--punho')
+const folder=wrist?'reports/punho':'reports/marco-4'
 mkdirSync(folder,{recursive:true})
 process.env.PLAYWRIGHT_BROWSERS_PATH=resolve('.cache/browsers')
 process.env.TMPDIR=resolve('.cache/tmp')
@@ -63,22 +64,32 @@ try{
   }
   const raw={width,height:height*frames,pageHeight:height,channels:3}
   const path=folder+'/'+name+'.webp'
-  await sharp(Buffer.concat(pixels),{raw}).webp({quality:83,loop:0,delay:63}).toFile(path)
+  const delay=Array.from({length:frames},(_,i)=>i%2?62:63)
+  await sharp(Buffer.concat(pixels),{raw}).webp({quality:83,loop:0,delay}).toFile(path)
   const meta=await sharp(path,{animated:true}).metadata()
-  assert.equal(meta.pages,frames)
+  // WebP may combine identical consecutive frames. Verify playback time.
+  assert.equal(meta.delay.reduce((a,b)=>a+b,0),Math.round(frames*62.5))
   console.log(name,frames)
   log.push({name,frames,bytes:meta.size,state:await tick(300)})
  }
- await face(true)
- await clip('punho-estalo',{4:'f',20:'f',34:'e'},58,[8,16,41,44])
+ if(!wrist){
+  await face(true)
+  await clip('punho-estalo',{4:'f',20:'f',34:'e'},58,[8,16,41,44])
+ }
  await face(false)
+ if(wrist){
+  await p.mouse.move(145,230);await p.mouse.down();await p.mouse.move(195,230);await p.mouse.up()
+  await tick(400)
+ }
  await clip('armadura',{4:'a'},82,[15,39,63,81])
  assert.equal(log.at(-1).state.assembly,'locked')
- await face(true)
- await clip('onda',{2:'v'},28,[6,9,12,16])
- await sharp({create:{width:880,height:840,channels:3,background:'#121212'}})
-  .composite(strips.map((input,i)=>({input,left:i%4*220,top:Math.floor(i/4)*280})))
-  .webp({quality:90}).toFile(folder+'/sequencia.webp')
+ if(!wrist){
+  await face(true)
+  await clip('onda',{2:'v'},28,[6,9,12,16])
+  await sharp({create:{width:880,height:840,channels:3,background:'#121212'}})
+   .composite(strips.map((input,i)=>({input,left:i%4*220,top:Math.floor(i/4)*280})))
+   .webp({quality:90}).toFile(folder+'/sequencia.webp')
+ }
  // Check that the cycle does not stretch when the renderer runs at 5 FPS.
  await face(false)
  await p.keyboard.press('a')

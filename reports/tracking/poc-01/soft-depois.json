@@ -1,0 +1,75 @@
+{
+  "duration": 6,
+  "external": [],
+  "errors": [
+    "Inferência sem resposta."
+  ],
+  "firstReportMs": 1604.4000000953674,
+  "off": {
+    "fps": 4.014626259995877,
+    "p1": 0.8571918395336875,
+    "frameMs": 249.08918918918917,
+    "triangles": 62283,
+    "drawCalls": 35,
+    "dpr": 1,
+    "frames": 37,
+    "cpuPercent": 473.70132636006554,
+    "jsHeapBytes": 10128880
+  },
+  "mock": {
+    "fps": 4.390432369779776,
+    "p1": 0.8571918395336875,
+    "frameMs": 227.76799999999997,
+    "triangles": 62283,
+    "drawCalls": 35,
+    "dpr": 1,
+    "frames": 75,
+    "cpuPercent": 517.9366258200691,
+    "jsHeapBytes": 9959500,
+    "tracking": {
+      "fps": 4.369418990356508,
+      "hz": 2.4160425217917085,
+      "camera": 0,
+      "width": 0,
+      "height": 0,
+      "ms": 0,
+      "latency": 0.022222254011366103,
+      "side": "Right",
+      "score": 1,
+      "grip": "aberta",
+      "losses": 0,
+      "count": 9,
+      "blocked": 0,
+      "elapsed": 3768.4000000953674,
+      "active": true
+    }
+  },
+  "CPU": {
+    "fps": 3.954563138341307,
+    "p1": 1.1319900384876593,
+    "frameMs": 252.8724324324324,
+    "triangles": 62283,
+    "drawCalls": 35,
+    "dpr": 1,
+    "frames": 185,
+    "cpuPercent": 659.2974144497641,
+    "jsHeapBytes": 9553500,
+    "tracking": {
+      "fps": 3.9398728045435565,
+      "hz": 5.9171597633136095,
+      "camera": 5.9171597633136095,
+      "width": 640,
+      "height": 480,
+      "ms": 50.33404258971519,
+      "latency": 193.10425533132351,
+      "side": "",
+      "score": 0,
+      "grip": "",
+      "losses": 0,
+      "count": 47,
+      "blocked": 0,
+      "elapsed": 13695.5,
+      "active": false
+    }
+  }
+}

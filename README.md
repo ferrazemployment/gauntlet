@@ -18,11 +18,62 @@ React · Three.js · TypeScript · Tailwind CSS · Tauri
 
 - **Web** — cena em tela cheia com guia de movimentos.
 - **Mobile** — interface adaptada e fundo cósmico opcional.
-- **Desktop** — avatar transparente para macOS, com zoom, arrasto e qualidade gráfica selecionável.
+- **Desktop** — avatar transparente para macOS, com seis joias em órbita, zoom e qualidade gráfica selecionável.
 
-[Ver o estalo](reports/marco-4/punho-estalo.webp) · [Ver a onda](reports/marco-4/onda.webp) · [Ver a armadura se desmontar e remontar](reports/marco-4/armadura.webp)
+[Ver o estalo](reports/marco-4/punho-estalo.webp) · [Ver a onda](reports/marco-4/onda.webp) · [Ver a armadura se desmontar e remontar](reports/punho/armadura.webp)
 
 <!-- Vídeos do desktop -->
+
+### Joias em órbita na Web e no avatar
+
+As seis joias giram perto do pulso e deixam um rastro de luz e poeira da própria cor. A órbita acompanha a inclinação da manopla. Cada volta leva 26 segundos em relação ao pulso.
+
+![A órbita acompanha a inclinação da manopla](reports/joias/pulso/inclinacao.webp)
+
+[Ver uma volta completa](reports/joias/pulso/volta.webp) · [Ver o encaixe da Joia do Poder](reports/marco-5/encaixe/orbita-e-encaixe.webp)
+
+Clique para ativar o poder. Manter o botão pressionado sem mover também preserva o encaixe. Para encaixar uma joia em órbita, comece a arrastá-la. A manopla vira o encaixe para o centro da tela e o metal se ilumina na cor da joia. Solte-a sobre a luz. Para retirar uma joia, mantenha o botão pressionado, puxe-a para fora do encaixe e solte longe dele. Durante o arraste, `Esc` cancela o gesto. `R` restaura a vista e devolve as seis joias à órbita.
+
+Na versão Mobile, as joias começam encaixadas.
+
+### Poderes das joias
+
+Clique ou toque em uma joia para ativar seu poder por 3,4 segundos. Na Web, também é possível clicar no nome da joia no menu lateral. Com o teclado em foco, use os atalhos abaixo.
+
+| Tecla | Joia | Efeito |
+|---|---|---|
+| 1 | Poder | Onda de choque violeta |
+| 2 | Espaço | Portal azul e ondulação do metal |
+| 3 | Realidade | Fragmentação e recomposição das placas |
+| 4 | Alma | Névoa âmbar com partículas ascendentes |
+| 5 | Mente | Pulsos dourados concêntricos |
+| 6 | Tempo | Anéis verdes e inversão temporária da órbita das joias soltas |
+
+Arrastar a manopla interrompe o efeito. A troca de poder preserva os encaixes.
+
+[Marco 5 — capturas e testes dos poderes](reports/marco-5/README.md)
+
+## Rastreamento experimental de uma mão
+
+O painel e a câmera começam desligados. Use **H** com a janela em foco para abrir ou fechar o painel na Web ou no avatar. Em telas sem teclado, acrescente `?tracking=debug` à URL. O avatar continua transparente, sem tutorial.
+
+Após `pnpm install --frozen-lockfile`, escolha um comando por vez. Ambos usam o Vite em `127.0.0.1:5179`.
+
+| Comando | O que acontece |
+|---|---|
+| `pnpm dev:tracking:mock` | Simula uma mão em ciclos de 12 segundos, sem câmera, modelo ou permissões. |
+| `pnpm dev:tracking:camera` | Abre o painel. A câmera só é solicitada após **Ativar câmera**. |
+| `pnpm dev:desktop` | Inicia o avatar. Clique na manopla para dar foco à janela e pressione **H**. |
+| `pnpm test:tracking` | Executa os testes do módulo sem câmera física. |
+| `pnpm qa:tracking` | Compila a Web e executa o Playwright com vídeo virtual e modelo local. |
+| `pnpm qa:webkit -- --tracking` | Compara simulação, CPU e GPU no exemplo nativo de QA com vídeo sintético. |
+| `pnpm qa:webkit -- --soak` | Mede 15 minutos de inferência em CPU no exemplo nativo. |
+
+Para testar com câmera, use localhost, HTTPS ou o aplicativo macOS. Selecione CPU ou GPU e o dispositivo, se disponível. Alguns navegadores só identificam as câmeras depois da primeira autorização. Nesse caso, use **Parar**, escolha a câmera e ative novamente. Autorize apenas vídeo. Mantenha uma mão visível e use **Calibrar posição neutra**. Mova a palma, incline, gire o pulso, abra ou feche a mão. O percentual ao lado de direita ou esquerda é a confiança na lateralidade.
+
+**Parar**, **×**, **H** ou ocultar a página libera a câmera. **−** apenas recolhe o painel e mantém o indicador visível. O processamento é local, sem gravação ou envio de quadros. Mouse, teclado e animações em curso têm prioridade. Para excluir o modelo, o Worker e o painel do pacote, use `VITE_TRACKING=0 pnpm build:all` ou `VITE_TRACKING=0 pnpm build:desktop`.
+
+[Relatório da PoC, privacidade, métricas e limitações](reports/tracking/poc-01/README.md) · [Captura simulada](reports/tracking/poc-01/simulacao.png)
 
 ## Comece pela Web
 
@@ -68,6 +119,8 @@ Arraste a manopla para girar e use a roda do mouse para aproximar. Um clique pod
 
 `S` alterna entre giro lento e repouso. No giro lento, a peça conserva um pouco do impulso horizontal ao soltar. Em repouso, ela para no ângulo escolhido. Experimente pressionar `V` com a palma virada para você e repetir com o dorso para ver a onda percorrer o caminho inverso.
 
+Com o dorso virado para você, pressione `A` ou clique no punho. A placa em V sai inteira pela esquerda e o arco se solta pela direita. A base conserva a borda inferior. [Compare os encaixes antes e depois](reports/punho/comparacao.webp).
+
 `C` liga ou desliga o ciclo automático. `R` restaura a visualização. A Web também apresenta os movimentos no botão **Movimentos**.
 
 No desktop, arraste pela base ou use `Shift` enquanto arrasta para mover a manopla. Clique com o botão direito ou pressione `G` para escolher entre desempenho e qualidade. No zoom, o primeiro gesto para na vista inteira. Faça uma pequena pausa e aproxime novamente para ver detalhes. `+` e `−` ajustam o zoom, e `0` retorna ao tamanho inicial. `Esc` fecha o menu aberto ou encerra o avatar.
@@ -101,3 +154,7 @@ reports/           Capturas e relatórios de desenvolvimento
 O Tauri usa uma lista mínima de permissões e comandos específicos para interação com a janela. O projeto ainda precisa de validação em diferentes monitores e dispositivos físicos.
 
 [Relatório do Marco 1](reports/marco-1.md) · [Marco 2](reports/marco-2/README.md) · [Marco 3](reports/marco-3/README.md) · [Marco 4](reports/marco-4/README.md) · [Zoom desktop](reports/zoom-desktop/README.md)
+
+[Joias em órbita — comparativo visual e desempenho](reports/joias/README.md)
+
+[Desempenho do avatar no WebKit e testes de enquadramento](reports/desempenho/README.md)

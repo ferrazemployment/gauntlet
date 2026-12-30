@@ -1,0 +1,17 @@
+{
+  "duration": 6,
+  "external": [],
+  "errors": [],
+  "firstReportMs": 1620,
+  "off": {
+    "fps": 5.57895935329614,
+    "p1": 0.8571183680466272,
+    "frameMs": 179.24489795918367,
+    "triangles": 62283,
+    "drawCalls": 35,
+    "dpr": 1,
+    "frames": 49,
+    "cpuPercent": 706.8562794599665,
+    "jsHeapBytes": 10758948
+  }
+}

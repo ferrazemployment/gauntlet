@@ -4,7 +4,7 @@ export function zoneFor(name:string):Zone {
  if(!name)return 'void'
  if(name.startsWith('stone:'))return name as Zone
  if(name.includes('_'))return `finger:${name.split('_')[0]}`
- if(name==='base'||name==='cuff')return 'cuff'
+ if(['base','cuff','arch','crest'].includes(name))return 'cuff'
  return name==='back'?'back':'palm'
 }
 export function raycastZones(root:T.Group,camera:T.Camera,canvas:HTMLCanvasElement){

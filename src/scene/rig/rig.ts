@@ -1,4 +1,7 @@
-import {brushedGold} from './metal'
+import {bindFingerBends} from './fingerBends'
+import {bindThumb} from './thumb'
+import type {AuraUniforms} from '../stones/aura'
+import {brushedGold,type SocketLight} from './metal'
 import * as T from 'three'
 import manifest from '../manifest.json'
 import type {Machine} from '../../interaction/stateMachine'
@@ -8,19 +11,20 @@ import {gripProgress,mechanism,waveFlex,wristMotion} from '../animations/choreog
 import {articulation,snapPhases} from './poses'
 import {gems} from '../stones/gems'
 
-export function buildRig(model:T.Group,closedAtStart=false){
+export function buildRig(model:T.Group,aura:AuraUniforms,light:SocketLight,closedAtStart=false){
  const parts=new Map<string,T.Mesh>()
  model.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.name,o)})
  const source=parts.get('back')!.material as T.MeshStandardMaterial
- const gold=brushedGold(source.map)
+ const gold=brushedGold(source.map,aura,light)
  const edge=new T.MeshStandardMaterial({color:0xe5ba6a,metalness:.94,roughness:.258,vertexColors:true,side:T.DoubleSide})
  for(const part of parts.values())part.material=part.name==='edge'?edge:gold
  source.dispose()
  const normals=manifest.stones.map(s=>new T.Vector3().fromArray(s.normal).normalize())
- const jewels=gems();model.add(...jewels)
+ const jewels=gems();model.add(...jewels.map(j=>j.mesh))
  const plates=[
   ['back',.02,.07,.34,1],['palm',0,.02,-.28,2],['edge',-.18,.02,-.22,2],
-  ['cuff',-.06,-.12,0,4],['base',.04,-.34,0,5]
+  ['crest',-.64,-.20,.33,1],['arch',.69,-.16,.22,1.65],
+  ['cuff',0,-.09,0,4],['base',.02,-.34,0,5]
  ] as const
  // Rotate plates about their sockets instead of the model origin.
  const sockets=plates.map(([id,x,y,z,layer])=>{
@@ -43,8 +47,11 @@ export function buildRig(model:T.Group,closedAtStart=false){
    const grip=Number(closedAtStart)
    return {joint,rest:joint.position.clone(),j,grip,from:grip,previousX:0,previousZ:0}
   })
-  return {id,joints,i}
+  const bend=id==='thumb'?undefined:bindFingerBends(parts,id,pivots,joints)
+  return {id,joints,i,bend}
  })
+ const thumbIndex=manifest.digits.findIndex(d=>d.id==='thumb')
+ const adjustThumb=bindThumb(parts,manifest.digits[thumbIndex].pivots)
  let closing=closedAtStart
  let previousMotion:Machine['state']['motion']|undefined
  return (machine:Machine,dt:number)=>{
@@ -60,15 +67,24 @@ export function buildRig(model:T.Group,closedAtStart=false){
   previousMotion=s.motion
   for(const {id,pivot,center,offset,layer} of sockets){
    const {distance,arc,twist}=mechanism(t,layer)
+   // Lift out of the seat before sliding sideways. Reverse the path to
+   // align the two prongs before the last stroke back into the bell.
+   if(id==='crest'||id==='arch'){
+    const slide=smooth((distance-.18)/.82)
+    pivot.position.copy(center).addScaledVector(offset,slide)
+    pivot.position.z=center.z+offset.z*smooth(distance/.65)
+    pivot.rotation.set(0,(id==='crest'?.3:-.25)*slide,(id==='crest'?-.1:.1)*arc)
+    continue
+   }
    pivot.position.copy(center).addScaledVector(offset,distance)
    // Clear the wrist lip before the side plates fan out.
    pivot.position.y+=(id==='base'?-.045:id==='cuff'?-.026:.038)*arc
    pivot.position.x+=(id==='edge'?-.054:id==='back'?.048:-.018)*arc
-   pivot.rotation.y=(id==='base'?-.51:id==='cuff'?.31:id==='palm'?-.19:.18)*twist
+   pivot.rotation.y=(id==='base'?-.12:id==='cuff'?.14:id==='palm'?-.19:.18)*twist
    pivot.rotation.x=(id==='palm'?.21:id==='back'?-.17:0)*distance
    pivot.rotation.z=(id==='edge'?-.18:id==='back'?.12:0)*arc
   }
-  for(const {id,joints,i} of fingers){
+  for(const {id,joints,i,bend} of fingers){
    const thumb=id==='thumb'
    const direct=zone==='finger:'+id
    for(const link of joints){
@@ -92,25 +108,23 @@ export function buildRig(model:T.Group,closedAtStart=false){
     joint.rotation.set(T.MathUtils.lerp(link.previousX,pose.x-.13*arc,blend),
      (i-2)*.055*k,T.MathUtils.lerp(link.previousZ,pose.z+k*(1.5-i)*.046,blend))
    }
+   bend?.(poseScale)
   }
+  adjustThumb(fingers[thumbIndex].joints,poseScale)
   closing=s.closed
-  jewels.forEach((gem,i)=>{
+  jewels.forEach(({mesh:gem,illuminate},i)=>{
    const spec=manifest.stones[i],active=s.focus===gem.name, k=spread(t,i*.14)
    const wave=action==='wave'?Math.sin(Math.PI*smooth((elapsed-i*.12)/.58)):0
    const flash=snap.flash
    const focus=active?smooth(elapsed/.34)*(1-smooth((elapsed-2.8)/.6)):0
    const v=gain*(wave+flash+focus+(zone===gem.name?pulse:0))+.11*energy
-   gem.position.fromArray(spec.position).addScaledVector(normals[i],.56*k+.038*focus)
+   gem.position.fromArray(spec.position).addScaledVector(normals[i],.56*k)
    gem.position.x+=(spec.position[0]*.86)*k
    gem.position.y+=k*(i%2?.10:-.04)
-   gem.scale.fromArray(spec.radii).multiplyScalar(1+.18*focus)
-   gem.material.emissiveIntensity=.38+.09*Math.sin(s.time*2+i)+v*.72
-   const lamp=gem.children[0] as T.PointLight
-   lamp.intensity=.006+v*.022
-   gem.children[1].scale.setScalar(4.4+v)
-   ;(gem.children[1] as T.Sprite).material.opacity=.25+.32*v
+   gem.scale.fromArray(spec.radii)
+   illuminate(s.time,v)
   })
   gold.roughness=T.MathUtils.damp(gold.roughness,.235-energy*.009,6,dt)
-  return {explode:unfold,wrist:wristMotion(elapsed,action,s.closed,gain),energy,sector}
+  return {explode:unfold,wrist:wristMotion(elapsed,action,s.closed,gain),energy,sector,jewels}
  }
 }

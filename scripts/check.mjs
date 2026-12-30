@@ -7,7 +7,8 @@ process.env.TMPDIR=resolve('.cache/tmp')
 const folder='reports/marco-3/qa/'
 mkdirSync(folder,{recursive:true})
 const {chromium}=await import('playwright')
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--disable-crash-reporter','--disable-breakpad']})
+const graphics=process.argv.includes('--metal')?['--enable-gpu','--use-gl=angle','--use-angle=metal']:['--enable-unsafe-swiftshader']
+const browser=await chromium.launch({args:[...graphics,'--disable-crash-reporter','--disable-breakpad']})
 const metrics={},errors=[]
 try{
 for(const [name,target,width,height] of [['web','web-desktop',1360,860],['mobile','mobile',390,844],['avatar','tauri-avatar',396,600]]){
@@ -64,7 +65,8 @@ for(const [name,target,width,height] of [['web','web-desktop',1360,860],['mobile
  }else assert.equal(await p.locator('dialog').count(),0)
  if(name==='avatar'){
    const {data,info}=await sharp(folder+'avatar.webp').ensureAlpha().raw().toBuffer({resolveWithObject:true})
-   assert.equal(data[3],0);assert.equal(data[4*(info.width*height/2+(width-36)/2)+3],255)
+   assert.equal(await p.locator('.avatar-stones').count(),0)
+   assert.equal(data[3],0);assert.equal(data[4*(info.width*height/2+width/2)+3],255)
  }
  if(name==='web'){
    await p.getByRole('button',{name:'Tempo',exact:true}).click()

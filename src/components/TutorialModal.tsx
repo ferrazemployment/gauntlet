@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Icon } from "./Icon";
 const gestures = [
-  ["1×", "Joia", "Ilumina e aproxima a joia por alguns segundos."],
+  ["1×", "Joia", "Ativa o poder da joia por 3,4 segundos."],
   ["1×", "Dedo", "Flexiona o dedo escolhido."],
   ["1×", "Palma ou dorso", "A palma fecha o punho. O dorso abre."],
   ["1×", "Punho ou base", "Desmonta e remonta as placas."],
@@ -42,6 +42,13 @@ export function TutorialModal({ close }: { close: () => void }) {
         <p className="my-4 text-sm leading-relaxed text-stone-300">
           Arraste em qualquer direção para explorar os 360°. Use a roda do mouse
           para aproximar. Faça os cliques seguidos na mesma região.
+        </p>
+        <p className="mb-4 text-sm leading-relaxed text-stone-300">
+          Clique numa joia ou pressione uma tecla de 1 a 6 para ativar Poder, Espaço,
+          Realidade, Alma, Mente ou Tempo, na ordem da lista.
+          Segure uma joia em órbita e comece a arrastar para iluminar o encaixe.
+          Solte-a sobre a luz. Para retirá-la,
+          puxe-a para fora do encaixe e solte. Esc cancela o gesto e R devolve todas à órbita.
         </p>
         {gestures.map(([n, what, how]) => (
           <div

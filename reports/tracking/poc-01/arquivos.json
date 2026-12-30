@@ -1,0 +1,88 @@
+{
+  "sdk": "@mediapipe/tasks-vision@1.5.0",
+  "modelSource": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+  "model": {
+    "path": "public/tracking/hand_landmarker.task",
+    "bytes": 7819105,
+    "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+  },
+  "build": [
+    {
+      "path": "dist/web-desktop/index.html",
+      "bytes": 400,
+      "sha256": "d0de1fbf029b7e54797a388e37c81f631cedb396c678da5a162222eecd7b59c2"
+    },
+    {
+      "path": "dist/web-desktop/assets/TrackingDebug-CJTB7rWu.js",
+      "bytes": 11028,
+      "sha256": "1ac8de790c7692581aadcc8a2bb68712d3bccd9ef5c60052c2a8014ebaf43a02"
+    },
+    {
+      "path": "dist/web-desktop/assets/TrackingDebug-CxYAlfPC.css",
+      "bytes": 1742,
+      "sha256": "67ebd1fb0b72033243f26d1aac50cc4353dbe871696a3da38b14325841d6f95e"
+    },
+    {
+      "path": "dist/web-desktop/assets/WebShell-BiDfgVsq.js",
+      "bytes": 621745,
+      "sha256": "77c678c7c4ef15ef8e4976225cdcfb97951a702dc836798f3119a885f171e20a"
+    },
+    {
+      "path": "dist/web-desktop/assets/handControls-C1XfJbz7.js",
+      "bytes": 1482,
+      "sha256": "9473fd5ebf46ba88957cb295d025db52e6cdb14f5f7cb9438aef6efb5c836b8a"
+    },
+    {
+      "path": "dist/web-desktop/assets/index-DQQGHPYC.js",
+      "bytes": 224458,
+      "sha256": "0815b10c639bf81637cc2bac91e7792804f43f2709fcc40501021c8b9577dec0"
+    },
+    {
+      "path": "dist/web-desktop/assets/index-ztxkq3Kz.css",
+      "bytes": 17427,
+      "sha256": "b7c1c756026e62aa70add6773eb27b9821d48578b11ca646617b05bcff9ae607"
+    },
+    {
+      "path": "dist/web-desktop/assets/tracking.worker-DSQy8nmA.js",
+      "bytes": 147103,
+      "sha256": "982f72fabf2824712b310c669ed14231789be1000d404661470b60bdfeda5359"
+    },
+    {
+      "path": "dist/web-desktop/models/manopla-2048.glb",
+      "bytes": 3077532,
+      "sha256": "71a6836b8b10fd6011b3b67e58161e47ab2c45fc012391977e4786fdb8958acd"
+    },
+    {
+      "path": "dist/web-desktop/tracking/LICENSE.txt",
+      "bytes": 12331,
+      "sha256": "8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8"
+    },
+    {
+      "path": "dist/web-desktop/tracking/NOTICE.txt",
+      "bytes": 1385978,
+      "sha256": "44210917e6f97ec62d50fdf5910325779fa61b3007cbeaf688476ebeffd043db"
+    },
+    {
+      "path": "dist/web-desktop/tracking/hand_landmarker.task",
+      "bytes": 7819105,
+      "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+    },
+    {
+      "path": "dist/web-desktop/tracking/vision_wasm_module_internal.js",
+      "bytes": 345266,
+      "sha256": "359a23ccd39f2f4184bc5938d5788c859eff7f0760c36dc29b5facc3522210c8"
+    },
+    {
+      "path": "dist/web-desktop/tracking/vision_wasm_module_internal.wasm",
+      "bytes": 13793942,
+      "sha256": "9551169cf8ba633aef26ce709ec4fc9084540b119706440f66ce8f967418cf1a"
+    }
+  ],
+  "bytes": {
+    "webBefore": 3940777,
+    "webAfter": 27459539,
+    "webInitialAfter": 3943044,
+    "macBefore": 13985738,
+    "macAfter": 23084009
+  }
+}

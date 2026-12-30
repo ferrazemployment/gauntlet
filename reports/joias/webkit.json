@@ -1,0 +1,111 @@
+{
+  "mode": "WebKit local, relógio controlado, sem cliques reais",
+  "initial": {
+    "state": {
+      "target": "tauri-avatar",
+      "graphics": "quality",
+      "limited": false,
+      "frames": 4,
+      "fps": 4,
+      "p1": 4,
+      "frameMs": 250,
+      "drawCalls": 34,
+      "triangles": 58403,
+      "geometries": 24,
+      "textures": 3,
+      "dpr": 1,
+      "tier": "drift",
+      "radPerSec": 0,
+      "sector": "Dorso",
+      "angle": 334,
+      "zoom": 1,
+      "assembly": "locked",
+      "auto": true,
+      "rest": "slow-spin",
+      "zone": "back",
+      "action": "open",
+      "clicks": 0,
+      "focus": "",
+      "seated": []
+    },
+    "width": 986,
+    "height": 1055,
+    "canvas": [
+      313,
+      227.5
+    ]
+  },
+  "aim": {
+    "state": {
+      "target": "tauri-avatar",
+      "graphics": "quality",
+      "limited": false,
+      "frames": 14,
+      "fps": 4,
+      "p1": 4,
+      "frameMs": 250,
+      "drawCalls": 36,
+      "triangles": 58595,
+      "geometries": 25,
+      "textures": 3,
+      "dpr": 1,
+      "tier": "drift",
+      "radPerSec": 0,
+      "sector": "Dorso",
+      "angle": 334,
+      "zoom": 1,
+      "assembly": "locked",
+      "auto": false,
+      "rest": "still",
+      "zone": "back",
+      "action": "open",
+      "clicks": 0,
+      "focus": "",
+      "held": "stone:power",
+      "seated": []
+    },
+    "width": 1920,
+    "height": 1055,
+    "canvas": [
+      0,
+      0
+    ]
+  },
+  "release": {
+    "state": {
+      "target": "tauri-avatar",
+      "graphics": "quality",
+      "limited": true,
+      "frames": 1,
+      "fps": 4,
+      "p1": 4,
+      "frameMs": 250,
+      "drawCalls": 34,
+      "triangles": 58403,
+      "geometries": 25,
+      "textures": 3,
+      "dpr": 1,
+      "tier": "drift",
+      "radPerSec": 0,
+      "sector": "Dorso",
+      "angle": 334,
+      "zoom": 1,
+      "assembly": "locked",
+      "auto": false,
+      "rest": "still",
+      "zone": "back",
+      "action": "open",
+      "clicks": 0,
+      "focus": "",
+      "seated": [
+        "stone:power"
+      ]
+    },
+    "width": 986,
+    "height": 1055,
+    "canvas": [
+      313,
+      227.5
+    ]
+  }
+}

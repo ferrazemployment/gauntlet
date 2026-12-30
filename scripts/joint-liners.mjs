@@ -2,7 +2,7 @@
 // intact and put the new bevels on their own normals inside the same draw call.
 export function lineCuts(parts,add,digits){
  for(const [name,part] of parts){
-  if(name==='edge')continue
+  if(['edge','cuff','arch','crest'].includes(name))continue
   const [id,segment]=name.split('_')
   const digit=digits.find(d=>d.id===id)
   const key=v=>v.slice(0,3).map(x=>Math.round(x*1e5)).join(',')
@@ -33,9 +33,12 @@ export function lineCuts(parts,add,digits){
      return [cx+r*dx,y+offset,cz+r*dz,c*dx/radius,s,c*dz/radius,.5,.5,value]
     }
     // A shallow rounded boss engages the neighbouring recessed socket.
-    const depth=id==='thumb'?.057:.045
-    row=bottom?[rim(1,0,.35,.95),rim(.86,-.009,.77,.45),
-      rim(.63,-depth*.78,.98,.72),rim(0,-depth,Math.PI/2,.42)]
+    // The root of the thumb sits over the sloping Time bezel. A full-length
+    // boss there protrudes through the palm just above the gem.
+    const thumbRoot=id==='thumb'&&segment==='0'
+    const depth=thumbRoot?.016:id==='thumb'?.057:.045
+    row=bottom?[rim(1,0,.35,.95),rim(.86,thumbRoot?-.004:-.009,.77,.45),
+      rim(thumbRoot?.48:.63,-depth*.78,.98,.72),rim(0,-depth,Math.PI/2,.42)]
      :[rim(1,0,.55,.96),rim(.86,-.006,1.2,.61),
        rim(.69,-.018,1.3,.29),rim(0,-.021,Math.PI/2,.18)]
    }else{

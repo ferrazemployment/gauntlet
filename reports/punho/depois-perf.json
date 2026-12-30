@@ -1,0 +1,35 @@
+{
+  "perf": {
+    "frameMs": 340.82,
+    "fps": 2.934100111495804,
+    "p1": 1.4285714285714286,
+    "frames": 100
+  },
+  "active": {
+    "target": "web-desktop",
+    "limited": false,
+    "frames": 126,
+    "fps": 3.050965654843772,
+    "p1": 1.4285714285714286,
+    "frameMs": 327.7650793650793,
+    "drawCalls": 34,
+    "triangles": 58403,
+    "geometries": 29,
+    "textures": 3,
+    "dpr": 1,
+    "tier": "drift",
+    "radPerSec": 0.105,
+    "sector": "Palma",
+    "angle": 186,
+    "zoom": 1,
+    "assembly": "locked",
+    "auto": true,
+    "rest": "slow-spin",
+    "zone": "back",
+    "action": "assembly",
+    "clicks": 5,
+    "focus": ""
+  },
+  "elapsed": 3.831,
+  "errors": []
+}

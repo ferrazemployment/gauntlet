@@ -91,11 +91,25 @@
       "chroma": 39
     },
     {
+      "path": "modelos/joia do tempo 2.jpeg",
+      "bytes": 63190,
+      "sha256": "4c69310edf380d9add03bef02ade869e4415108b94162f808271f2fc00c29af1",
+      "brightness": 84,
+      "chroma": 27
+    },
+    {
       "path": "modelos/10-6_optmzd_80.webp",
       "bytes": 178944,
       "sha256": "42d4f225cf79d84afa71abb852c281d44063ffacfe688e2263246fa75ddd75bd",
       "brightness": 70,
       "chroma": 38
+    },
+    {
+      "path": "modelos/joia do tempo.jpeg",
+      "bytes": 34585,
+      "sha256": "01026a3b92fbf8b7066b4e22dd056a2ef01cb06e40513d000e7f80a2ed253c76",
+      "brightness": 73,
+      "chroma": 30
     },
     {
       "path": "modelos/09-6_optmzd_80.webp",
@@ -117,6 +131,20 @@
       "sha256": "f40c726b7fc28b3acd990929d396beaa2b496277796ea5872dda5a7b51502b63",
       "brightness": 38,
       "chroma": 25
+    },
+    {
+      "path": "modelos/joia-do-poder.jpg",
+      "bytes": 51624,
+      "sha256": "3bb3b036bcd8d11103d6ecda824e279fadf980576249b4502acd1aaab8ab201a",
+      "brightness": 43,
+      "chroma": 15
+    },
+    {
+      "path": "modelos/joias-do-infinito.jpg",
+      "bytes": 88107,
+      "sha256": "b0e859f4649402b2b7152f3eff464b0c13b0697529f7f637bd56011b34be0ad0",
+      "brightness": 33,
+      "chroma": 12
     }
   ],
   "original": {
@@ -128,42 +156,44 @@
   "lod": {
     "web-desktop": {
       "path": "/models/manopla-2048.glb",
-      "bytes": 2569292,
-      "sha256": "2bb797deac74afaed749b2be938de352305e4aeea706e412009975a8cd4095b5",
+      "bytes": 3077532,
+      "sha256": "71a6836b8b10fd6011b3b67e58161e47ab2c45fc012391977e4786fdb8958acd",
       "texture": 2048,
-      "triangles": 51246
+      "triangles": 61191
     },
     "mobile": {
       "path": "/models/manopla-1024.glb",
-      "bytes": 1528108,
-      "sha256": "645efa4d6bf58b1143edd1c27e77090ce41ce8788c37afa2442dfb037552a2d6",
+      "bytes": 1958004,
+      "sha256": "a521fa7bceb8d57b46859e43aef61fa2f7386d2e8a649676d9ee7e62e98a95a6",
       "texture": 1024,
-      "triangles": 35494
+      "triangles": 42359
     },
     "tauri-avatar": {
       "path": "/models/manopla-512.glb",
-      "bytes": 1105048,
-      "sha256": "a5442f276a1107f6f2416d35f0695aa1475310fea98d9b112811cf2693df5bd1",
+      "bytes": 1510500,
+      "sha256": "120d06548b3b1d7cf0ca26dfa8288ee8087f9bd35f879b68d31c3d232f0e723b",
       "texture": 512,
-      "triangles": 25466
+      "triangles": 31259
     }
   },
   "counts": {
     "little_2": 866,
     "little_1": 1042,
-    "back": 8038,
+    "back": 8554,
     "index_0": 1304,
     "index_1": 1192,
     "index_2": 1092,
     "middle_1": 1234,
     "middle_2": 926,
     "middle_0": 1320,
-    "cuff": 8526,
-    "base": 9109,
-    "palm": 6491,
+    "arch": 4178,
+    "cuff": 4832,
+    "base": 9959,
+    "crest": 4090,
+    "palm": 10357,
     "thumb_1": 1104,
     "thumb_2": 696,
-    "thumb_0": 954,
+    "thumb_0": 1093,
     "ring_2": 1070,
     "ring_1": 1296,
     "ring_0": 1140,
@@ -276,19 +306,19 @@
       "name": "Tempo",
       "color": "#16f787",
       "position": [
-        0.321,
-        0.925,
-        -0.106
+        0.379,
+        1.018,
+        -0.015
       ],
       "radii": [
-        0.045,
-        0.038,
+        0.039,
+        0.05,
         0.025
       ],
       "normal": [
-        0.67,
-        -0.45,
-        -0.62
+        0.81,
+        -0.32,
+        0.49
       ]
     }
   ],
@@ -433,6 +463,8 @@
   ],
   "cuff": [
     "cuff",
+    "arch",
+    "crest",
     "base"
   ]
 }

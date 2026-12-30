@@ -5,6 +5,10 @@
   "version": "0.1.0",
   "scripts": {
     "assets": "node scripts/assets.mjs",
+    "dev:tracking:mock": "vite --port 5179 --open /?tracking=mock",
+    "dev:tracking:camera": "vite --port 5179 --open /?tracking=camera",
+    "test:tracking": "node --experimental-strip-types --test scripts/tracking.test.mjs",
+    "qa:tracking": "pnpm build && node scripts/tracking-qa.mjs",
     "dev": "vite",
     "dev:web": "vite",
     "build:all": "tsc --noEmit && vite build && VITE_TARGET=mobile vite build && VITE_TARGET=tauri-avatar vite build",
@@ -15,11 +19,13 @@
     "build:mobile": "VITE_TARGET=mobile pnpm run build",
     "test": "node --experimental-strip-types --test scripts/*.test.mjs",
     "qa": "node scripts/check.mjs",
+    "qa:webkit": "pnpm build:avatar && sh scripts/local-rust.sh cargo run --offline --release --locked --manifest-path src-tauri/Cargo.toml --features tauri/custom-protocol --example avatar_qa",
     "tauri": "sh scripts/local-rust.sh tauri",
     "dev:desktop": "pnpm tauri dev",
     "build:desktop": "pnpm tauri build --bundles app && sh scripts/package-macos.sh"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "1.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.180.0"

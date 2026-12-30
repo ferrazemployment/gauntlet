@@ -1,0 +1,19 @@
+{
+  "duration": 10,
+  "external": [],
+  "errors": [],
+  "firstReportMs": 300.40000009536743,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+  "off": {
+    "fps": 60.001500037500946,
+    "p1": 59.52380952380888,
+    "frameMs": 16.666249999999998,
+    "triangles": 62283,
+    "drawCalls": 35,
+    "dpr": 1,
+    "frames": 240,
+    "cpuPercent": 23.012805746944977,
+    "jsHeapBytes": 11755608,
+    "privateBytes": 208216064
+  }
+}

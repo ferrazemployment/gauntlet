@@ -1,0 +1,62 @@
+{
+  "log": [
+    {
+      "name": "armadura",
+      "frames": 82,
+      "state": {
+        "target": "web-desktop",
+        "limited": false,
+        "frames": 95,
+        "fps": 10.224398643921864,
+        "p1": 0.6977393245883338,
+        "frameMs": 97.80526315789474,
+        "drawCalls": 34,
+        "triangles": 58403,
+        "geometries": 29,
+        "textures": 3,
+        "dpr": 1,
+        "tier": "drift",
+        "radPerSec": 0,
+        "sector": "Dorso",
+        "angle": 0,
+        "zoom": 1,
+        "assembly": "locked",
+        "auto": true,
+        "rest": "still",
+        "zone": "back",
+        "action": "assembly",
+        "clicks": 5,
+        "focus": ""
+      }
+    },
+    {
+      "name": "5 FPS",
+      "state": {
+        "target": "web-desktop",
+        "limited": false,
+        "frames": 120,
+        "fps": 8.085436108210088,
+        "p1": 1.8181818181818181,
+        "frameMs": 123.67916666666666,
+        "drawCalls": 34,
+        "triangles": 58403,
+        "geometries": 29,
+        "textures": 3,
+        "dpr": 1,
+        "tier": "drift",
+        "radPerSec": 0,
+        "sector": "Dorso",
+        "angle": 334,
+        "zoom": 1,
+        "assembly": "locked",
+        "auto": true,
+        "rest": "still",
+        "zone": "back",
+        "action": "assembly",
+        "clicks": 5,
+        "focus": ""
+      }
+    }
+  ],
+  "errors": []
+}

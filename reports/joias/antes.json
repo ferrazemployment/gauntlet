@@ -1,0 +1,13 @@
+{
+  "frames": [],
+  "errors": [],
+  "perf": {
+    "fps": 14.218481181840156,
+    "p1": 7.5018754688672065,
+    "ms": 70.331,
+    "triangles": 58403,
+    "drawCalls": 34,
+    "graphics": "quality",
+    "dpr": 1
+  }
+}
