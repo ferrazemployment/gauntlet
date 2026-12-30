@@ -156,30 +156,30 @@
   "lod": {
     "web-desktop": {
       "path": "/models/manopla-2048.glb",
-      "bytes": 3012060,
-      "sha256": "ab5203d48953fcd194c0a1b78ef15e3fc86647ab952c4d24a13630f009ef2870",
+      "bytes": 3077532,
+      "sha256": "71a6836b8b10fd6011b3b67e58161e47ab2c45fc012391977e4786fdb8958acd",
       "texture": 2048,
-      "triangles": 58847
+      "triangles": 61191
     },
     "mobile": {
       "path": "/models/manopla-1024.glb",
-      "bytes": 1911600,
-      "sha256": "69e2f5f32da028d05fa8a1d1739fe4fce39eda77f90576b21c05be749d632342",
+      "bytes": 1958004,
+      "sha256": "a521fa7bceb8d57b46859e43aef61fa2f7386d2e8a649676d9ee7e62e98a95a6",
       "texture": 1024,
-      "triangles": 40729
+      "triangles": 42359
     },
     "tauri-avatar": {
       "path": "/models/manopla-512.glb",
-      "bytes": 1474656,
-      "sha256": "d3b4fe1c1ce6da2fd62c38bf1b44c0e663718ff92cb6396e0874d913291f77dc",
+      "bytes": 1510500,
+      "sha256": "120d06548b3b1d7cf0ca26dfa8288ee8087f9bd35f879b68d31c3d232f0e723b",
       "texture": 512,
-      "triangles": 30131
+      "triangles": 31259
     }
   },
   "counts": {
     "little_2": 866,
     "little_1": 1042,
-    "back": 8498,
+    "back": 8554,
     "index_0": 1304,
     "index_1": 1192,
     "index_2": 1092,
@@ -190,10 +190,10 @@
     "cuff": 4832,
     "base": 9959,
     "crest": 4090,
-    "palm": 8208,
+    "palm": 10357,
     "thumb_1": 1104,
     "thumb_2": 696,
-    "thumb_0": 954,
+    "thumb_0": 1093,
     "ring_2": 1070,
     "ring_1": 1296,
     "ring_0": 1140,
@@ -306,19 +306,19 @@
       "name": "Tempo",
       "color": "#16f787",
       "position": [
-        0.321,
-        0.925,
-        -0.106
+        0.379,
+        1.018,
+        -0.015
       ],
       "radii": [
-        0.045,
-        0.038,
+        0.039,
+        0.05,
         0.025
       ],
       "normal": [
-        0.67,
-        -0.45,
-        -0.62
+        0.81,
+        -0.32,
+        0.49
       ]
     }
   ],

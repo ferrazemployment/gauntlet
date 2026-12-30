@@ -1,3 +1,4 @@
+import {powerAt} from '../scene/stones/powers'
 import type {WebGLRenderer} from 'three'
 import type {Machine} from '../interaction/stateMachine'
 import {tiers,tierIndex} from '../interaction/velocityTracker'
@@ -26,7 +27,7 @@ export function telemetry(r:WebGLRenderer,m:Machine,graphics?:import('../app/gra
    frameMs:avg,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,...r.info.memory,dpr:r.getPixelRatio(),
    tier:tiers[tierIndex(s.velocity)],radPerSec:s.velocity,sector:m.angleSector,angle:((Math.round(s.yaw*180/Math.PI)%360)+360)%360,
    zoom:s.zoom,assembly:m.assembly,auto:s.auto,rest:s.rest,zone:s.motion.zone,action:s.motion.action,clicks:s.count,focus:s.focus,
-   orbit,held:m.held?.zone,seated:[...m.seated]}
+   power:powerAt(s.focus,s.time-s.start),orbitTime:s.orbitTime,orbit,held:m.held?.zone,seated:[...m.seated]}
   r.domElement.dataset.telemetry=JSON.stringify(data)
   controls.dispatchEvent(new CustomEvent('status',{detail:data}))
  }

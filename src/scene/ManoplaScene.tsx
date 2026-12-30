@@ -1,3 +1,5 @@
+import {socketLight} from './rig/metal'
+import {createAura} from './stones/aura'
 import {avatarBounds} from '../interaction/avatarZoom'
 import {profiles,saveGraphics,type Graphics} from '../app/graphics'
 import {useEffect,useRef,useState} from 'react'
@@ -39,6 +41,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
   r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.95
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(31,1,.1,20)
   const disposeStudio=studio(r,scene)
+  const aura=createAura(scene)
   const root=new T.Group();scene.add(root)
   const resize=()=>{
    const width=canvas.parentElement!.clientWidth,height=canvas.parentElement!.clientHeight
@@ -73,7 +76,8 @@ export function ManoplaScene({graphics,onFallback}:Props){
    const lod=profile?.lod??config.target
    new GLTFLoader().load(manifest.lod[lod].path,({scene:model})=>{
     if(id!==request){release(model);return}
-    const next=buildRig(model,m.state.closed)
+    const light=socketLight()
+    const next=buildRig(model,aura.uniforms,light,m.state.closed)
     // Keep the camera, interaction clock and previous mesh alive until ready.
     if(current){root.remove(current);release(current)}
     current=model
@@ -81,7 +85,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
     model.position.y=-.883;root.add(model)
     animate=next
     frame=import.meta.env.VITE_TARGET==='tauri-avatar'?fitAvatar(root,camera,value=>{halfHeight=value}):undefined
-    if(import.meta.env.VITE_TARGET!=='mobile')stones=desktopStones(model,root,camera,m)
+    if(import.meta.env.VITE_TARGET!=='mobile')stones=desktopStones(model,root,camera,m,light)
     delete document.documentElement.dataset.economy
     r.setPixelRatio(Math.min(devicePixelRatio,profile?.dpr??config.dpr))
     report=telemetry(r,m,mode)
@@ -143,6 +147,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
     root.position.y=T.MathUtils.damp(root.position.y,-aim.y,10,dt)
     const reflection=rock*.055+energy*.09+(sector==='Topo'?.5:sector==='Base'?-.5:0)
     scene.environmentRotation.y=T.MathUtils.damp(scene.environmentRotation.y,reflection,5,dt)
+    let offsetX=0,offsetY=0
     if(frame){
      viewZoom=T.MathUtils.damp(viewZoom,s.zoom,9,dt)
      const width=canvas.clientWidth,height=canvas.clientHeight
@@ -153,6 +158,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
      room=Math.max(0,h*.5-Math.max(halfHeight*height*.5+8,128))
      const y=(T.MathUtils.clamp(baseY+shiftY,-room,room)+originY+(h-height)*.5)*(1-centering)
      const x=(bounds.x+originX+(w-width)*.5)*(1-centering)
+     offsetX=x;offsetY=y
      canvas.style.transform='translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px)'
      stones?.update(pose.jewels,dt,width,height,x,y)
     }else if(stones){
@@ -160,10 +166,11 @@ export function ManoplaScene({graphics,onFallback}:Props){
      camera.updateMatrixWorld()
      stones.update(pose.jewels,dt,canvas.clientWidth,canvas.clientHeight,0,0)
     }
+    aura.update(s.focus,s.time-s.start,camera,root.scale.x,offsetX,offsetY,canvas.clientWidth,canvas.clientHeight)
     r.render(scene,camera)
     report(ms,t,limited,stones?.frame)
   })
-  return ()=>{request++;load.current=null;clearTimeout(errorTimer);avatar?.dispose();unbind();window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',resetClock);r.setAnimationLoop(null);release(root);disposeStudio();r.dispose()}
+  return ()=>{request++;load.current=null;clearTimeout(errorTimer);avatar?.dispose();unbind();window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',resetClock);r.setAnimationLoop(null);release(root);aura.dispose();disposeStudio();r.dispose()}
  },[onFallback])
  useEffect(()=>{load.current?.(graphics)},[graphics,onFallback])
  return <><canvas className="cursor-grab active:cursor-grabbing" ref={ref} aria-label="Manopla 3D"/>

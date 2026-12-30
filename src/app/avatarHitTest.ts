@@ -42,9 +42,9 @@ export function avatarHitTest(canvas:HTMLCanvasElement,ray:(x:number,y:number)=>
   if(!active||!invoke)return
   try{
    const held=machine?.held
-   // A quick click keeps the compact window. Expand only on an actual hold.
+   // Keep the compact window until the pointer actually drags the gem.
    if(held)restoreAt=performance.now()+460
-   const stage=held&&machine?machine.state.dragging||machine.state.time-held.start>.12:
+   const stage=held&&machine?machine.state.dragging:
     staged&&!dragging&&performance.now()<restoreAt
    const changed=stage!==staged
    if(changed){

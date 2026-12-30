@@ -1,4 +1,7 @@
-import {brushedGold} from './metal'
+import {bindFingerBends} from './fingerBends'
+import {bindThumb} from './thumb'
+import type {AuraUniforms} from '../stones/aura'
+import {brushedGold,type SocketLight} from './metal'
 import * as T from 'three'
 import manifest from '../manifest.json'
 import type {Machine} from '../../interaction/stateMachine'
@@ -8,11 +11,11 @@ import {gripProgress,mechanism,waveFlex,wristMotion} from '../animations/choreog
 import {articulation,snapPhases} from './poses'
 import {gems} from '../stones/gems'
 
-export function buildRig(model:T.Group,closedAtStart=false){
+export function buildRig(model:T.Group,aura:AuraUniforms,light:SocketLight,closedAtStart=false){
  const parts=new Map<string,T.Mesh>()
  model.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.name,o)})
  const source=parts.get('back')!.material as T.MeshStandardMaterial
- const gold=brushedGold(source.map)
+ const gold=brushedGold(source.map,aura,light)
  const edge=new T.MeshStandardMaterial({color:0xe5ba6a,metalness:.94,roughness:.258,vertexColors:true,side:T.DoubleSide})
  for(const part of parts.values())part.material=part.name==='edge'?edge:gold
  source.dispose()
@@ -44,8 +47,11 @@ export function buildRig(model:T.Group,closedAtStart=false){
    const grip=Number(closedAtStart)
    return {joint,rest:joint.position.clone(),j,grip,from:grip,previousX:0,previousZ:0}
   })
-  return {id,joints,i}
+  const bend=id==='thumb'?undefined:bindFingerBends(parts,id,pivots,joints)
+  return {id,joints,i,bend}
  })
+ const thumbIndex=manifest.digits.findIndex(d=>d.id==='thumb')
+ const adjustThumb=bindThumb(parts,manifest.digits[thumbIndex].pivots)
  let closing=closedAtStart
  let previousMotion:Machine['state']['motion']|undefined
  return (machine:Machine,dt:number)=>{
@@ -78,7 +84,7 @@ export function buildRig(model:T.Group,closedAtStart=false){
    pivot.rotation.x=(id==='palm'?.21:id==='back'?-.17:0)*distance
    pivot.rotation.z=(id==='edge'?-.18:id==='back'?.12:0)*arc
   }
-  for(const {id,joints,i} of fingers){
+  for(const {id,joints,i,bend} of fingers){
    const thumb=id==='thumb'
    const direct=zone==='finger:'+id
    for(const link of joints){
@@ -102,7 +108,9 @@ export function buildRig(model:T.Group,closedAtStart=false){
     joint.rotation.set(T.MathUtils.lerp(link.previousX,pose.x-.13*arc,blend),
      (i-2)*.055*k,T.MathUtils.lerp(link.previousZ,pose.z+k*(1.5-i)*.046,blend))
    }
+   bend?.(poseScale)
   }
+  adjustThumb(fingers[thumbIndex].joints,poseScale)
   closing=s.closed
   jewels.forEach(({mesh:gem,illuminate},i)=>{
    const spec=manifest.stones[i],active=s.focus===gem.name, k=spread(t,i*.14)
@@ -110,10 +118,10 @@ export function buildRig(model:T.Group,closedAtStart=false){
    const flash=snap.flash
    const focus=active?smooth(elapsed/.34)*(1-smooth((elapsed-2.8)/.6)):0
    const v=gain*(wave+flash+focus+(zone===gem.name?pulse:0))+.11*energy
-   gem.position.fromArray(spec.position).addScaledVector(normals[i],.56*k+.038*focus)
+   gem.position.fromArray(spec.position).addScaledVector(normals[i],.56*k)
    gem.position.x+=(spec.position[0]*.86)*k
    gem.position.y+=k*(i%2?.10:-.04)
-   gem.scale.fromArray(spec.radii).multiplyScalar(1+.18*focus)
+   gem.scale.fromArray(spec.radii)
    illuminate(s.time,v)
   })
   gold.roughness=T.MathUtils.damp(gold.roughness,.235-energy*.009,6,dt)

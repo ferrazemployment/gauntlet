@@ -1,3 +1,4 @@
+import type {SocketLight} from '../rig/metal'
 import * as T from 'three'
 import type {Machine} from '../../interaction/stateMachine'
 import manifest from '../manifest.json'
@@ -17,8 +18,7 @@ const specs=manifest.stones.map(s=>({
 function darkenSockets(model:T.Group){
  const p=new T.Vector3()
  for(const spec of specs){
-  if(spec.id==='time')continue // Its new recessed seat already has a dark lining.
-  const plate=model.getObjectByName('back') as T.Mesh
+  const plate=model.getObjectByName(spec.id==='time'?'palm':'back') as T.Mesh
   const {position,color}=plate.geometry.attributes
   const inverse=spec.rotation.clone().invert()
   for(let i=0;i<position.count;i++){
@@ -34,20 +34,15 @@ function darkenSockets(model:T.Group){
 
 // Use one instance per stone. Positions are converted back into the rig's
 // local frame, so picking, lighting and occlusion share the rendered geometry.
-export function desktopStones(model:T.Group,root:T.Group,camera:T.PerspectiveCamera,m:Machine){
+export function desktopStones(model:T.Group,root:T.Group,camera:T.PerspectiveCamera,m:Machine,light:SocketLight){
  darkenSockets(model)
  const motions=specs.map(()=>({
   last:new T.Vector3(),rot:new T.Quaternion(),scale:new T.Vector3(),
   mode:'',blend:1
  }))
- const ring=new T.Mesh(new T.RingGeometry(.9,1,48),new T.MeshBasicMaterial({
-  transparent:true,depthWrite:false,toneMapped:false,side:T.DoubleSide
- }))
- ring.raycast=()=>{}
- ring.visible=false
  const wake=trails(specs.map(s=>s.color))
  wake.points.position.set(-.01,.757,.035)
- model.add(ring,wake.points)
+ model.add(wake.points)
  const inverse=new T.Matrix4(),rotation=new T.Quaternion()
  const pos=new T.Vector3(),scale=new T.Vector3(),q=new T.Quaternion()
  const axis=new T.Vector3(),local=new T.Vector3(),spin=new T.Quaternion()
@@ -79,13 +74,13 @@ export function desktopStones(model:T.Group,root:T.Group,camera:T.PerspectiveCam
   frame.distance=camera.position.z
   const held=m.held
   target.zone=''
-  ring.visible=false
+  light.seatRadius.value=0
   for(let i=0;i<jewels.length;i++){
    const {mesh,illuminate}=jewels[i],spec=specs[i],motion=motions[i]
    const grabbed=held?.zone===spec.zone
    const seated=m.seated.has(spec.zone)
    const mode=grabbed?'held':seated?'seated':'free'
-   const path=orbit(i,s.time)
+   const path=orbit(i,s.orbitTime)
    const active=s.focus===spec.zone
    const pulse=m.docked?.zone===spec.zone?Math.exp(-4*(s.time-m.docked.time)):0
    if(grabbed){
@@ -96,12 +91,10 @@ export function desktopStones(model:T.Group,root:T.Group,camera:T.PerspectiveCam
     target.y=top+(1-local.y)*height*.5
     target.radius=spec.radii[1]*pixels
     target.zone=spec.zone
-    ring.visible=true
-    ring.position.copy(spec.center)
-    ring.quaternion.copy(spec.rotation)
-    ring.scale.fromArray(spec.radii).multiplyScalar(1.22+.07*Math.sin(7*s.time))
-    ring.material.color.set(spec.color)
-    ring.material.opacity=near(held.x,held.y)?1:.8
+    const proximity=1-T.MathUtils.smoothstep(Math.hypot(held.x-target.x,held.y-target.y),target.radius,Math.max(65,target.radius*4))
+    light.seatCenter.value.copy(spec.center)
+    light.seatRadius.value=Math.max(spec.radii[0],spec.radii[1])*1.24
+    light.seatTint.value.set(spec.color).multiplyScalar(.84+1.35*proximity)
    }
    if(mode==='seated'){
     // The rig already supplies the mounted position, including disassembly.
@@ -118,7 +111,7 @@ export function desktopStones(model:T.Group,root:T.Group,camera:T.PerspectiveCam
     const r=radius*pixel*(grabbed?1.34:active?1.23:1+.14*(pos.z-wrist.z)/orbitRadius)
     scale.set(r*.87,r*1.07,r*.76)
     q.setFromAxisAngle(axis.set(0,0,1),.45*Math.sin(s.time*.47+i*1.8))
-    q.multiply(spin.setFromAxisAngle(axis.set(0,1,0),s.time*.38+i))
+    q.multiply(spin.setFromAxisAngle(axis.set(0,1,0),s.orbitTime*.38+i))
     if(grabbed)illuminate(s.time,near(held.x,held.y)?1.65:.92)
    }
    if(motion.mode!==mode){
@@ -139,7 +132,7 @@ export function desktopStones(model:T.Group,root:T.Group,camera:T.PerspectiveCam
    mesh.scale.copy(scale).divideScalar(root.scale.x)
    mesh.quaternion.copy(rotation).multiply(q)
   }
-  wake.update(s.time,radius,motions,!!document.documentElement.dataset.economy)
+  wake.update(s.orbitTime,radius,motions,!!document.documentElement.dataset.economy,s.time)
  }
  return {update,near,frame}
 }

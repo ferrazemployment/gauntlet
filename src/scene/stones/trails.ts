@@ -45,18 +45,43 @@ export function trails(colors:string[]){
  points.frustumCulled=false
  points.raycast=()=>{}
  points.onBeforeRender=renderer=>{material.uniforms.pixelRatio.value=renderer.getPixelRatio()}
- function update(time:number,radius:number,motions:{mode:string,blend:number}[],economy:boolean){
+ // Samples retain the actual orbit direction across a reversal, cancellation
+ // or restart. Interpolate just once per age, shared by all six trails.
+ const ages=new Float64Array(steps+dust),times=new Float64Array(steps+dust)
+ const history:{clock:number,time:number}[]=[]
+ function update(time:number,radius:number,motions:{mode:string,blend:number}[],economy:boolean,clock=time){
+  if(history.length&&clock<=history[history.length-1].clock)history.length=0
+  history.push({clock,time})
+  while(history.length>2&&history[1].clock<clock-lifetime)history.shift()
+  function past(age:number){
+   const at=clock-age*lifetime
+   let lo=0,hi=history.length-1
+   if(at<=history[0].clock)return history[0].time+at-history[0].clock
+   while(hi-lo>1){
+    const mid=(lo+hi)>>1
+    if(history[mid].clock<at)lo=mid
+    else hi=mid
+   }
+   const a=history[lo],b=history[hi]
+   return a.time+(b.time-a.time)*(at-a.clock)/(b.clock-a.clock)
+  }
+  const count=economy?dust/3:dust
+  const samples=steps+count
+  for(let j=0;j<samples;j++){
+   const cycle=(j-steps)/count+clock/lifetime
+   ages[j]=j>=steps?cycle-Math.floor(cycle):j/steps
+   times[j]=past(ages[j])
+  }
   let n=0
   for(let i=0;i<motions.length;i++){
    const {mode,blend}=motions[i]
    if(mode!=='free'||blend<.9)continue
    const color=palette[i]
-   const count=economy?dust/3:dust
-   for(let j=0;j<steps+count;j++){
+   for(let j=0;j<samples;j++){
     const grain=j>=steps
     // Each mote stays near its emission point, then drifts and fades.
-    const age=grain?((j-steps)/count+time/lifetime)%1:j/steps
-    const p=orbit(i,time-age*lifetime)
+    const age=ages[j]
+    const p=orbit(i,times[j])
     const seed=j*137.51+i*31.7
     const spread=grain?.02+.13*age:0
     const fade=(1-age)**1.45

@@ -12,7 +12,7 @@ await simplifier.ready
 import {classifyFingers} from './digit-islands.mjs'
 import {sidePlate} from './side-plate.mjs'
 import {splitWrist,wristParts,wristLining} from './wrist-panels.mjs'
-import {levelTimeSeat,timeBezel} from './time-socket.mjs'
+import {sculptThumb,timeMount,thumbFinish} from './time-socket.mjs'
 const hash = data => createHash('sha256').update(data).digest('hex')
 const archive='modelos/manopla-infinito-3d-model.zip'
 const describe=(path,b)=>({path,bytes:b.length,sha256:hash(b)})
@@ -25,7 +25,7 @@ assert.equal(glb.readUInt32LE(8),glb.length)
 const len=glb.readUInt32LE(12), doc=JSON.parse(glb.subarray(20,20+len)),bin=glb.subarray(28+len)
 const data=i=>{const v=doc.bufferViews[i];return bin.subarray(v.byteOffset,v.byteOffset+v.byteLength)}
 const floats=i=>new Float32Array(data(i).buffer,data(i).byteOffset,data(i).length/4)
-const p=floats(0),n=floats(1),uv=floats(2),indices=new Uint16Array(data(3).buffer,data(3).byteOffset,data(3).length/2)
+const p=floats(0),n=floats(1),uv=floats(2),sourceIndices=new Uint16Array(data(3).buffer,data(3).byteOffset,data(3).length/2)
 const frames=[]
 const imageFile=/\.(webp|jpe?g|png)$/i
 for(const f of sources.filter(f=>imageFile.test(f.path))){
@@ -52,7 +52,7 @@ const stones=[
  ['reality','Realidade','#ff163b',[-.10,1.332,.241],[.039,.05,.024],[-.2,.1,1]],
  ['soul','Alma','#ff7816',[-.196,1.308,.208],[.037,.047,.025],[-.42,.05,.9]],
  ['mind','Mente','#ffd524',[-.012,1.10,.283],[.075,.093,.039],[-.04,0,1]],
- ['time','Tempo','#16f787',[.321,.925,-.106],[.045,.038,.025],[.67,-.45,-.62]]
+ ['time','Tempo','#16f787',timeMount.position,timeMount.radii,timeMount.normal]
 ].map(([id,name,color,position,radii,normal])=>({id,name,color,position,radii,normal}))
 const parts=new Map()
 function add(name,tri){
@@ -66,8 +66,7 @@ function add(name,tri){
 // Rest coordinates after the Blender node rotation. Trim the reflected extra thumb
 // against the ulnar edge of the palm and close the cut with a gold side plate.
 const vertices=Array.from({length:p.length/3},(_,i)=>[p[i*3],-p[i*3+2],p[i*3+1],n[i*3],-n[i*3+2],n[i*3+1],uv[i*2],uv[i*2+1]])
-const timeStone=stones.find(s=>s.id==='time')
-levelTimeSeat(vertices,indices,timeStone)
+const indices=sculptThumb(vertices,sourceIndices)
 // Recess the remaining mirrored socket into the palm, fading into the wrist.
 const clamp=t=>Math.max(0,Math.min(1,t))
 for(const vertex of vertices){
@@ -136,19 +135,20 @@ for(const {points} of parts.values())for(const v of points){
 sidePlate(add)
 wristLining(parts,add,simplifier)
 lineCuts(parts,add,digits)
-timeBezel(add,timeStone)
 const shade=metalOcclusion(parts)
 const counts=Object.fromEntries([...parts].map(([name,p])=>[name,p.indices.length/3]))
 const tex=await sharp(data(4)).removeAlpha().raw().toBuffer({resolveWithObject:true})
 // Fine directional finish in the existing atlas. Seed by pixel so asset
 // hashes stay stable across builds. The same grain drives the bump map.
+const thumbMask=thumbFinish(parts.get('palm'),tex.info.width,tex.info.height)
 const grain=n=>((Math.imul(n^(n>>>13),0x45d9f3b)>>>8)/16777216)-.5
 for(let i=0;i<tex.data.length;i+=3){
  const [r,g,b]=tex.data.subarray(i,i+3)
  const l=Math.min(1,(r*.48+g*.42+b*.1)/215)
  const x=i/3%tex.info.width,y=Math.floor(i/3/tex.info.width)
  const streak=grain(Math.imul(y,7919)+Math.floor(x/19)*3571)
- const v=Math.pow(l,.66)+.034*grain(Math.imul(i,131071))+.037*streak
+ const mix=thumbMask[i/3]/255
+ const v=Math.pow(l*(1-mix)+.21*mix,.66)+.034*grain(Math.imul(i,131071))+.037*streak
  tex.data[i]=Math.min(255,84+220*v);tex.data[i+1]=Math.min(255,46+216*v);tex.data[i+2]=Math.min(255,13+136*v)
 }
 const u32=v=>{const b=Buffer.alloc(4);b.writeUInt32LE(v);return b}
@@ -208,6 +208,6 @@ for(const [name,original] of parts){
  lod[target]={...describe(path,bytes),texture:width,triangles}
 
 }
-const manifest={sources:sources.filter(f=>!imageFile.test(f.path)),files,frames,original:{meshes:doc.meshes.length,vertices:p.length/3,triangles:indices.length/3,skins:doc.skins?.length??0},lod,counts,stones,digits,palm:['palm','edge'],dorsal:['back'],cuff:wristParts}
+const manifest={sources:sources.filter(f=>!imageFile.test(f.path)),files,frames,original:{meshes:doc.meshes.length,vertices:p.length/3,triangles:sourceIndices.length/3,skins:doc.skins?.length??0},lod,counts,stones,digits,palm:['palm','edge'],dorsal:['back'],cuff:wristParts}
 writeFileSync('src/scene/manifest.json',JSON.stringify(manifest,null,2)+'\n')
 console.log(manifest.original,counts,lod)

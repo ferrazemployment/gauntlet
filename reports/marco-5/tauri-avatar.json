@@ -1,0 +1,302 @@
+{
+  "idle": {
+    "focus": "",
+    "power": null,
+    "drawCalls": 35,
+    "triangles": 62283,
+    "orbitTime": 0.9832999999999997
+  },
+  "states": [
+    {
+      "id": "power",
+      "start": {
+        "focus": "stone:power",
+        "power": {
+          "index": 0,
+          "level": 0.548319962404753,
+          "burst": 0,
+          "phase": "charging"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 1.3132999999999997
+      },
+      "peak": {
+        "focus": "stone:power",
+        "power": {
+          "index": 0,
+          "level": 1,
+          "burst": 1,
+          "phase": "active"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 2.2133
+      },
+      "fade": {
+        "focus": "stone:power",
+        "power": {
+          "index": 0,
+          "level": 0.49482766821107893,
+          "burst": 1,
+          "phase": "fading"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 3.6632999999999996
+      },
+      "end": {
+        "focus": "",
+        "power": null,
+        "drawCalls": 35,
+        "triangles": 62283,
+        "orbitTime": 4.5633
+      }
+    },
+    {
+      "id": "space",
+      "start": {
+        "focus": "stone:space",
+        "power": {
+          "index": 1,
+          "level": 0.5483199624047532,
+          "burst": 0,
+          "phase": "charging"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 4.8933
+      },
+      "peak": {
+        "focus": "stone:space",
+        "power": {
+          "index": 1,
+          "level": 1,
+          "burst": 1,
+          "phase": "active"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 5.7933
+      },
+      "fade": {
+        "focus": "stone:space",
+        "power": {
+          "index": 1,
+          "level": 0.49482766821107715,
+          "burst": 1,
+          "phase": "fading"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 7.243300000000001
+      },
+      "end": {
+        "focus": "",
+        "power": null,
+        "drawCalls": 35,
+        "triangles": 62283,
+        "orbitTime": 8.143300000000002
+      }
+    },
+    {
+      "id": "reality",
+      "start": {
+        "focus": "stone:reality",
+        "power": {
+          "index": 2,
+          "level": 0.5483199624047532,
+          "burst": 0,
+          "phase": "charging"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 8.473300000000002
+      },
+      "peak": {
+        "focus": "stone:reality",
+        "power": {
+          "index": 2,
+          "level": 1,
+          "burst": 1,
+          "phase": "active"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 9.373300000000002
+      },
+      "fade": {
+        "focus": "stone:reality",
+        "power": {
+          "index": 2,
+          "level": 0.49482766821107893,
+          "burst": 1,
+          "phase": "fading"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 10.823300000000001
+      },
+      "end": {
+        "focus": "",
+        "power": null,
+        "drawCalls": 35,
+        "triangles": 62283,
+        "orbitTime": 11.723300000000002
+      }
+    },
+    {
+      "id": "soul",
+      "start": {
+        "focus": "stone:soul",
+        "power": {
+          "index": 3,
+          "level": 0.5483199624047532,
+          "burst": 0,
+          "phase": "charging"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 12.053300000000002
+      },
+      "peak": {
+        "focus": "stone:soul",
+        "power": {
+          "index": 3,
+          "level": 1,
+          "burst": 1,
+          "phase": "active"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 12.953300000000002
+      },
+      "fade": {
+        "focus": "stone:soul",
+        "power": {
+          "index": 3,
+          "level": 0.49482766821107893,
+          "burst": 1,
+          "phase": "fading"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 14.403300000000002
+      },
+      "end": {
+        "focus": "",
+        "power": null,
+        "drawCalls": 35,
+        "triangles": 62283,
+        "orbitTime": 15.303300000000002
+      }
+    },
+    {
+      "id": "mind",
+      "start": {
+        "focus": "stone:mind",
+        "power": {
+          "index": 4,
+          "level": 0.5483199624047532,
+          "burst": 0,
+          "phase": "charging"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 15.633300000000002
+      },
+      "peak": {
+        "focus": "stone:mind",
+        "power": {
+          "index": 4,
+          "level": 1,
+          "burst": 1,
+          "phase": "active"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 16.5333
+      },
+      "fade": {
+        "focus": "stone:mind",
+        "power": {
+          "index": 4,
+          "level": 0.4948276682110807,
+          "burst": 1,
+          "phase": "fading"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 17.9833
+      },
+      "end": {
+        "focus": "",
+        "power": null,
+        "drawCalls": 35,
+        "triangles": 62283,
+        "orbitTime": 18.8833
+      }
+    },
+    {
+      "id": "time",
+      "start": {
+        "focus": "stone:time",
+        "power": {
+          "index": 5,
+          "level": 0.5483199624047491,
+          "burst": 0,
+          "phase": "charging"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 19.213299999999997
+      },
+      "peak": {
+        "focus": "stone:time",
+        "power": {
+          "index": 5,
+          "level": 1,
+          "burst": 1,
+          "phase": "active"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 18.4133
+      },
+      "fade": {
+        "focus": "stone:time",
+        "power": {
+          "index": 5,
+          "level": 0.4948276682110826,
+          "burst": 1,
+          "phase": "fading"
+        },
+        "drawCalls": 36,
+        "triangles": 62285,
+        "orbitTime": 16.373752929687495
+      },
+      "end": {
+        "focus": "",
+        "power": null,
+        "drawCalls": 35,
+        "triangles": 62283,
+        "orbitTime": 17.21329999999999
+      }
+    }
+  ],
+  "errors": [],
+  "perf": {
+    "rest": {
+      "count": 20,
+      "ms": 82.49499999999998,
+      "fps": 12.12194678465362,
+      "p1": 9.990009990010044
+    },
+    "power": {
+      "count": 20,
+      "ms": 96.66500000000005,
+      "fps": 10.345005948378414,
+      "p1": 9.990009990009954
+    }
+  }
+}

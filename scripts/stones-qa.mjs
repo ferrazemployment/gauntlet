@@ -7,7 +7,7 @@ import {orbit,orbitPeriod} from '../src/scene/stones/orbit.ts'
 process.env.PLAYWRIGHT_BROWSERS_PATH=resolve('.cache/browsers')
 process.env.TMPDIR=resolve('.cache/tmp')
 const web=process.argv.includes('--web')
-const folder='reports/joias/pulso'+(web?'/web':'')
+const folder='reports/marco-5/'+(web?'polegar/web':process.argv.includes('--tempo')?'polegar':'encaixe')
 const viewport=web?{width:1280,height:800}:{width:396,height:600}
 const midX=viewport.width/2,midY=viewport.height/2
 mkdirSync(folder,{recursive:true})
@@ -102,6 +102,8 @@ try{
    const [x,y]=project(i)
    await p.mouse.move(x,y)
    await p.mouse.down()
+   assert.equal((await tick(360)).held,undefined)
+   await p.mouse.move(x+15,y-18)
    const state=await tick(360)
    assert.equal(state.held,'stone:'+ids[i])
    await tick(550)
@@ -109,6 +111,24 @@ try{
   }
   await reset()
   await snap('orbita')
+  if(process.argv.includes('--tempo')||web){
+   await p.keyboard.press('6')
+   await tick(850)
+   await tick(2900)
+   if(web)await p.mouse.wheel(0,-1100)
+   else for(let i=0;i<4;i++)await p.keyboard.press('+')
+   await tick(900)
+   await snap('polegar-vazio')
+   await reset()
+  }
+  const [px,py]=project(0)
+  await p.mouse.move(px,py)
+  await p.mouse.down()
+  assert.equal((await tick(650)).held,undefined)
+  await p.mouse.up()
+  assert.equal((await tick(340)).focus,'stone:power')
+  assert.equal(stages.length,0)
+  await reset()
   // Diagnostic overlay only. Trace the instantaneous ellipse, not a trail
   // through different orbital inclinations. Rear segments go behind WebGL.
   const {stones}=JSON.parse(readFileSync('src/scene/manifest.json'))
@@ -137,7 +157,7 @@ try{
   },paths)
   await snap('trajetorias')
   await p.locator('.qa-orbit').evaluateAll(nodes=>nodes.forEach(n=>n.remove()))
-  if(!web&&process.argv.includes('--clip')){
+  if(!web&&(process.argv.includes('--clip')||process.argv.includes('--dock'))){
    const clip=async(name,count,step)=>{
     const frames=[],delay=[]
     const width=396,height=600
@@ -164,38 +184,41 @@ try{
      ;[fromX,fromY]=project(0)
      await p.mouse.move(fromX,fromY);await p.mouse.down()
     }
+    if(i===30)await p.mouse.move(fromX+15,fromY-18)
     if(i>=40&&i<=57){
      const a=.5-.5*Math.cos(Math.PI*(i-40)/17)
-     await p.mouse.move(fromX+(198-fromX)*a,fromY+(300-fromY)*a)
+     await p.mouse.move((fromX+15)*(1-a)+198*a,(fromY-18)*(1-a)+300*a)
     }
     if(i===60)await p.mouse.up()
    })
    assert.deepEqual((await tick(400)).seated,['stone:power'])
    await reset()
-   const startMatrix=frame.matrix
-   await p.mouse.move(217,251)
-   await p.mouse.down()
-   await clip('inclinacao',96,async i=>{
-    const angle=2*Math.PI*i/95
-    await p.mouse.move(217+145*Math.sin(angle),251+86*(1-Math.cos(angle)))
-   })
-   await p.mouse.up()
-   await tick(500)
-   await reset()
-   for(let i=0;i<2;i++){
+   if(process.argv.includes('--clip')){
+    const startMatrix=frame.matrix
     await p.mouse.move(217,251)
     await p.mouse.down()
-    await p.mouse.move(217-(Math.PI-.45)/.018,251-.22/.018)
+    await clip('inclinacao',96,async i=>{
+     const angle=2*Math.PI*i/95
+     await p.mouse.move(217+145*Math.sin(angle),251+86*(1-Math.cos(angle)))
+    })
     await p.mouse.up()
-    await tick(450)
+    await tick(500)
+    await reset()
+    for(let i=0;i<2;i++){
+     await p.mouse.move(217,251)
+     await p.mouse.down()
+     await p.mouse.move(217-(Math.PI-.45)/.018,251-.22/.018)
+     await p.mouse.up()
+     await tick(450)
+    }
+    for(let i=0;i<4;i++)await p.keyboard.press('+')
+    const palm=await tick(1200)
+    assert.ok(Math.abs(palm.angle-180)<2)
+    assert.ok(startMatrix[0]>0&&frame.matrix[0]<0,'o eixo X da órbita deve girar com a palma')
+    await snap('palma')
+    await clip('volta',orbitPeriod*16,async()=>{})
+    await reset()
    }
-   for(let i=0;i<4;i++)await p.keyboard.press('+')
-   const palm=await tick(1200)
-   assert.ok(Math.abs(palm.angle-180)<2)
-   assert.ok(startMatrix[0]>0&&frame.matrix[0]<0,'o eixo X da órbita deve girar com a palma')
-   await snap('palma')
-   await clip('volta',orbitPeriod*16,async()=>{})
-   await reset()
   }
   await tick(9000)
   await snap('orbita-9s')
@@ -216,21 +239,59 @@ try{
   if(!web){
    await p.mouse.move(217,251);await p.mouse.down()
    const last=log.frames.at(-1)
-   await p.mouse.move(217+(360-last.angle)/.009*Math.PI/180,251+52)
+   const dy=Math.asin(stones[5].normal[1])/-.009
+   await p.mouse.move(217+(360-last.angle)/.009*Math.PI/180,251+dy)
    await p.mouse.up();await tick(900)
    await snap('completa')
-   await p.mouse.move(262,216)
+   const timeTest=process.argv.includes('--tempo')
+   if(timeTest){
+    await p.keyboard.press('f')
+    await tick(1250)
+    await snap('punho')
+    for(let i=0;i<4;i++)await p.keyboard.press('+')
+    await tick(1100)
+    await snap('punho-zoom')
+    await p.keyboard.press('0')
+    await tick(900)
+    await p.keyboard.press('f')
+    await tick(1250)
+   }
+   // Derive the seated position in the same model coordinates as the cuff.
+   const matrix=new Matrix4().fromArray(frame.matrix)
+   const seat=new Vector3(...stones[timeTest?5:0].position).sub(new Vector3(-.01,.757,.035))
+   seat.applyMatrix4(new Matrix4().extractRotation(matrix)).add(new Vector3().setFromMatrixPosition(matrix))
+   const pixels=frame.focal/(frame.distance-seat.z)
+   const x=frame.x+seat.x*pixels,y=frame.y-seat.y*pixels
+   await p.mouse.move(x,y)
    await p.mouse.down()
-   assert.equal((await tick(650)).held,'stone:power')
-   await p.mouse.move(39,45,{steps:4})
-   await tick(400)
-   await p.mouse.up()
-   assert.equal((await tick(550)).seated.length,5)
-   await snap('retirada')
-   await p.keyboard.press('a');await tick(1800);await tick(2000)
-   const restored=await tick(1000)
-   assert.equal(restored.assembly,'locked')
-   assert.equal(restored.seated.length,5)
+   if(timeTest){
+    const heldStill=await tick(750)
+    assert.equal(heldStill.held,undefined)
+    assert.equal(heldStill.seated.length,6)
+    await snap('pressionada')
+    await p.mouse.up()
+    assert.equal((await tick(350)).focus,'stone:time')
+    const active=await tick(780)
+    assert.equal(active.seated.length,6)
+    await snap('ativada')
+    await tick(2700)
+    await snap('apos-efeito')
+   }else{
+    const pressed=await tick(650)
+    assert.equal(pressed.held,undefined)
+    assert.equal(pressed.seated.length,6)
+    await snap('pressionada')
+    await p.mouse.move(39,45,{steps:4})
+    assert.equal((await tick(400)).held,'stone:power')
+    await snap('puxando')
+    await p.mouse.up()
+    assert.equal((await tick(550)).seated.length,5)
+    await snap('retirada')
+    await p.keyboard.press('a');await tick(1800);await tick(2000)
+    const restored=await tick(1000)
+    assert.equal(restored.assembly,'locked')
+    assert.equal(restored.seated.length,5)
+   }
   }else await snap('completa')
   await reset()
   await tick(450)

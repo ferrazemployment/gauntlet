@@ -94,19 +94,31 @@ test('clique simples mantém foco, arraste encaixa e perda de captura restaura o
  const m=new Machine('still',32),canvas=new EventTarget()
  globalThis.window=new EventTarget()
  canvas.style={};canvas.setPointerCapture=()=>{}
- const unbind=bind(canvas,m,()=> 'stone:power',()=>assert.fail('moveu a janela'),true,undefined,
+ const unbind=bind(canvas,m,(x,y)=> x===350||Math.hypot(x-200,y-300)<20?'stone:power':'back',()=>assert.fail('moveu a janela'),true,undefined,
   (x,y)=>isNear(x,y,200,300,12))
  t.after(()=>{unbind();delete globalThis.window})
  const evt=(type,x,y)=>canvas.dispatchEvent(Object.assign(new Event(type),{
   clientX:x,clientY:y,screenX:x,screenY:y,button:0,pointerId:11
  }))
- evt('pointerdown',350,90);evt('pointerup',350,90)
+ evt('pointerdown',350,90)
+ assert.equal(m.held,undefined)
+ evt('pointerup',350,90)
  m.advance(.3)
  assert.equal(m.state.focus,'stone:power')
  evt('pointerdown',350,90);evt('pointermove',200,300);evt('pointerup',200,300)
  assert.equal(m.seated.size,1)
+ evt('pointerdown',200,300)
+ m.advance(1.5)
+ evt('pointermove',213,300)
+ assert.equal(m.held,undefined)
+ assert.equal(m.state.dragging,false)
+ evt('pointerup',213,300)
+ m.advance(.3)
+ assert.equal(m.state.focus,'stone:power')
+ assert.equal(m.seated.size,1)
  for(const end of ['lostpointercapture','pointercancel','blur']){
   evt('pointerdown',200,300);evt('pointermove',30,30)
+  assert.equal(m.held?.zone,'stone:power')
   if(end==='blur')window.dispatchEvent(new Event('blur'))
   else evt(end,30,30)
   assert.ok(!m.held&&!m.state.dragging)
@@ -114,4 +126,14 @@ test('clique simples mantém foco, arraste encaixa e perda de captura restaura o
  }
  evt('pointerdown',200,300);evt('pointermove',20,30);evt('pointerup',20,30)
  assert.equal(m.seated.size,0)
+})
+
+test('ao inverter o Tempo, o rastro segue as posições anteriores da joia',()=>{
+ const {points,update}=trails([stones[0].color])
+ const motions=[{mode:'free',blend:1}]
+ update(2,12,motions,false,2)
+ update(1,12,motions,false,3)
+ const head=orbit(0,1),future=orbit(0,1.1)
+ const tail=new Vector3().fromBufferAttribute(points.geometry.attributes.position,1)
+ assert.ok(tail.x>Math.min(head.x,future.x)&&tail.x<Math.max(head.x,future.x))
 })

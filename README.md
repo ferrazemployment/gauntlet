@@ -30,11 +30,28 @@ As seis joias giram perto do pulso e deixam um rastro de luz e poeira da própri
 
 ![A órbita acompanha a inclinação da manopla](reports/joias/pulso/inclinacao.webp)
 
-[Ver uma volta completa](reports/joias/pulso/volta.webp) · [Ver o encaixe da Joia do Poder](reports/joias/pulso/orbita-e-encaixe.webp)
+[Ver uma volta completa](reports/joias/pulso/volta.webp) · [Ver o encaixe da Joia do Poder](reports/marco-5/encaixe/orbita-e-encaixe.webp)
 
-Segure uma joia e espere a manopla virar o encaixe iluminado para o centro da tela. Arraste a joia até o anel da mesma cor e solte. No avatar, a janela volta ao tamanho e à posição anteriores. Para retirar a joia, puxe-a para fora do encaixe e solte longe do anel. Durante o arraste, `Esc` cancela o gesto. `R` restaura a vista e devolve as seis joias à órbita.
+Clique para ativar o poder. Manter o botão pressionado sem mover também preserva o encaixe. Para encaixar uma joia em órbita, comece a arrastá-la. A manopla vira o encaixe para o centro da tela e o metal se ilumina na cor da joia. Solte-a sobre a luz. Para retirar uma joia, mantenha o botão pressionado, puxe-a para fora do encaixe e solte longe dele. Durante o arraste, `Esc` cancela o gesto. `R` restaura a vista e devolve as seis joias à órbita.
 
-Um clique curto destaca a joia. Na versão Mobile, as joias começam encaixadas.
+Na versão Mobile, as joias começam encaixadas.
+
+### Poderes das joias
+
+Clique ou toque em uma joia para ativar seu poder por 3,4 segundos. Na Web, também é possível clicar no nome da joia no menu lateral. Com o teclado em foco, use os atalhos abaixo.
+
+| Tecla | Joia | Efeito |
+|---|---|---|
+| 1 | Poder | Onda de choque violeta |
+| 2 | Espaço | Portal azul e ondulação do metal |
+| 3 | Realidade | Fragmentação e recomposição das placas |
+| 4 | Alma | Névoa âmbar com partículas ascendentes |
+| 5 | Mente | Pulsos dourados concêntricos |
+| 6 | Tempo | Anéis verdes e inversão temporária da órbita das joias soltas |
+
+Arrastar a manopla interrompe o efeito. A troca de poder preserva os encaixes.
+
+[Marco 5 — capturas e testes dos poderes](reports/marco-5/README.md)
 
 ## Comece pela Web
 

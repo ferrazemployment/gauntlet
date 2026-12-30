@@ -1,0 +1,101 @@
+{
+  "states": [
+    {
+      "name": "palma",
+      "angle": 181,
+      "action": "open",
+      "assembly": "locked",
+      "triangles": 44700,
+      "drawCalls": 33
+    },
+    {
+      "name": "palma-punho",
+      "angle": 181,
+      "action": "fist",
+      "assembly": "locked",
+      "triangles": 45338,
+      "drawCalls": 34
+    },
+    {
+      "name": "estalo",
+      "angle": 181,
+      "action": "snap",
+      "assembly": "locked",
+      "triangles": 45338,
+      "drawCalls": 34
+    },
+    {
+      "name": "diagonal",
+      "angle": 229,
+      "action": "open",
+      "assembly": "locked",
+      "triangles": 45338,
+      "drawCalls": 34
+    },
+    {
+      "name": "meia-flexao",
+      "angle": 229,
+      "action": "fist",
+      "assembly": "locked",
+      "triangles": 45338,
+      "drawCalls": 34
+    },
+    {
+      "name": "diagonal-punho",
+      "angle": 229,
+      "action": "fist",
+      "assembly": "locked",
+      "triangles": 45338,
+      "drawCalls": 34
+    },
+    {
+      "name": "perfil",
+      "angle": 271,
+      "action": "open",
+      "assembly": "locked",
+      "triangles": 45338,
+      "drawCalls": 34
+    },
+    {
+      "name": "perfil-punho",
+      "angle": 271,
+      "action": "fist",
+      "assembly": "locked",
+      "triangles": 45338,
+      "drawCalls": 34
+    },
+    {
+      "name": "dorso",
+      "angle": 0,
+      "action": "open",
+      "assembly": "locked",
+      "triangles": 45338,
+      "drawCalls": 34
+    },
+    {
+      "name": "dorso-punho",
+      "angle": 0,
+      "action": "fist",
+      "assembly": "locked",
+      "triangles": 45338,
+      "drawCalls": 34
+    },
+    {
+      "name": "tres-quartos",
+      "angle": 322,
+      "action": "open",
+      "assembly": "locked",
+      "triangles": 44700,
+      "drawCalls": 33
+    },
+    {
+      "name": "tres-quartos-punho",
+      "angle": 322,
+      "action": "fist",
+      "assembly": "locked",
+      "triangles": 45338,
+      "drawCalls": 34
+    }
+  ],
+  "errors": []
+}
