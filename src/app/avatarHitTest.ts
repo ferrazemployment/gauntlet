@@ -57,7 +57,7 @@ export function avatarHitTest(canvas:HTMLCanvasElement,ray:(x:number,y:number)=>
     // Window coordinates changed, but the pointer did not move.
     ;[held.x,held.y]=pos
    }
-   const button=pos&&document.elementFromPoint(...pos)?.closest('.graphics-menu')
+   const button=pos&&document.elementFromPoint(...pos)?.closest('.graphics-menu,.hand-panel button,.hand-panel select,.hand-panel input')
    hit=!!pos&&(!!button||ray(...pos)!=='void')
    timer=window.setTimeout(poll,pos?16:48)
   }catch{

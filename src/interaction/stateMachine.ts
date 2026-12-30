@@ -14,7 +14,7 @@ export function transition(count:number,zone:Zone,speed:number){
 }
 export function initial(rest:'slow-spin'|'still'){
  return {yaw:-.45,pitch:.14,zoom:1,rest,auto:true,closed:false,dragging:false,velocity:0,
-  time:0,orbitTime:0,lastInput:0,start:-100,cycle:-100,focus:'',motion:transition(1,'back',0),count:0,
+  time:0,orbitTime:0,lastTracking:0,lastInput:0,start:-100,cycle:-100,focus:'',motion:transition(1,'back',0),count:0,
   view:sector(-.45,.14) as ReturnType<typeof sector>,gripStart:-100}
 }
 export class Machine {
@@ -125,7 +125,7 @@ export class Machine {
   if(move.action==='open'||move.action==='close')s.closed=move.action==='close'
   if(wasClosed!==s.closed)s.gripStart=s.time
  }
- advance(dt:number){
+ advance(dt:number,tracking=false){
   const s=this.state
   const elapsed=s.time-s.start
   s.orbitTime+=dt
@@ -134,13 +134,14 @@ export class Machine {
   const p=this.pending
   if(!this.held&&p&&p.until<=s.time){this.pending=undefined;this.apply(p.count,p.zone,p.speed)}
   if(s.focus&&s.time-s.start>=powerDuration)s.focus=''
-  const idle=!this.pressedStone&&!s.dragging&&!this.pending&&!s.focus&&!this.held
+  if(tracking)s.lastTracking=s.time
+  const idle=!tracking&&!this.pressedStone&&!s.dragging&&!this.pending&&!s.focus&&!this.held
   if(idle&&Math.abs(this.glide)>.0001){
    const travel=this.glide*(1-Math.exp(-dt*9))
    s.yaw+=travel
    this.glide-=travel
   }
-  if(idle&&s.auto&&s.time-s.lastInput>=this.interval&&this.assembly==='locked')this.command('assembly')
+  if(idle&&s.auto&&s.time-Math.max(s.lastInput,s.lastTracking)>=this.interval&&this.assembly==='locked')this.command('assembly')
   const turn=idle&&s.rest==='slow-spin'&&s.time-s.lastInput>1.4&&this.assembly==='locked'
   if(turn)s.yaw+=.105*dt
   s.velocity=this.tracker.sample(s.time)+(turn?.105:0)

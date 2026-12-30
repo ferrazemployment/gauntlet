@@ -53,6 +53,28 @@ Arrastar a manopla interrompe o efeito. A troca de poder preserva os encaixes.
 
 [Marco 5 — capturas e testes dos poderes](reports/marco-5/README.md)
 
+## Rastreamento experimental de uma mão
+
+O painel e a câmera começam desligados. Use **H** com a janela em foco para abrir ou fechar o painel na Web ou no avatar. Em telas sem teclado, acrescente `?tracking=debug` à URL. O avatar continua transparente, sem tutorial.
+
+Após `pnpm install --frozen-lockfile`, escolha um comando por vez. Ambos usam o Vite em `127.0.0.1:5179`.
+
+| Comando | O que acontece |
+|---|---|
+| `pnpm dev:tracking:mock` | Simula uma mão em ciclos de 12 segundos, sem câmera, modelo ou permissões. |
+| `pnpm dev:tracking:camera` | Abre o painel. A câmera só é solicitada após **Ativar câmera**. |
+| `pnpm dev:desktop` | Inicia o avatar. Clique na manopla para dar foco à janela e pressione **H**. |
+| `pnpm test:tracking` | Executa os testes do módulo sem câmera física. |
+| `pnpm qa:tracking` | Compila a Web e executa o Playwright com vídeo virtual e modelo local. |
+| `pnpm qa:webkit -- --tracking` | Compara simulação, CPU e GPU no exemplo nativo de QA com vídeo sintético. |
+| `pnpm qa:webkit -- --soak` | Mede 15 minutos de inferência em CPU no exemplo nativo. |
+
+Para testar com câmera, use localhost, HTTPS ou o aplicativo macOS. Selecione CPU ou GPU e o dispositivo, se disponível. Alguns navegadores só identificam as câmeras depois da primeira autorização. Nesse caso, use **Parar**, escolha a câmera e ative novamente. Autorize apenas vídeo. Mantenha uma mão visível e use **Calibrar posição neutra**. Mova a palma, incline, gire o pulso, abra ou feche a mão. O percentual ao lado de direita ou esquerda é a confiança na lateralidade.
+
+**Parar**, **×**, **H** ou ocultar a página libera a câmera. **−** apenas recolhe o painel e mantém o indicador visível. O processamento é local, sem gravação ou envio de quadros. Mouse, teclado e animações em curso têm prioridade. Para excluir o modelo, o Worker e o painel do pacote, use `VITE_TRACKING=0 pnpm build:all` ou `VITE_TRACKING=0 pnpm build:desktop`.
+
+[Relatório da PoC, privacidade, métricas e limitações](reports/tracking/poc-01/README.md) · [Captura simulada](reports/tracking/poc-01/simulacao.png)
+
 ## Comece pela Web
 
 Você precisa de Node.js 24 e pnpm 9.15.4. Na pasta do projeto, execute:

@@ -1,0 +1,30 @@
+import type {Hand,Point} from './types.ts'
+
+// Milliseconds from session start. A whole cycle is exactly twelve seconds.
+export function mockHand(ms:number):Hand|undefined{
+ const t=ms%12000/1000
+ if(t>=9&&t<10.2)return
+ const wave=(start:number,end:number)=>t<start||t>end?0:Math.sin((t-start)*Math.PI*2/(end-start))
+ const x=.5+.235*wave(1,3)+.002*Math.sin(t*41)
+ const y=.59+.14*wave(3,5)
+ const roll=.55*wave(5,7),tilt=.6*wave(6,8)
+ const points:Point[]=[],world:Point[]=[]
+ function add(u:number,v:number,z=0){
+  const h=v*Math.cos(tilt)
+  const dx=u*Math.cos(roll)-h*Math.sin(roll),dy=h*Math.cos(roll)+u*Math.sin(roll)
+  const depth=z+v*Math.sin(tilt)
+  points.push({x:x+dx*.75,y:y+dy,z:depth*.75})
+  world.push({x:dx*.4,y:dy*.4,z:depth*.4})
+ }
+ add(0,.17)
+ const curl=t>=7.8&&t<10.7?1:t>=7&&t<7.8?.35:0
+ for(let i=1;i<=4;i++)add(-.06-i*.045+curl*i*.075,.14-i*.047,-.02*i)
+ for(let i=0;i<4;i++){
+  const base=(i-1.5)*.082,v=Math.abs(i-1)*.025-.065
+  add(base,v)
+  add(base*1.07,v-.115,-.065*curl)
+  add(base*1.12,v-.19+.17*curl,-.1*curl)
+  add(base*1.16,v-.25+.35*curl,-.075*curl)
+ }
+ return {points,world,side:'Right',score:1}
+}

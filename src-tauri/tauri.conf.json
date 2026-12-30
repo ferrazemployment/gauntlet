@@ -20,7 +20,7 @@
     }],
     "security":{
       "capabilities":["avatar"],
-      "csp":"default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost blob:; object-src 'none'; frame-src 'none'"
+      "csp":"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost blob:; object-src 'none'; frame-src 'none'"
     }
   },
   "bundle":{"active":true,"targets":["app"],"icon":["icons/icon.png"]}

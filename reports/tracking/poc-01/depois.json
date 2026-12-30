@@ -1,0 +1,50 @@
+{
+  "width": 986,
+  "height": 1055,
+  "errors": [],
+  "rotation": {
+    "graphics": "quality",
+    "drawCalls": 35,
+    "triangles": 62283,
+    "dpr": 1,
+    "action": "open",
+    "focus": "",
+    "count": 180,
+    "fps": 59.99999999999999,
+    "p1": 50,
+    "frameMs": 16.666666666666668
+  },
+  "power": {
+    "graphics": "quality",
+    "drawCalls": 36,
+    "triangles": 62285,
+    "dpr": 1,
+    "action": "focus",
+    "focus": "stone:power",
+    "count": 99,
+    "fps": 59.99999999999999,
+    "p1": 55.55555555555556,
+    "frameMs": 16.666666666666668
+  },
+  "assembly": "locked",
+  "performance": {
+    "graphics": "performance",
+    "drawCalls": 35,
+    "triangles": 32351,
+    "dpr": 1,
+    "action": "open",
+    "focus": "",
+    "count": 180,
+    "fps": 59.98000666444519,
+    "p1": 52.63157894736842,
+    "frameMs": 16.67222222222222
+  },
+  "still": {
+    "fps": 20,
+    "p1": 19.607843137254903,
+    "frameMs": 50,
+    "drawCalls": 35,
+    "triangles": 32351,
+    "dpr": 1
+  }
+}

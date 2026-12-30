@@ -7,7 +7,8 @@ process.env.TMPDIR=resolve('.cache/tmp')
 const folder='reports/marco-3/qa/'
 mkdirSync(folder,{recursive:true})
 const {chromium}=await import('playwright')
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--disable-crash-reporter','--disable-breakpad']})
+const graphics=process.argv.includes('--metal')?['--enable-gpu','--use-gl=angle','--use-angle=metal']:['--enable-unsafe-swiftshader']
+const browser=await chromium.launch({args:[...graphics,'--disable-crash-reporter','--disable-breakpad']})
 const metrics={},errors=[]
 try{
 for(const [name,target,width,height] of [['web','web-desktop',1360,860],['mobile','mobile',390,844],['avatar','tauri-avatar',396,600]]){

@@ -1,3 +1,4 @@
+import {handControls as hand} from '../interaction/handControls'
 import {socketLight} from './rig/metal'
 import {createAura} from './stones/aura'
 import {avatarBounds} from '../interaction/avatarZoom'
@@ -59,7 +60,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
   const unbind=bind(canvas,m,ray,avatar?.move,!!avatar,avatar?.move?panY:undefined,
    config.target==='mobile'?undefined:(x,y)=>stones?.near(x,y)??false)
   const aim=new T.Vector3()
-  let centering=0
+  let centering=0,focusX=0,focusY=0,baseRoll=0
   let request=0,active:Graphics|undefined
   let current:T.Group|undefined
   let animate:ReturnType<typeof buildRig>|undefined
@@ -106,14 +107,16 @@ export function ManoplaScene({graphics,onFallback}:Props){
     if(!animate||document.hidden)return
     // Use elapsed time for the gesture timeline even on slow frames.
     // Hidden windows reset the clock instead of skipping a whole cycle.
-    m.advance(last?(t-last)*.001:0)
+    const elapsed=last?(t-last)*.001:0
+    if(hand.source||hand.moving)hand.update(m,t,elapsed)
+    m.advance(elapsed,hand.active)
     last=t
     const s=m.state,focus=manifest.stones.find(f=>'stone:'+f.id===(m.held?.zone??s.focus))
     // Keep time and input at display cadence. In still mode only the glow
     // needs repainting once camera easing and joint motion have settled.
     if(s.zoom!==lastZoom||s.dragging||focus||m.assembly!=='locked')wakeUntil=t+1250
     lastZoom=s.zoom
-    const limited=s.rest==='still'&&s.time-s.lastInput>1.6&&t>wakeUntil&&!m.pending
+    const limited=!hand.moving&&s.rest==='still'&&s.time-s.lastInput>1.6&&t>wakeUntil&&!m.pending
     const ms=rendered?t-rendered:0
     if(limited&&rendered!==0&&ms<49)return
     rendered=t
@@ -131,7 +134,8 @@ export function ManoplaScene({graphics,onFallback}:Props){
     const clock=s.rest==='still'?0:s.time
     const rock=Math.sin(clock*1.75)
     const roll=sector==='Polegar'?.05:sector==='Lateral'?-.05:sector==='Palma'?.03:-.09
-    root.rotation.set(s.pitch+wrist,s.yaw,T.MathUtils.damp(root.rotation.z,m.held?0:roll+energy*.025,7,dt),'XYZ')
+    baseRoll=T.MathUtils.damp(baseRoll,m.held?0:roll+energy*.025,7,dt)
+    root.rotation.set(s.pitch+wrist+hand.tilt,s.yaw,baseRoll+hand.roll,'XYZ')
     // Keep the native surface fixed. Only the camera interpolates wheel input.
     const scale=frame?1:s.zoom
     // The wrist panels slide sideways beyond the fingers on narrow screens.
@@ -143,8 +147,9 @@ export function ManoplaScene({graphics,onFallback}:Props){
     if(m.held&&focus&&current){
      aim.fromArray(focus.position).add(current.position).multiply(root.scale).applyQuaternion(root.quaternion)
     }
-    root.position.x=T.MathUtils.damp(root.position.x,-aim.x,10,dt)
-    root.position.y=T.MathUtils.damp(root.position.y,-aim.y,10,dt)
+    focusX=T.MathUtils.damp(focusX,-aim.x,10,dt)
+    focusY=T.MathUtils.damp(focusY,-aim.y,10,dt)
+    root.position.set(focusX+hand.x,focusY+hand.y,0)
     const reflection=rock*.055+energy*.09+(sector==='Topo'?.5:sector==='Base'?-.5:0)
     scene.environmentRotation.y=T.MathUtils.damp(scene.environmentRotation.y,reflection,5,dt)
     let offsetX=0,offsetY=0
