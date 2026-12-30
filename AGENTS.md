@@ -10,6 +10,12 @@ Construir e evoluir o projeto **MANOPLA** (HTML/Web fullscreen, Mobile com espa�
 - Sempre que alterar geometria, rigging, shaders, desmontagem ou estados de interação, **gere/atualize evidência visual** (preview local, captura de ângulos ou log de telemetria de cena) para o usuário acompanhar a evolução da manopla.
 - Em tarefas longas, divida em marcos curtos e reporte o próximo passo sem pedir confirmação para ações seguras dentro do repositório.
 
+## Mensagem de commit
+
+- Ao concluir qualquer tarefa com alterações no repositório, termine a resposta com **Mensagem de commit** e um bloco de código contendo apenas a mensagem pronta para copiar. Faça isso automaticamente, inclusive em tarefas de documentação, testes ou atualização de skills.
+- Escreva uma linha curta em português no formato `tipo: descrição`, com o prefixo adequado à mudança, como `feat`, `fix`, `docs`, `test`, `refactor` ou `chore`. Confira o diff e descreva apenas as alterações da tarefa.
+- A sugestão não autoriza executar `git commit` ou `git push`. Se a tarefa não alterou arquivos, dispense a sugestão.
+
 ## Segurança do Sistema e do Computador (Estrita)
 
 - **Escopo de escrita:** escreva apenas dentro da raiz do projeto `manopla`. Proibido ler, modificar ou exfiltrar arquivos fora do workspace, credenciais, variáveis de ambiente sensíveis ou configurações do SO.

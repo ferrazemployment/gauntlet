@@ -27,6 +27,20 @@ As bordas que a palma e o polegar compartilham recebem a mesma influência dos d
 
 [Perfil](articulacao/depois/perfil.webp) · [Meia flexão](articulacao/depois/meia-flexao.webp) · [Estalo](articulacao/depois/estalo.webp)
 
+## Articulações dos quatro dedos
+
+Da esquerda para a direita, a imagem mostra as articulações originais, o teste com esferas e a dobra contínua usada na versão final. As esferas atravessavam as placas no punho fechado. A dobra mantém o metal contínuo e elimina as frestas claras na base dos dedos.
+
+![Comparação das três articulações com o punho fechado](dedos/comparacao.webp)
+
+Na base de cada dedo, a primeira falange acompanha o movimento sem deslocar a placa do dorso. Nas outras duas juntas, as falanges vizinhas dividem a rotação. Durante a desmontagem, as peças recuperam a forma rígida.
+
+O teste do Mobile em Chromium registrou 14 capturas em cinco ângulos, sem erros. Após a remontagem, a cena voltou ao estado `locked`, com 43.451 triângulos e 34 chamadas de desenho. No avatar em Chromium, um clique na joia verde ativou o poder de Tempo com as seis joias encaixadas.
+
+[Perfil na Web](dedos/final-perfil.webp) · [Punho no avatar](polegar/punho-zoom.webp) · [Desmontagem](articulacao/depois/separada.webp) · [Remontagem](articulacao/depois/remontada.webp) · [Estados registrados](articulacao/depois/estados.json)
+
+Para repetir após `pnpm build:all`, execute `node scripts/thumb-qa.mjs` e `node --experimental-strip-types scripts/stones-qa.mjs --quick --tempo`.
+
 ## Verificação
 
 O roteiro ativa cada poder por teclado em Chromium, captura o momento ativo, verifica a dissipação e confirma o fim do efeito. No avatar, verifica também a transparência do canto superior esquerdo e a ausência de tutorial. Os testes automatizados cobrem o clique, a interrupção por gesto, a inversão da órbita com quadros irregulares e a direção do rastro.
@@ -37,7 +51,7 @@ O roteiro ativa cada poder por teclado em Chromium, captura o momento ativo, ver
 | [Web](web-desktop.json) | 35 → 36 | 62.283 → 62.285 |
 | [Mobile](mobile.json) | 34 → 35 | 43.451 → 43.453 |
 
-### Amostra de desempenho do avatar
+### Amostra de desempenho do avatar antes da alteração dos quatro dedos
 
 | Estado | FPS médio | FPS p1 | ms por quadro |
 |---|---:|---:|---:|

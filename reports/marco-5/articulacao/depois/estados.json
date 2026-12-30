@@ -5,8 +5,8 @@
       "angle": 181,
       "action": "open",
       "assembly": "locked",
-      "triangles": 42813,
-      "drawCalls": 33
+      "triangles": 43451,
+      "drawCalls": 34
     },
     {
       "name": "palma-punho",
@@ -81,12 +81,28 @@
       "drawCalls": 34
     },
     {
+      "name": "separada",
+      "angle": 0,
+      "action": "assembly",
+      "assembly": "disassembling",
+      "triangles": 43269,
+      "drawCalls": 32
+    },
+    {
+      "name": "remontada",
+      "angle": 0,
+      "action": "assembly",
+      "assembly": "locked",
+      "triangles": 43451,
+      "drawCalls": 34
+    },
+    {
       "name": "tres-quartos",
       "angle": 322,
       "action": "open",
       "assembly": "locked",
-      "triangles": 42813,
-      "drawCalls": 33
+      "triangles": 43451,
+      "drawCalls": 34
     },
     {
       "name": "tres-quartos-punho",
