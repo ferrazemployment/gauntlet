@@ -1,4 +1,6 @@
 import {bindFingerBends} from '../src/scene/rig/fingerBends.ts'
+import {fitAvatar} from '../src/scene/fitAvatar.ts'
+import {PerspectiveCamera} from 'three'
 import {bindThumb} from '../src/scene/rig/thumb.ts'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
@@ -72,6 +74,46 @@ function distance(points,time){
  return Math.sqrt(min)
 }
 for(const [name,lod] of Object.entries(manifest.lod)){
+ test(name+' enquadra a flexão como a projeção completa de todos os vértices',()=>{
+  const read=geometry(lod.path),root=new Group(),camera=new PerspectiveCamera(31,.65,.1,20)
+  const {id,pivots}=manifest.digits[1],parts=new Map()
+  camera.position.z=4.12
+  let parent=root,origin=new Vector3(0,.883,0)
+  const joints=pivots.map((xyz,i)=>{
+   const key=id+'_'+i,mesh=read(key,false,true),joint=new Group()
+   mesh.geometry.computeVertexNormals()
+   parts.set(key,mesh)
+   joint.position.fromArray(xyz).sub(origin)
+   origin.fromArray(xyz)
+   mesh.position.copy(origin).negate()
+   parent.add(joint);joint.add(mesh);parent=joint
+   return {joint}
+  })
+  const bend=bindFingerBends(parts,id,pivots,joints)
+  let height
+  const fit=fitAvatar(root,camera,h=>{height=h}),point=new Vector3()
+  for(let i=0;i<72;i++){
+   root.rotation.set(Math.sin(i*.3)*1.5,i*Math.PI/36,-.09)
+   for(const [j,{joint}] of joints.entries()){
+    const pose=articulation(1,j,Math.floor(i/6)%3*.5,0,0)
+    joint.rotation.set(pose.x,0,pose.z)
+   }
+   bend(1)
+   const right=fit(10,100)
+   let maxY=0,maxX=0,maxRight=0
+   for(const mesh of parts.values()){
+    const pos=mesh.geometry.attributes.position
+    for(let k=0;k<pos.count;k++){
+     point.fromBufferAttribute(pos,k).applyMatrix4(mesh.matrixWorld).project(camera)
+     maxX=Math.max(maxX,Math.abs(point.x))
+     maxRight=Math.max(maxRight,point.x)
+     maxY=Math.max(maxY,Math.abs(point.y))
+    }
+   }
+   assert.ok(Math.abs(maxY-height)<1e-10&&Math.abs(maxRight-right)<1e-10)
+   assert.ok(Math.abs(Math.max(maxX,maxY)-.93)<1e-6)
+  }
+ })
  test(name+' mantém as juntas dos quatro dedos alinhadas e libera as placas para desmontar',()=>{
   const read=geometry(lod.path)
   for(const [i,{id,pivots}] of manifest.digits.slice(0,4).entries()){

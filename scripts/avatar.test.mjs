@@ -62,6 +62,24 @@ for(const native of [false,true]){
  })
 }
 
+test('uma peça antes interna pode definir o zoom após a deformação',async()=>{
+ const T=await import('three')
+ const {fitAvatar}=await import('../src/scene/fitAvatar.ts')
+ const camera=new T.PerspectiveCamera(31,1,.1,20)
+ camera.position.z=4.12
+ const root=new T.Group(),inner=new T.Mesh(new T.BoxGeometry(.1,.1,.1))
+ root.add(new T.Mesh(new T.BoxGeometry(1,1,1)),inner)
+ const fit=fitAvatar(root,camera)
+ fit(.016,4)
+ const initial=camera.zoom
+ const position=inner.geometry.attributes.position
+ position.setY(0,1.5)
+ position.needsUpdate=true
+ fit(.016,4)
+ assert.ok(camera.zoom<initial)
+ assert.ok(Math.abs(new T.Vector3().fromBufferAttribute(position,0).project(camera).y-.93)<1e-10)
+})
+
 test('enquadramento preserva todos os cantos das peças mesmo em rotações e escalas extremas',async()=>{
  const T=await import('three')
  const {fitAvatar}=await import('../src/scene/fitAvatar.ts')

@@ -15,6 +15,7 @@
     "build:mobile": "VITE_TARGET=mobile pnpm run build",
     "test": "node --experimental-strip-types --test scripts/*.test.mjs",
     "qa": "node scripts/check.mjs",
+    "qa:webkit": "pnpm build:avatar && sh scripts/local-rust.sh cargo run --offline --release --locked --manifest-path src-tauri/Cargo.toml --features tauri/custom-protocol --example avatar_qa",
     "tauri": "sh scripts/local-rust.sh tauri",
     "dev:desktop": "pnpm tauri dev",
     "build:desktop": "pnpm tauri build --bundles app && sh scripts/package-macos.sh"

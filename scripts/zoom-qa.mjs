@@ -4,7 +4,7 @@ import sharp from 'sharp'
 import assert from 'node:assert/strict'
 process.env.PLAYWRIGHT_BROWSERS_PATH=resolve('.cache/browsers')
 process.env.TMPDIR=resolve('.cache/tmp')
-const folder='reports/zoom-desktop/'
+const folder=process.argv.includes('--perf')?'reports/desempenho/':'reports/zoom-desktop/'
 mkdirSync(folder,{recursive:true})
 const {chromium}=await import('playwright')
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--disable-crash-reporter','--disable-breakpad']})

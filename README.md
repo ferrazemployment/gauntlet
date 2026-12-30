@@ -134,3 +134,5 @@ O Tauri usa uma lista mínima de permissões e comandos específicos para intera
 [Relatório do Marco 1](reports/marco-1.md) · [Marco 2](reports/marco-2/README.md) · [Marco 3](reports/marco-3/README.md) · [Marco 4](reports/marco-4/README.md) · [Zoom desktop](reports/zoom-desktop/README.md)
 
 [Joias em órbita — comparativo visual e desempenho](reports/joias/README.md)
+
+[Desempenho do avatar no WebKit e testes de enquadramento](reports/desempenho/README.md)
