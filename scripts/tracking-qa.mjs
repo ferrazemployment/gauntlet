@@ -65,6 +65,7 @@ try{
   }).observe(document,{attributes:true,subtree:true,attributeFilter:['data-telemetry']})
  })
  await p.goto('https://manopla.test/')
+ await p.getByRole('button',{name:'Explorar a manopla'}).click()
  await p.waitForSelector('canvas[data-telemetry]')
  data.firstReportMs=await p.evaluate(()=>window.firstReport)
  data.renderer=await p.evaluate(()=>{
