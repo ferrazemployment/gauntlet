@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {createRoot,type Root} from 'react-dom/client'
+import {fixedPoseNames} from '../interaction/handPose'
 import {handControls} from '../interaction/handControls'
 import {PinchFilter} from './pinch'
 import {HandFilter,defaults} from './filter'
@@ -117,7 +118,8 @@ function TrackingDebug({simulate}:{simulate:boolean}){
   return ()=>{release();window.removeEventListener('pagehide',leave);document.removeEventListener('visibilitychange',hide)}
  },[])
  const camera=mode==='camera',off=mode==='off'
- const state=stats.gesture||stats.grip||(camera&&twoHands&&stats.count?'Direita fora do quadro':stats.count?'Sem mão':camera?'Iniciando…':'Aguardando')
+ const grip=stats.grip in fixedPoseNames?fixedPoseNames[stats.grip as keyof typeof fixedPoseNames]:stats.grip
+ const state=stats.gesture||grip||(camera&&twoHands&&stats.count?'Direita fora do quadro':stats.count?'Sem mão':camera?'Iniciando…':'Aguardando')
  return <aside className="hand-panel" aria-label="Rastreamento experimental" data-mode={mode} data-stats={JSON.stringify(stats)}>
   <div className="hand-head"><strong>{off?'RASTREAMENTO':camera?'● CÂMERA':'● SIMULAÇÃO'}</strong>
    {!off&&<button onClick={finish}>Parar</button>}

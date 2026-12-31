@@ -1,0 +1,94 @@
+{
+  "viewport": [
+    1000,
+    800
+  ],
+  "errors": [],
+  "antes": {
+    "cpuSemMão": {
+      "fps": 60.00150003750093,
+      "p1": 59.52380952380888,
+      "frameMs": 16.66625,
+      "drawCalls": 35,
+      "triangles": 62283,
+      "dpr": 1,
+      "hz": 19.9720391528048,
+      "discarded": 0,
+      "steadyMs": 23.678846107079433,
+      "steadyDelay": 24.025000086197487,
+      "withHand": 0,
+      "withoutHand": 104
+    },
+    "simulação": {
+      "fps": 60.001500037500946,
+      "p1": 59.52380952380888,
+      "frameMs": 16.666249999999998,
+      "drawCalls": 35,
+      "triangles": 62283,
+      "dpr": 1,
+      "hz": 19.98001998001998,
+      "discarded": 0,
+      "steadyMs": 0,
+      "steadyDelay": 0.5841121450762883,
+      "withHand": 107,
+      "withoutHand": 0
+    },
+    "açãoAnterior": "open"
+  },
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+  "web-desktop": {
+    "cpuSemMão": {
+      "fps": 60.001500037500946,
+      "p1": 59.52380952380888,
+      "frameMs": 16.666249999999998,
+      "drawCalls": 35,
+      "triangles": 62283,
+      "dpr": 1,
+      "hz": 19.940179461615156,
+      "discarded": 0,
+      "steadyMs": 23.703703739024974,
+      "steadyDelay": 24.01944438174919,
+      "withHand": 0,
+      "withoutHand": 108
+    },
+    "poses": [
+      "victory",
+      "horns",
+      "horns-thumb"
+    ],
+    "simulação": {
+      "fps": 60.00150003750093,
+      "p1": 59.52380952380888,
+      "frameMs": 16.66625,
+      "drawCalls": 35,
+      "triangles": 62283,
+      "dpr": 1,
+      "hz": 19.96805112961842,
+      "discarded": 0,
+      "steadyMs": 0,
+      "steadyDelay": 0.45140185311575914,
+      "withHand": 107,
+      "withoutHand": 0
+    },
+    "retomouPunhoEAbertura": true,
+    "esquerdaPreservouPose": true
+  },
+  "mobile": {
+    "poses": [
+      "victory",
+      "horns",
+      "horns-thumb"
+    ],
+    "retomouPunhoEAbertura": true,
+    "esquerdaPreservouPose": true
+  },
+  "tauri-avatar": {
+    "poses": [
+      "victory",
+      "horns",
+      "horns-thumb"
+    ],
+    "retomouPunhoEAbertura": true,
+    "esquerdaPreservouPose": true
+  }
+}

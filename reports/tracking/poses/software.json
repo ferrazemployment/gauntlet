@@ -1,0 +1,44 @@
+{
+  "viewport": [
+    1000,
+    800
+  ],
+  "errors": [],
+  "web-desktop": {
+    "simulaçãoInicial": {
+      "fps": 5.250196882383089,
+      "p1": 0.7895152376440866,
+      "frameMs": 190.46904761904764,
+      "drawCalls": 35,
+      "triangles": 62283,
+      "dpr": 1,
+      "hz": 5.777007507987913,
+      "discarded": 0,
+      "steadyMs": 0,
+      "steadyDelay": 0.5444444550408257,
+      "withHand": 9,
+      "withoutHand": 0
+    },
+    "poses": [
+      "victory",
+      "horns",
+      "horns-thumb"
+    ],
+    "simulação": {
+      "fps": 5.044451861516522,
+      "p1": 2.7277686852155045,
+      "frameMs": 198.2375939849624,
+      "drawCalls": 35,
+      "triangles": 62283,
+      "dpr": 1,
+      "hz": 3.716781268081137,
+      "discarded": 0,
+      "steadyMs": 0,
+      "steadyDelay": 0.5393939355407098,
+      "withHand": 99,
+      "withoutHand": 0
+    },
+    "retomadaDoPunho": "Tempo esgotado em 10 segundos"
+  },
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)"
+}

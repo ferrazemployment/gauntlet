@@ -51,12 +51,19 @@ export function TutorialModal({ close }: { close: () => void }) {
           puxe-a para fora do encaixe e solte. Esc cancela o gesto e R devolve todas à órbita.
         </p>
         {import.meta.env.VITE_TRACKING !== "0" && (
-          <p className="mb-4 text-sm leading-relaxed text-stone-300">
-            Pressione H e ative a câmera. Gire a manopla com a mão direita.
-            Mire uma joia com a esquerda e aproxime o polegar do indicador para
-            pegá-la. Abra bem os dois dedos por um instante para soltá-la no
-            soquete iluminado.
-          </p>
+          <>
+            <p className="mb-4 text-sm leading-relaxed text-stone-300">
+              Pressione H e ative a câmera. Com a mão direita, gire a manopla ou
+              faça uma pose fixa. Estenda o indicador e o médio para Vitória.
+              Para Rock, estenda o indicador e o mindinho, com o polegar recolhido
+              ou aberto. Abra a mão para voltar à pose aberta.
+            </p>
+            <p className="mb-4 text-sm leading-relaxed text-stone-300">
+              Mire uma joia com a esquerda e aproxime o polegar do indicador para
+              pegá-la. Abra bem os dois dedos por um instante para soltá-la no
+              soquete iluminado.
+            </p>
+          </>
         )}
         {gestures.map(([n, what, how]) => (
           <div

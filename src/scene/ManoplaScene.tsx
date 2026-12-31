@@ -85,7 +85,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
    new GLTFLoader().load(manifest.lod[lod].path,({scene:model})=>{
     if(id!==request){release(model);return}
     const light=socketLight()
-    const next=buildRig(model,aura.uniforms,light,m.state.closed)
+    const next=buildRig(model,aura.uniforms,light,m.handPose)
     // Keep the camera, interaction clock and previous mesh alive until ready.
     if(current){root.remove(current);release(current)}
     current=model

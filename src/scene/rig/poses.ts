@@ -1,4 +1,19 @@
+import type {HandPose} from '../../interaction/handPose.ts'
 import {smooth} from '../animations/autoAssembly.ts'
+
+// Order follows the rig: little, ring, middle, index, thumb.
+export const poseCurl:Record<HandPose,readonly number[]>={
+ open:[0,0,0,0,0],
+ fist:[1,1,1,1,1],
+ victory:[1,1,0,0,1],
+ horns:[0,1,1,0,1],
+ 'horns-thumb':[0,1,1,0,0]
+}
+export const poseSplay:Partial<Record<HandPose,readonly number[]>>={
+ victory:[0,0,.12,-.17,0],
+ horns:[.09,0,0,-.075,0],
+ 'horns-thumb':[.09,0,0,-.075,-.32]
+}
 
 export const snapTime={contact:.42,release:.58,impact:.665,finish:1.18}
 

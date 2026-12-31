@@ -77,13 +77,18 @@ Para testar com câmera, use localhost, HTTPS ou o aplicativo macOS. Selecione C
 
 A câmera acompanha a posição, as inclinações e o giro da mão em torno do eixo do pulso. Com os dedos para cima, mostre a palma, vire a mão de perfil e continue até mostrar o dorso. Mantenha o pulso e a base dos dedos visíveis. Para corrigir um pequeno desalinhamento, use **Calibrar posição neutra** com a palma ou o dorso de frente para a câmera. A sensibilidade de deslocamento não limita a meia-volta. [Veja a sequência simulada](reports/tracking/giro/README.md).
 
-Para os dedos, a câmera aciona três animações prontas. O simulador demonstra as três e o giro em um ciclo de 12 segundos.
+A câmera reconhece poses fixas e animações. O simulador demonstra onda, estalo, punho e giro em um ciclo de 12 segundos.
 
 | Movimento | Como acionar pela câmera | Atalho |
 |---|---|---|
 | Onda | Com a mão aberta, acene para um lado, volte e mude de direção mais uma vez, em ritmo contínuo. | `V` |
 | Punho | Feche a mão e mantenha a posição por três leituras. Abra a mão para soltar. | `F` |
 | Estalo | Encoste o polegar no dedo médio por um instante e solte o médio rapidamente em direção à palma. | `E` |
+| Vitória | Estenda o indicador e o médio. A manopla recolhe os outros três dedos. | — |
+| Rock com polegar dobrado | Estenda o indicador e o mindinho. Dobre o polegar sobre o médio e o anelar. | — |
+| Rock com polegar aberto | Estenda o indicador, o mindinho e o polegar. Dobre o médio e o anelar. | — |
+
+Faça as poses com a mão principal. Após três leituras consistentes, a manopla assume a pose completa e mantém os mesmos ângulos enquanto você a sustenta. Abra a mão para voltar à pose aberta.
 
 O estalo é visual e dispensa o microfone. A câmera precisa captar o contato e a soltura. Mantenha a mão bem iluminada e visível. O painel indica **Onda** ou **Estalo** durante a animação. Há uma pausa de 1,5 segundo entre esses dois comandos para evitar repetições. [Testes e capturas](reports/tracking/gestos/README.md)
 

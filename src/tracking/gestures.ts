@@ -22,6 +22,10 @@ export class Gestures{
  }
 
  sample({grip,x,span,gap,reach}:Signals,at:number):Gesture|undefined{
+  if(grip!=='aberta'&&grip!=='fechada'&&grip!=='parcial'){
+   this.reset()
+   return
+  }
   if(at<this.until)return
   const touch=this.contact
   // A snap starts with thumb and middle fingertip together, followed

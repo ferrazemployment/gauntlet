@@ -1,3 +1,4 @@
+import type {FixedHandPose,HandPose} from './handPose.ts'
 import {powerDuration,rewind} from '../scene/stones/powers.ts'
 import {phase} from '../scene/animations/autoAssembly.ts'
 import {sector} from '../scene/animations/angleSectors.ts'
@@ -12,9 +13,12 @@ export function transition(count:number,zone:Zone,speed:number){
  const index=tierIndex(speed)
  return {action,zone,tier:tiers[index],gain:1+index*.26}
 }
+type Motion=ReturnType<typeof transition>
+
 export function initial(rest:'slow-spin'|'still'){
  return {yaw:-.45,handYaw:0,pitch:.14,zoom:1,rest,auto:true,closed:false,dragging:false,velocity:0,
-  time:0,orbitTime:0,lastTracking:0,lastInput:0,start:-100,cycle:-100,focus:'',motion:transition(1,'back',0),count:0,
+  time:0,orbitTime:0,lastTracking:0,lastInput:0,start:-100,cycle:-100,focus:'',motion:transition(1,'back',0) as Motion|(Omit<Motion,'action'>&{action:'pose'}),count:0,
+  fixedPose:undefined as FixedHandPose|undefined,
   view:sector(-.45,.14) as ReturnType<typeof sector>,gripStart:-100}
 }
 export class Machine {
@@ -38,6 +42,7 @@ export class Machine {
   defaultSeated.forEach(zone=>this.seated.add(zone))
  }
  get assembly(){return phase(this.state.time-this.state.cycle)}
+ get handPose():HandPose{return this.state.fixedPose??(this.state.closed?'fist':'open')}
  get viewYaw(){return this.state.yaw+this.state.handYaw}
  get angleSector(){return sector(this.viewYaw,this.state.pitch)}
  pressStone(zone:HeldStone['zone']){
@@ -118,18 +123,36 @@ export class Machine {
   if(c.startsWith('stone:'))this.apply(1,c as Zone,s.velocity)
   else this.apply(c==='fist'?2:c==='snap'?3:c==='wave'?4:5,'back',s.velocity)
  }
+ setHandPose(pose:HandPose){
+  if(pose===this.handPose||this.assembly!=='locked')return
+  if(pose==='open'||pose==='fist'){
+   this.apply(1,pose==='fist'?'palm':'back',0)
+   return
+  }
+  const s=this.state
+  s.start=s.lastInput=s.time
+  s.motion={...transition(1,'back',0),action:'pose'}
+  s.count=0
+  s.focus=''
+  this.setGrip(pose)
+ }
+ private setGrip(pose:HandPose){
+  if(pose===this.handPose)return
+  const s=this.state
+  s.closed=pose==='fist'
+  s.fixedPose=pose==='open'||pose==='fist'?undefined:pose
+  s.gripStart=s.time
+ }
  apply(count:number,zone:Zone,speed:number){
   const s=this.state,move=transition(count,zone,speed)
   if(move.action==='spin'){this.command('spin');return}
   if(this.assembly!=='locked')return
-  const wasClosed=s.closed
   s.start=s.lastInput=s.time;s.motion=move;s.count=Math.min(count,5)
   s.view=this.angleSector
   s.focus=move.action==='focus'?zone:''
   if(move.action==='assembly')s.cycle=s.time
-  if(move.action==='fist')s.closed=!s.closed
-  if(move.action==='open'||move.action==='close')s.closed=move.action==='close'
-  if(wasClosed!==s.closed)s.gripStart=s.time
+  if(move.action==='fist')this.setGrip(s.closed?'open':'fist')
+  if(move.action==='open'||move.action==='close')this.setGrip(move.action==='close'?'fist':'open')
  }
  advance(dt:number,tracking=false){
   const s=this.state

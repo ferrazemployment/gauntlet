@@ -1,6 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {HandFilter,normalize,wrap} from '../src/tracking/filter.ts'
+import {handShape,rockOutline,victoryOutline} from './fixtures/handShapes.mjs'
+import {poseCurl,articulation} from '../src/scene/rig/poses.ts'
 import {mockHand} from '../src/tracking/mock.ts'
 import {capture,cameraError} from '../src/tracking/camera.ts'
 import {HandControls} from '../src/interaction/handControls.ts'
@@ -535,4 +537,144 @@ test('perda prolongada cancela a pinça e exige nova abertura',()=>{
  m.pointerActive=true
  sample(.35)
  assert.equal(m.held,undefined)
+})
+
+const fixedPoses=['victory','horns','horns-thumb']
+
+test('três silhuetas da mão principal mantêm a classificação com dobras e ângulos diferentes',()=>{
+ for(const pose of fixedPoses){
+  for(const yaw of [0,.72,Math.PI/2,Math.PI,-2.3]){
+   for(const bend of [.4,.8,1.12]){
+    const hand=handShape(pose,bend,yaw)
+    assert.equal(normalize(hand,4/3).grip,pose)
+    assert.equal(normalize({...hand,world:[]},4/3).grip,pose)
+   }
+  }
+ }
+})
+
+test('o contato entre polegar e médio continua disponível para o estalo',()=>{
+ const hand=handShape('victory')
+ hand.world[4]={...hand.world[12]}
+ assert.notEqual(normalize(hand,4/3).grip,'victory')
+})
+
+test('cada pose especial usa a dobra completa do punho nos dedos recolhidos',()=>{
+ const closed={
+  victory:[1,1,0,0,1],
+  horns:[0,1,1,0,1],
+  'horns-thumb':[0,1,1,0,0]
+ }
+ for(const pose of fixedPoses){
+  for(const [digit,curl] of poseCurl[pose].entries()){
+   assert.equal(curl,closed[pose][digit])
+   for(let joint=0;joint<3;joint++){
+    const target=articulation(digit,joint,curl,0,0)
+    assert.deepEqual(target,articulation(digit,joint,poseCurl[curl?'fist':'open'][digit],0,0))
+   }
+  }
+ }
+})
+
+test('a câmera trava, troca e restaura poses inteiras com a mesma confirmação do punho',()=>{
+ const a=new HandControls(),m=new Machine('still',32),f=a.source=new HandFilter()
+ let now=0
+ const frame=(hand)=>{
+  now+=50
+  if(a.source)f.sample(hand,now)
+  a.update(m,now,.05)
+  m.advance(.05,a.active)
+ }
+ for(const pose of fixedPoses){
+  const hand=handShape(pose)
+  frame(hand)
+  frame(hand)
+  assert.notEqual(m.handPose,pose)
+  frame(hand)
+  assert.equal(m.handPose,pose)
+  assert.equal(m.state.motion.action,'pose')
+  const locked=m.state.gripStart
+  for(const bend of [.4,.82,1.12,.65])frame(handShape(pose,bend))
+  frame(undefined)
+  assert.equal(m.state.gripStart,locked)
+  assert.equal(m.handPose,pose)
+ }
+ for(let i=0;i<3;i++)frame(mockHand(8100))
+ assert.equal(m.handPose,'fist')
+ for(let i=0;i<3;i++)frame(handShape('victory'))
+ assert.equal(m.handPose,'victory')
+ a.source=undefined
+ frame(undefined)
+ assert.equal(m.handPose,'open')
+})
+
+
+test('rock de frente e em diagonal é reconhecido quando a profundidade perde a extensão',()=>{
+ for(const view of ['front','angled']){
+  const hand=rockOutline(view)
+  for(const change of [h=>h,h=>{
+   // Mirror the entire outline to exercise either face of the hand.
+   for(const p of h.points)p.x=1-p.x
+   for(const p of h.world)p.x=1-p.x
+   return h
+  }]){
+   const sample=change(structuredClone(hand))
+   assert.equal(normalize(sample,4/3).grip,'horns-thumb')
+  }
+  const filtered=new HandFilter()
+  for(const at of [0,70,143])filtered.sample(hand,at)
+  assert.equal(filtered.target.grip,'horns-thumb')
+ }
+})
+
+test('o contorno aceita dobras leves e separa as duas variantes sem confundir um dedo apontado',()=>{
+ const hand=rockOutline('front')
+ const p=hand.points
+ for(const i of [9,13]){
+  p[i+3]={x:p[i+1].x,y:p[i].y+(p[i+1].y-p[i].y)*1.35,z:0}
+ }
+ assert.equal(normalize(hand,4/3).grip,'horns-thumb')
+ p[4]={...p[10]}
+ assert.equal(normalize(hand,4/3).grip,'horns')
+ p[20]={...p[17]}
+ assert.notEqual(normalize(hand,4/3).grip,'horns')
+ assert.equal(normalize(mockHand(0),4/3).grip,'aberta')
+ assert.equal(normalize(mockHand(8100),4/3).grip,'fechada')
+})
+
+
+test('contorno do V confirma a mão de frente mesmo com profundidade irregular',()=>{
+ const hand=victoryOutline(),m=new Machine('still',32),a=new HandControls()
+ const filter=a.source=new HandFilter()
+ for(const at of [0,71,145]){
+  filter.sample(hand,at)
+  assert.equal(normalize(hand,4/3).grip,'victory')
+  a.update(m,at,.071)
+  m.advance(.071,a.active)
+ }
+ assert.equal(m.handPose,'victory')
+ const started=m.state.gripStart
+ const p=hand.points
+ // The two folded fingers can sit a little farther from the palm.
+ for(const i of [13,17])p[i+3]={x:p[i+1].x,y:p[i].y+1.35*(p[i+1].y-p[i].y),z:0}
+ for(const at of [215,285,355]){
+  filter.sample(hand,at)
+  assert.equal(normalize(hand,4/3).grip,'victory')
+  a.update(m,at,.071)
+  m.advance(.071,a.active)
+ }
+ assert.equal(m.handPose,'victory')
+ assert.equal(m.state.gripStart,started)
+})
+
+test('o V pelo contorno preserva o estalo e as duas versões de Rock',()=>{
+ const hand=victoryOutline()
+ hand.world[4]={...hand.world[12]}
+ assert.notEqual(normalize(hand,4/3).grip,'victory')
+ for(const view of ['front','angled']){
+  const rock=rockOutline(view)
+  assert.equal(normalize(rock,4/3).grip,'horns-thumb')
+  rock.points[4]={...rock.points[10]}
+  assert.equal(normalize(rock,4/3).grip,'horns')
+ }
 })

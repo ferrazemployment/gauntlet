@@ -1,9 +1,11 @@
+import type {FixedHandPose} from '../interaction/handPose.ts'
+import {fingerShape,fixedHandShape,projectedHandShape,type FingerShape} from './handShape.ts'
 import type {Hand,Point} from './types.ts'
 import {Gestures,type Gesture} from './gestures.ts'
 import {wrap} from '../scene/animations/angleSectors.ts'
 export {wrap}
 export const defaults={sensitivity:1,smoothing:.38,dead:.006}
-export type Grip='aberta'|'fechada'|'parcial'
+export type Grip='aberta'|'fechada'|'parcial'|FixedHandPose
 const length=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)
 
 // Project the knuckle line into the plane perpendicular to the wrist
@@ -32,15 +34,22 @@ export function normalize(hand:Hand,aspect:number){
  const angles=orientation(spatial)
  if(!angles)return
  let extended=0,folded=0
+ const shapes:FingerShape[]=[]
  for(const i of [5,9,13,17]){
   const reach=(length(spatial[i+3],wrist)-length(spatial[i+1],wrist))/size
+  shapes.push(fingerShape(spatial[i],spatial[i+1],spatial[i+3],reach))
   if(reach>.18)extended++
   if(reach<-.06)folded++
  }
- const grip:Grip=extended>=3?'aberta':folded>=3?'fechada':'parcial'
+ const spatialPose=fixedHandShape(spatial,size,shapes[0],shapes[1],shapes[2],shapes[3])
+ const fixed=spatialPose==='victory'||spatialPose==='horns-thumb'?spatialPose:projectedHandShape(p,aspect)??spatialPose
+ const gap=length(spatial[4],spatial[12])/size,reach=length(spatial[12],wrist)/size
+ const baseGrip=extended>=3?'aberta':folded>=3?'fechada':'parcial'
+ // Keep thumb-to-middle contact available to the snap detector.
+ const grip:Grip=fixed==='victory'&&gap<.27&&reach>.85?baseGrip:fixed??baseGrip
  const signals={grip,x:(p[9].x+p[12].x)/2,
   span:Math.hypot(p[9].x-p[0].x,(p[9].y-p[0].y)/aspect,p[9].z-p[0].z),
-  gap:length(spatial[4],spatial[12])/size,reach:length(spatial[12],wrist)/size}
+  gap,reach}
  return {...center,...angles,grip,signals}
 }
 type Pose=Omit<NonNullable<ReturnType<typeof normalize>>,'signals'|'roll'>&{roll:number}

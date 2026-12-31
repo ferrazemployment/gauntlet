@@ -1,4 +1,5 @@
 import type {PinchFilter} from '../tracking/pinch.ts'
+import type {HandPose} from './handPose.ts'
 import type {HandFilter} from '../tracking/filter.ts'
 import type {Gesture} from '../tracking/gestures.ts'
 import type {Machine} from './stateMachine.ts'
@@ -14,7 +15,7 @@ export class HandControls{
  active=false
  moving=false
  gesture?:Gesture
- private previous?:boolean
+ private previous?:HandPose
  private ownedMotion?:Machine['state']['motion']
  private zoom=1
  private manualUntil=0
@@ -65,10 +66,10 @@ export class HandControls{
    }
    if(!this.gesture&&target.grip!=='parcial'&&target.grip!==this.grip&&hand.present){
     this.grip=target.grip
-    const closed=target.grip==='fechada'
-    if(s.closed!==closed){
-     this.previous??=s.closed
-     m.apply(1,closed?'palm':'back',0)
+    const pose=target.grip==='fechada'?'fist':target.grip==='aberta'?'open':target.grip
+    if(m.handPose!==pose){
+     this.previous??=m.handPose
+     m.setHandPose(pose)
      this.ownedMotion=s.motion
     }
    }
@@ -76,7 +77,7 @@ export class HandControls{
    hand?.cancelGesture()
    this.grip=''
    if(!fresh&&own&&this.previous!==undefined&&!manual){
-    if(this.previous!==s.closed)m.apply(1,this.previous?'palm':'back',0)
+    m.setHandPose(this.previous)
     this.previous=this.ownedMotion=undefined
    }
   }
