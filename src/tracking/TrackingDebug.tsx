@@ -1,3 +1,4 @@
+import {controls} from '../interaction/controls'
 import {useEffect,useRef,useState} from 'react'
 import {createRoot,type Root} from 'react-dom/client'
 import {fixedPoseNames} from '../interaction/handPose'
@@ -81,7 +82,9 @@ function TrackingDebug({simulate}:{simulate:boolean}){
    average(stats.withoutHand,stats.withoutHandMs)+'\nDescartes '+stats.discarded)
  }
  function start(source:'mock'|'camera'){
+  const wasMini=mini
   stop()
+  if(source==='camera')minimize(wasMini)
   const controller=session.current=new AbortController()
   const {signal}=controller
   const v=video.current!,c=canvas.current!
@@ -121,6 +124,12 @@ function TrackingDebug({simulate}:{simulate:boolean}){
   if(simulate)start('mock')
   return ()=>{release();window.removeEventListener('pagehide',leave);document.removeEventListener('visibilitychange',hide)}
  },[])
+ useEffect(()=>{
+  if(mode!=='camera')return
+  const restart=()=>start('camera')
+  controls.addEventListener('restart-camera',restart)
+  return ()=>controls.removeEventListener('restart-camera',restart)
+ },[mode,id,backend,gemInput,mini])
  const camera=mode==='camera',off=mode==='off'
  const grip=stats.grip in fixedPoseNames?fixedPoseNames[stats.grip as keyof typeof fixedPoseNames]:stats.grip
  const state=stats.gesture||grip||(camera&&twoHands&&stats.count?'Direita fora do quadro':stats.count?'Sem mão':camera?'Iniciando…':'Aguardando')
@@ -146,7 +155,7 @@ function TrackingDebug({simulate}:{simulate:boolean}){
     {error&&<p role="alert">{error}</p>}
    </>:<>
     <div className="hand-line"><b>{state}</b><span>{stats.side&&((stats.side==='Right'?'Direita':stats.side==='Left'?'Esquerda':'Indefinida')+' · '+Math.round(stats.score*100)+'%')}</span></div>
-    {camera&&gemInput==='dwell'&&<p>Mire a joia com a ponta do indicador esquerdo por 0,5 s. Para soltar, faça a mesma pausa sobre o soquete ou sobre Voltar à órbita.</p>}
+    {camera&&gemInput==='dwell'&&<p>Mire a joia com a ponta do indicador esquerdo por 0,5 s. Para soltar, faça a mesma pausa sobre o soquete ou sobre a energia colorida da órbita. Para reiniciar a câmera, mire o ícone de câmera.</p>}
     {camera&&gemInput==='pinch'&&<p>Gire a manopla com a direita. Mire com a esquerda e aproxime o polegar do indicador para pegar uma joia. Abra bem os dois dedos por um instante para soltar ou encaixar no soquete iluminado.</p>}
     <dl>{[
      ['Manopla',stats.fps.toFixed(1)+' FPS'],['Rastreamento',stats.hz.toFixed(1)+' Hz'],

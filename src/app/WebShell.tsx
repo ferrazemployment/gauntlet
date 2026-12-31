@@ -32,6 +32,7 @@ export default function WebShell(){
    <div className="pointer-events-auto flex gap-1 rounded-full border border-white/15 bg-[#1b1b1b]/90 p-1.5 shadow-lg">
     {([['spin',spin?'pause':'play',spin?'Pausar giro':'Girar lentamente'],['assembly','assembly','Desmontar e remontar'],['auto','auto','Ciclo automático'],['reset','reset','Restaurar vista']] as const).map(([cmd,icon,label])=>
      <button key={cmd} className="tool" aria-label={label} title={label} aria-pressed={cmd==='auto'?state.auto:cmd==='assembly'?state.assembly!=='locked':undefined} onClick={()=>send(cmd)}><Icon name={icon}/></button>)}
+    {import.meta.env.VITE_TRACKING!=='0'&&<button className="tool camera-reset" data-camera-reset aria-label="Reiniciar câmera" title="Reiniciar câmera" onClick={()=>controls.dispatchEvent(new Event('restart-camera'))}><Icon name="cameraReset"/></button>}
    </div>
    <div className="hidden w-48 items-center justify-end gap-3 text-xs tracking-wider text-stone-400 md:flex">{state.sector}<span className="h-3 border-l border-white/25"/><span className="font-mono text-[#e5bf7a]">{String(state.angle).padStart(3,'0')}°</span></div>
   </footer>

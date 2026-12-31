@@ -98,7 +98,7 @@ O painel atualiza os tempos a cada meio segundo. **Inferência recente** mede o 
 
 Quando a palma está visível, o rastreamento busca cerca de 20 leituras por segundo. A suavização considera o intervalo real entre as leituras. Após dois segundos sem mão, se uma busca levar 40 ms ou mais, o programa espera 50 ms antes de tentar outra vez. Isso pode atrasar um pouco a primeira detecção no retorno da mão. O ritmo normal volta assim que ela é reconhecida.
 
-Com a câmera ligada, mire uma joia com a ponta do indicador esquerdo. A órbita mantém 40% da velocidade enquanto você mira. Após 0,5 segundo, a joia segue o indicador. Faça a mesma pausa no soquete iluminado para encaixar, ou no alvo **Voltar à órbita** para devolver a joia. O painel permite selecionar a pinça ou desligar o controle da esquerda.
+Com a câmera ligada, mire uma joia com a ponta do indicador esquerdo. A órbita mantém 40% da velocidade enquanto você mira. Após 0,5 segundo, a joia segue o indicador. Faça a mesma pausa no soquete iluminado para encaixar, ou na energia colorida da órbita para devolver a joia. O painel permite selecionar a pinça ou desligar o controle da esquerda.
 
 Para comparar os dois estados, mantenha a mão visível por alguns segundos, tire-a do campo da câmera e clique em **Parar**. O resumo mostra as médias de inferência com e sem mão detectada até a última atualização. Exclui a primeira leitura e os resultados descartados por atraso de 250 ms ou mais. O resumo desaparece ao fechar o painel ou iniciar outra sessão.
 

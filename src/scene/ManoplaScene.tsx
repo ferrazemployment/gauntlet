@@ -1,3 +1,4 @@
+import {Icon} from '../components/Icon'
 import {handControls as hand} from '../interaction/handControls'
 import {DwellControls} from '../interaction/dwellControls'
 import {PinchControls} from '../interaction/pinchControls'
@@ -16,7 +17,7 @@ import {buildRig} from './rig/rig'
 import {desktopStones} from './stones/desktop'
 import {socketAngles} from './stones/orbit'
 import {Machine} from '../interaction/stateMachine'
-import {bind} from '../interaction/controls'
+import {bind,controls} from '../interaction/controls'
 import {raycastZones} from '../interaction/raycastZones'
 import {avatarHitTest} from '../app/avatarHitTest'
 import {telemetry} from '../qa/telemetry'
@@ -37,7 +38,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
  const load=useRef<((mode?:Graphics)=>void)|null>(null)
  const ref=useRef<HTMLCanvasElement>(null)
  const cursor=useRef<HTMLSpanElement>(null)
- const dwellUI=useRef<HTMLDivElement>(null),orbitUI=useRef<HTMLDivElement>(null)
+ const dwellUI=useRef<HTMLDivElement>(null)
  const [error,setError]=useState('')
  useEffect(()=>{
   const canvas=ref.current!
@@ -58,12 +59,13 @@ export function ManoplaScene({graphics,onFallback}:Props){
   const m=new Machine(config.restMode,config.autoAssemblyInterval,
    config.target==='mobile'?manifest.stones.map(({id})=>'stone:'+id):[])
   const pinch=new PinchControls(),dwell=new DwellControls(),marker=cursor.current!
-  const tips=dwellUI.current!,orbitTarget=orbitUI.current!
+  const tips=dwellUI.current!
   const dot=tips.querySelector('span')!
+  const dust=Array.from(tips.querySelectorAll<HTMLElement>('i'))
+  const history:{x:number,y:number,at:number}[]=[]
   const returning=(x:number,y:number)=>{
-   if(orbitTarget.hidden)return false
-   const {left,top,right,bottom}=orbitTarget.getBoundingClientRect()
-   return x>=left&&x<=right&&y>=top&&y<=bottom
+   const target=stones?.returnTarget
+   return !!target&&Math.hypot(x-target.x,y-target.y)<=target.radius
   }
   const near=(x:number,y:number)=>stones?.near(x,y)??false
   const ray=raycastZones(root,camera,canvas)
@@ -128,18 +130,34 @@ export function ManoplaScene({graphics,onFallback}:Props){
     const elapsed=last?(t-last)*.001:0
     if(hand.pinch||hand.fingertips)enableStones?.()
     if(hand.fingertips||!tips.hidden){
+     const resetTarget=document.querySelector<HTMLElement>('[data-camera-reset]')
      const view=dwell.update(m,hand.fingertips,t,window.innerWidth,window.innerHeight,
       (x,y)=>stones?.pick(x,y,ray),(x,y)=>stones?.near(x,y,8)??false,returning,
-      !!document.querySelector('dialog[open]'))
+      !!document.querySelector('dialog[open]'),(x,y)=>{
+       if(!resetTarget)return false
+       const rect=resetTarget.getBoundingClientRect()
+       return x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom
+      })
+     if(resetTarget)resetTarget.dataset.active=String(view?.action==='restart')
+     if(view&&'restart' in view&&view.restart)controls.dispatchEvent(new Event('restart-camera'))
      tips.hidden=!view
-     orbitTarget.hidden=!view?.holding
-     orbitTarget.dataset.active=String(view?.action==='orbit')
+     if(!view)history.length=0
      if(view){
       const {x,y}=view.point
       dot.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`
-      dot.style.setProperty('--progress',`${view.progress*100}%`)
+      dot.style.setProperty('--progress',String(view.progress))
       dot.dataset.selected=String(view.holding||!!view.action)
       dot.dataset.holding=String(view.holding)
+      if(!history.length||t-history[history.length-1].at>=55)history.push({x,y,at:t})
+      while(history.length&&t-history[0].at>400)history.shift()
+      dust.forEach((particle,i)=>{
+       const sample=history[Math.max(0,history.length-1-(i+1)*2)]
+       particle.hidden=!sample||t-sample.at>400
+       if(sample){
+        particle.style.transform=`translate(${sample.x}px,${sample.y}px) translate(-50%,-50%)`
+        particle.style.opacity=String(Math.max(0,(1-(t-sample.at)/400)*.65))
+       }
+      })
      }
     }
     if(hand.pinch||!marker.hidden){
@@ -218,7 +236,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
     }
     aura.update(s.focus,s.time-s.start,camera,root.scale.x,offsetX,offsetY,canvas.clientWidth,canvas.clientHeight)
     r.render(scene,camera)
-    report(ms,t,limited,stones?.frame)
+    report(ms,t,limited,stones?.frame,stones?.returnTarget)
   })
   return ()=>{request++;load.current=null;clearTimeout(errorTimer);avatar?.dispose();unbind();window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',resetClock);r.setAnimationLoop(null);release(root);aura.dispose();disposeStudio();r.dispose()}
  },[onFallback])
@@ -226,8 +244,8 @@ export function ManoplaScene({graphics,onFallback}:Props){
  return <><canvas className="cursor-grab active:cursor-grabbing" ref={ref} aria-label="Manopla 3D"/>
  <span ref={cursor} className="pinch-cursor" hidden aria-hidden="true"/>
  <div ref={dwellUI} className="dwell-fingers" hidden aria-hidden="true">
-  <span/>
+  <span/>{[0,1,2].map(i=><i key={i}/>)}
  </div>
- <div ref={orbitUI} className="dwell-orbit" hidden>Voltar à órbita</div>
+ {config.target!=='web-desktop'&&import.meta.env.VITE_TRACKING!=='0'&&<button className="tool camera-reset camera-reset-floating" data-camera-reset aria-label="Reiniciar câmera" title="Reiniciar câmera" onClick={()=>controls.dispatchEvent(new Event('restart-camera'))}><Icon name="cameraReset"/></button>}
  {error&&<p role="alert" className="pointer-events-none fixed inset-0 grid place-items-center">{error}</p>}</>
 }

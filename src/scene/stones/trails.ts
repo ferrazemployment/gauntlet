@@ -49,7 +49,7 @@ export function trails(colors:string[]){
  // or restart. Interpolate just once per age, shared by all six trails.
  const ages=new Float64Array(steps+dust),times=new Float64Array(steps+dust)
  const history:{clock:number,time:number}[]=[]
- function update(time:number,radius:number,motions:{mode:string,blend:number}[],economy:boolean,clock=time){
+ function update(time:number,radius:number,motions:{mode:string,blend:number}[],economy:boolean,clock=time,held?:{index:number,highlight:boolean}){
   if(history.length&&clock<=history[history.length-1].clock)history.length=0
   history.push({clock,time})
   while(history.length>2&&history[1].clock<clock-lifetime)history.shift()
@@ -75,18 +75,21 @@ export function trails(colors:string[]){
   let n=0
   for(let i=0;i<motions.length;i++){
    const {mode,blend}=motions[i]
-   if(mode!=='free'||blend<.9)continue
+   const marker=mode==='held'&&held?.index===i
+   if(!marker&&(mode!=='free'||blend<.9))continue
    const color=palette[i]
    for(let j=0;j<samples;j++){
     const grain=j>=steps
     // Each mote stays near its emission point, then drifts and fades.
     const age=ages[j]
+    if(marker&&!grain)continue
     const p=orbit(i,times[j])
     const seed=j*137.51+i*31.7
     const spread=grain?.02+.13*age:0
     const fade=(1-age)**1.45
-    const alpha=grain?Math.min(1,age*9)*fade*(1.4+.6*Math.sin(seed+time*5)):.58*fade
-    const size=grain?5.8+2*Math.cos(seed):radius*(1.36-.62*age)
+    const intensity=marker&&held.highlight?2.2:1
+    const alpha=grain?Math.min(1,age*9)*fade*(1.4+.6*Math.sin(seed+time*5))*intensity:.58*fade
+    const size=grain?(5.8+2*Math.cos(seed))*(marker&&held.highlight?1.45:1):radius*(1.36-.62*age)
     position.setXYZ(n,p.x+spread*Math.sin(seed),p.y+spread*Math.cos(seed*1.8),p.z+spread*Math.sin(seed*.7))
     const white=grain?.31:.072
     tint.setXYZW(n,color.r+white,color.g+white,color.b+white,alpha)

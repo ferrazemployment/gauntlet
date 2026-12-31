@@ -61,7 +61,8 @@ export function TutorialModal({ close }: { close: () => void }) {
             <p className="mb-4 text-sm leading-relaxed text-stone-300">
               Mire a joia com a ponta do indicador esquerdo por 0,5 segundo.
               A órbita desacelera durante a mira. Para soltar, faça a mesma pausa no
-              soquete iluminado ou no alvo Voltar à órbita.
+              soquete iluminado ou na energia colorida da órbita. Para reiniciar a câmera,
+              mire o ícone de câmera.
             </p>
           </>
         )}

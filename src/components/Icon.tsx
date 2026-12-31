@@ -1,4 +1,5 @@
 const paths = {
+  cameraReset: "M4 8h3l2-3h6l2 3h3v10H4ZM12 9a3 3 0 1 0 3 3M15 9v3h-3",
   guide: "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
   pause: "M9 5v14m6-14v14",
   play: "M7 4l12 8-12 8Z",

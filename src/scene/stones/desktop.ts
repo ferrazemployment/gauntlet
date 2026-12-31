@@ -50,6 +50,7 @@ export function desktopStones(model:T.Group,root:T.Group,camera:T.PerspectiveCam
  const orbitWorld=wake.points.matrixWorld
  const frame={matrix:orbitWorld.elements,x:0,y:0,focal:0,distance:0}
  const target={x:0,y:0,radius:0,zone:''}
+ const returnTarget={x:0,y:0,radius:38,color:'',index:-1,time:0}
  const near=(x:number,y:number,margin=0)=>target.zone===m.held?.zone&&isNear(x,y,target.x,target.y,target.radius+margin)
  const projections=specs.map(({zone})=>({zone,x:0,y:0,radius:0,visible:undefined as boolean|undefined}))
  function pick(x:number,y:number,hit:(x:number,y:number)=>Zone){
@@ -86,6 +87,16 @@ export function desktopStones(model:T.Group,root:T.Group,camera:T.PerspectiveCam
   frame.focal=focal
   frame.distance=camera.position.z
   const held=m.held
+  if(held){
+   const index=specs.findIndex(spec=>spec.zone===held.zone)
+   const slot=orbit(index,s.orbitTime)
+   returnTarget.index=index
+   returnTarget.time=s.orbitTime
+   local.set(slot.x,slot.y,slot.z).applyMatrix4(orbitWorld).project(camera)
+   returnTarget.x=left+(local.x+1)*width*.5
+   returnTarget.y=top+(1-local.y)*height*.5
+   returnTarget.color=specs[index]?.color??'#ffffff'
+  }else returnTarget.index=-1
   target.zone=''
   light.seatRadius.value=0
   for(let i=0;i<jewels.length;i++){
@@ -156,7 +167,9 @@ export function desktopStones(model:T.Group,root:T.Group,camera:T.PerspectiveCam
    mesh.scale.copy(scale).divideScalar(root.scale.x)
    mesh.quaternion.copy(rotation).multiply(q)
   }
-  wake.update(s.orbitTime,radius,motions,!!document.documentElement.dataset.economy,s.time)
+  const heldIndex=held?specs.findIndex(spec=>spec.zone===held.zone):-1
+  wake.update(s.orbitTime,radius,motions,!!document.documentElement.dataset.economy,s.time,
+   heldIndex>=0?{index:heldIndex,highlight:m.aimedStone===held?.zone}:undefined)
  }
- return {update,near,pick,frame}
+ return {update,near,pick,frame,returnTarget}
 }
