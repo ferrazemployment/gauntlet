@@ -34,6 +34,7 @@ try{
  })
  if(!web)await p.addInitScript(()=>{window.__TAURI__={core:{invoke:window.ipc}}})
  await p.goto('https://manopla.test/')
+ if(web)await p.getByRole('button',{name:/^Explorar a manopla/}).click()
  await p.waitForSelector('canvas[data-telemetry]')
  await p.keyboard.press('r');await p.keyboard.press('c')
  const snap=async name=>{
@@ -41,7 +42,7 @@ try{
   await sharp(img).flatten({background:'#111016'}).webp({quality:95}).toFile(folder+'/'+name+'.webp')
  }
  if(web){
-  await p.getByRole('button',{name:'Movimentos'}).click()
+  await p.getByRole('button',{name:'Teclado e mouse',exact:true}).click()
   assert.ok(await p.locator('dialog[open]').getByText(/Segure uma joia/).isVisible())
   await snap('guia')
   await p.keyboard.press('Escape')

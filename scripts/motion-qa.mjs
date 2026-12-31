@@ -23,6 +23,7 @@ try{
   return route.fulfill({path:file})
  })
  await p.goto('https://manopla.test/')
+ await p.getByRole('button',{name:/^Explorar a manopla/}).click()
  await p.waitForSelector('canvas[data-telemetry]')
  const getState=()=>p.locator('canvas').evaluate(el=>JSON.parse(el.dataset.telemetry))
  await p.waitForFunction(()=>JSON.parse(document.querySelector('canvas').dataset.telemetry).frames>=20)
@@ -50,7 +51,7 @@ try{
  console.log(name,perf,elapsed)
  assert.deepEqual(errors,[])
  if(!before){
-  await p.getByText('Movimentos',{exact:true}).first().click()
+  await p.getByRole('button',{name:'Teclado e mouse',exact:true}).click()
   await p.waitForSelector('dialog[open]')
   await sharp(await p.screenshot()).webp({quality:89}).toFile(folder+'/guia.webp')
  }

@@ -4,7 +4,7 @@ import {phase} from '../scene/animations/autoAssembly.ts'
 import {sector} from '../scene/animations/angleSectors.ts'
 import {tiers,tierIndex,VelocityTracker} from './velocityTracker.ts'
 export type Zone='palm'|'back'|'cuff'|'void'|`finger:${string}`|`stone:${string}`
-export type Command='spin'|'auto'|'reset'|'assembly'|'snap'|'fist'|'wave'|`stone:${string}`
+export type Command='spin'|'auto'|'reset'|'assembly'|'snap'|'fist'|'wave'|FixedHandPose|`stone:${string}`
 export type StoneZone=`stone:${string}`
 type HeldStone={zone:StoneZone,x:number,y:number,input:'pointer'|'pinch'|'dwell'}
 export function transition(count:number,zone:Zone,speed:number){
@@ -123,6 +123,10 @@ export class Machine {
   }
   if(c==='auto'){s.auto=!s.auto;return}
   if(c==='spin'){s.rest=s.rest==='still'?'slow-spin':'still';s.focus='';return}
+  if(c==='victory'||c==='horns'||c==='horns-thumb'){
+   this.setHandPose(this.handPose===c?'open':c)
+   return
+  }
   if(c.startsWith('stone:'))this.apply(1,c as Zone,s.velocity)
   else this.apply(c==='fist'?2:c==='snap'?3:c==='wave'?4:5,'back',s.velocity)
  }

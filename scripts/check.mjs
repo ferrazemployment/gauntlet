@@ -23,6 +23,7 @@ for(const [name,target,width,height] of [['web','web-desktop',1360,860],['mobile
   return route.fulfill({path:file})
  })
  await p.goto('https://manopla.test/')
+ if(name==='web')await p.getByRole('button',{name:/^Explorar a manopla/}).click()
  const state=()=>p.locator('canvas').evaluate(el=>JSON.parse(el.dataset.telemetry))
  const snap=async(label,alpha=false)=>sharp(await p.screenshot({omitBackground:alpha})).webp({quality:90}).toFile(folder+label+'.webp')
  await p.waitForSelector('canvas[data-telemetry]',{timeout:15000})
@@ -49,7 +50,7 @@ for(const [name,target,width,height] of [['web','web-desktop',1360,860],['mobile
  await snap(name,name==='avatar')
  const initial=await state()
  if(name==='web'){
-  assert.equal(await p.getByText('Movimentos',{exact:true}).count(),1)
+  assert.equal(await p.getByRole('button',{name:'Teclado e mouse',exact:true}).count(),1)
   await p.keyboard.press('s')
   await p.keyboard.press('a')
   await p.waitForFunction(()=>JSON.parse(document.querySelector('canvas').dataset.telemetry).assembly==='disassembling')
@@ -57,8 +58,8 @@ for(const [name,target,width,height] of [['web','web-desktop',1360,860],['mobile
   await p.waitForFunction(()=>JSON.parse(document.querySelector('canvas').dataset.telemetry).assembly==='locked')
   await p.keyboard.press('f');await p.waitForTimeout(850);await snap('punho')
   await p.keyboard.press('r');await p.waitForTimeout(500)
-  if(await p.getByText('Movimentos',{exact:true}).count()){
-    await p.getByText('Movimentos',{exact:true}).first().click()
+  if(await p.getByRole('button',{name:'Teclado e mouse',exact:true}).count()){
+    await p.getByRole('button',{name:'Teclado e mouse',exact:true}).click()
     await p.waitForSelector('dialog[open]');await snap('guia')
     await p.keyboard.press('Escape')
   }

@@ -84,11 +84,13 @@ A câmera reconhece poses fixas e animações. O simulador demonstra onda, estal
 | Onda | Com a mão aberta, acene para um lado, volte e mude de direção mais uma vez, em ritmo contínuo. | `V` |
 | Punho | Feche a mão e mantenha a posição por três leituras. Abra a mão para soltar. | `F` |
 | Estalo | Encoste o polegar no dedo médio por um instante e solte o médio rapidamente em direção à palma. | `E` |
-| Vitória | Estenda o indicador e o médio. A manopla recolhe os outros três dedos. | — |
-| Rock com polegar dobrado | Estenda o indicador e o mindinho. Dobre o polegar sobre o médio e o anelar. | — |
-| Rock com polegar aberto | Estenda o indicador, o mindinho e o polegar. Dobre o médio e o anelar. | — |
+| Vitória | Estenda o indicador e o médio. A manopla recolhe os outros três dedos. | `7` |
+| Rock com polegar dobrado | Estenda o indicador e o mindinho. Dobre o polegar sobre o médio e o anelar. | `8` |
+| Rock com polegar aberto | Estenda o indicador, o mindinho e o polegar. Dobre o médio e o anelar. | `9` |
 
 Faça as poses com a mão principal. Após três leituras consistentes, a manopla assume a pose completa e mantém os mesmos ângulos enquanto você a sustenta. Abra a mão para voltar à pose aberta.
+
+Na experiência Web, as três poses também podem ser acionadas pelo mouse na seção **Poses fixas** do guia **Teclado e mouse**. Repita o clique ou o atalho da mesma pose para voltar à mão aberta.
 
 O estalo é visual e dispensa o microfone. A câmera precisa captar o contato e a soltura. Mantenha a mão bem iluminada e visível. O painel indica **Onda** ou **Estalo** durante a animação. Há uma pausa de 1,5 segundo entre esses dois comandos para evitar repetições. [Testes e capturas](reports/tracking/gestos/README.md)
 

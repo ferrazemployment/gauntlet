@@ -1,12 +1,14 @@
 import {useEffect,useState} from 'react'
+import {CameraPoseGuide} from '../components/CameraPoseGuide'
 import {Icon,Mark} from '../components/Icon'
-import {TutorialModal} from '../components/TutorialModal'
+import {TutorialModal,type TutorialMode} from '../components/TutorialModal'
 import {controls,send} from '../interaction/controls'
+import {fixedPoseNames,fixedPoseShortcuts} from '../interaction/handPose'
 import {ManoplaScene} from '../scene/ManoplaScene'
 import manifest from '../scene/manifest.json'
 import {config} from './config'
 function Experience({close}:{close:()=>void}){
- const [open,show]=useState(false)
+ const [guide,setGuide]=useState<TutorialMode|null>(null)
  const [state,set]=useState({rest:config.restMode,auto:true,sector:'Dorso',angle:334,focus:'',assembly:'locked'})
  useEffect(()=>{
   const update=(e:Event)=>set((e as CustomEvent).detail)
@@ -16,9 +18,23 @@ function Experience({close}:{close:()=>void}){
  const spin=state.rest==='slow-spin'
  return <main className="relative h-dvh w-screen text-stone-100">
   <ManoplaScene/>
-  <header className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-5 sm:px-10 sm:py-8">
-   <button onClick={close} className="pointer-events-auto flex items-center gap-3 text-sm font-semibold tracking-[.24em] sm:text-lg" aria-label="Voltar para a página inicial"><Mark/>MANOPLA <span className="text-xs font-normal tracking-normal text-stone-400">/ Voltar</span></button>
-   <button className="pointer-events-auto flex items-center gap-2.5 rounded-full border border-white/20 bg-neutral-900/70 px-4 py-3 text-sm hover:border-[#e5bf7a]" onClick={()=>show(true)}><Icon name="guide"/>Movimentos</button>
+  <header className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 px-3 py-5 sm:px-10 sm:py-8">
+   <button onClick={close} className="pointer-events-auto flex shrink-0 items-center gap-2 text-sm font-semibold tracking-[.24em] sm:gap-3 sm:text-lg" aria-label="Voltar para a página inicial">
+    <Mark/><span className="max-[360px]:sr-only">MANOPLA</span>
+    <span className="hidden text-xs font-normal tracking-normal text-stone-400 sm:inline">/ Voltar</span>
+   </button>
+   {config.showTutorialModal&&(
+    <nav aria-label="Guias da experiência" className="pointer-events-auto flex flex-wrap justify-end gap-2">
+     {import.meta.env.VITE_TRACKING!=='0'&&(
+      <button className="guide-button" aria-haspopup="dialog" onClick={()=>setGuide('camera')}>
+       <span className="hidden sm:block"><Icon name="guide"/></span>Gestos
+      </button>
+     )}
+     <button className="guide-button" aria-haspopup="dialog" onClick={()=>setGuide('keyboard-mouse')}>
+      <span className="hidden sm:block"><Icon name="mouse"/></span>Teclado e mouse
+     </button>
+    </nav>
+   )}
   </header>
   <nav className="jewels absolute top-1/2 left-4 flex -translate-y-1/2 flex-col gap-2 sm:left-10" aria-label="Joias do infinito">
    <h2 className="mb-3 hidden text-[10px] font-semibold tracking-[.24em] text-[#d9bb87] sm:block">JOIAS DO INFINITO</h2>
@@ -36,7 +52,7 @@ function Experience({close}:{close:()=>void}){
    </div>
    <div className="hidden w-48 items-center justify-end gap-3 text-xs tracking-wider text-stone-400 md:flex">{state.sector}<span className="h-3 border-l border-white/25"/><span className="font-mono text-[#e5bf7a]">{String(state.angle).padStart(3,'0')}°</span></div>
   </footer>
-  {config.showTutorialModal&&open&&<TutorialModal close={()=>show(false)}/>}
+  {config.showTutorialModal&&guide&&<TutorialModal mode={guide} close={()=>setGuide(null)}/>}
  </main>
 }
 
@@ -95,7 +111,24 @@ export default function WebShell(){
     </div>
    </article>
   ))}</div></section>
-  <section className="landing-section tutorial-section" id="tutorial"><div className="landing-wrap"><div className="section-heading"><div><span className="landing-eyebrow">03 / GUIA DE USO</span><h2>O controle está<br/><em>com você.</em></h2></div><p>Pequenos gestos revelam grandes movimentos. Faça os cliques seguidos na mesma região.</p></div><div className="tutorial-layout"><div className="click-list">{clicks.map(([count,title,description])=><div className="click-row" key={count}><strong>{count}</strong><div><h3>{title}</h3><p>{description}</p></div><span>↗</span></div>)}</div><MediaPlaceholder label="VÍDEO" description="Mostre onde clicar na manopla e como cliques seguidos acionam o punho, o estalo, a onda e a montagem."/></div><div className="tips-grid"><div><span className="landing-eyebrow">ATALHOS</span><h3>À distância de uma tecla.</h3><p>S: giro · F: punho · E: estalo · V: onda · A: montagem · C: ciclo · R: restaurar</p></div><div><span className="landing-eyebrow">CONTROLES POR CÂMERA</span><h3>Experimente com gestos.</h3><p>Quando disponível, pressione H na experiência para ativar a câmera e explorar movimentos e joias com as mãos.</p></div></div></div></section>
+  <section className="landing-section tutorial-section" id="tutorial"><div className="landing-wrap"><div className="section-heading"><div><span className="landing-eyebrow">03 / GUIA DE USO</span><h2>O controle está<br/><em>com você.</em></h2></div><p>Pequenos gestos revelam grandes movimentos. Faça os cliques seguidos na mesma região.</p></div><div className="tutorial-layout"><div className="click-list">{clicks.map(([count,title,description])=><div className="click-row" key={count}><strong>{count}</strong><div><h3>{title}</h3><p>{description}</p></div><span>↗</span></div>)}</div><MediaPlaceholder label="VÍDEO" description="Mostre onde clicar na manopla e como cliques seguidos acionam o punho, o estalo, a onda e a montagem."/></div><div className="tips-grid">
+    <div>
+     <h3>Atalhos</h3>
+     <p>S: giro · F: punho · E: estalo · V: onda · A: montagem · C: ciclo · R: restaurar</p>
+     <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-stone-300">
+      {fixedPoseShortcuts.map(([key,pose])=>(
+       <li key={pose}><kbd className="mr-1 text-[#e5bf7a]">{key}</kbd>{fixedPoseNames[pose]}</li>
+      ))}
+     </ul>
+    </div>
+    {import.meta.env.VITE_TRACKING !== '0' && (
+     <div>
+      <h3>Gestos com a câmera</h3>
+      <p>Na experiência, pressione H e selecione Ativar câmera.</p>
+      <CameraPoseGuide/>
+     </div>
+    )}
+   </div></div></section>
   <section className="landing-cta landing-wrap"><span className="landing-eyebrow">04 / SUA VEZ</span><h2>Pronto para sentir<br/><em>o poder?</em></h2><p>A experiência começa com um movimento.</p><button className="landing-button" onClick={()=>setExperience(true)}>Abrir experiência <span>↗</span></button></section>
   <footer className="landing-footer landing-wrap"><a className="landing-brand" href="#inicio"><Mark/> MANOPLA</a><span>UMA EXPERIÊNCIA INTERATIVA</span><a href="#inicio">Voltar ao topo ↑</a></footer>
  </main>

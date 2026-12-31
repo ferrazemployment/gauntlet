@@ -1,5 +1,6 @@
 import {powers} from '../scene/stones/powers.ts'
 import {avatarZoom} from './avatarZoom.ts'
+import {fixedPoseShortcuts} from './handPose.ts'
 import type {Machine,Command} from './stateMachine'
 import type {Zone} from './stateMachine'
 import type {MoveWindow} from '../app/avatarHitTest'
@@ -9,6 +10,7 @@ export function bind(canvas:HTMLCanvasElement,m:Machine,hit:(x:number,y:number)=
  const abort=new AbortController(),opt={signal:abort.signal}
  const keys:Record<string,Command>={r:'reset',a:'assembly',s:'spin',c:'auto',f:'fist',e:'snap',v:'wave'}
  powers.forEach((id,i)=>{keys[i+1]=`stone:${id}`})
+ for(const [key,pose] of fixedPoseShortcuts)keys[key]=pose
  window.addEventListener('keydown',e=>{
   if(m.held||m.pressedStone){
    if(e.key==='Escape'){e.preventDefault();finish()}
