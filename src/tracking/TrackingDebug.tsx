@@ -146,7 +146,7 @@ function TrackingDebug({simulate}:{simulate:boolean}){
     {error&&<p role="alert">{error}</p>}
    </>:<>
     <div className="hand-line"><b>{state}</b><span>{stats.side&&((stats.side==='Right'?'Direita':stats.side==='Left'?'Esquerda':'Indefinida')+' · '+Math.round(stats.score*100)+'%')}</span></div>
-    {camera&&gemInput==='dwell'&&<p>Mire a joia com a ponta de qualquer dedo da esquerda por 1,5 s. Para soltar, faça a mesma pausa sobre o soquete ou sobre Voltar à órbita.</p>}
+    {camera&&gemInput==='dwell'&&<p>Mire a joia com a ponta do indicador esquerdo por 0,5 s. Para soltar, faça a mesma pausa sobre o soquete ou sobre Voltar à órbita.</p>}
     {camera&&gemInput==='pinch'&&<p>Gire a manopla com a direita. Mire com a esquerda e aproxime o polegar do indicador para pegar uma joia. Abra bem os dois dedos por um instante para soltar ou encaixar no soquete iluminado.</p>}
     <dl>{[
      ['Manopla',stats.fps.toFixed(1)+' FPS'],['Rastreamento',stats.hz.toFixed(1)+' Hz'],

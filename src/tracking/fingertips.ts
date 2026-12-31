@@ -1,12 +1,12 @@
 import type {Hand} from './types.ts'
 
 export class FingertipFilter{
- frame?:{at:number,points:{x:number,y:number}[]}
+ frame?:{at:number,x:number,y:number}
  present=false
 
  sample(hand:Hand|undefined,at:number){
-  const tips=hand&&[4,8,12,16,20].map(i=>hand.points[i])
-  this.present=!!tips?.every(p=>p&&Number.isFinite(p.x+p.y))
-  if(this.present&&tips)this.frame={at,points:tips.map(({x,y})=>({x:1-x,y}))}
+  const index=hand?.points[8]
+  this.present=!!index&&Number.isFinite(index.x+index.y)
+  if(this.present&&index)this.frame={at,x:1-index.x,y:index.y}
  }
 }

@@ -59,7 +59,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
    config.target==='mobile'?manifest.stones.map(({id})=>'stone:'+id):[])
   const pinch=new PinchControls(),dwell=new DwellControls(),marker=cursor.current!
   const tips=dwellUI.current!,orbitTarget=orbitUI.current!
-  const dots=Array.from(tips.querySelectorAll<HTMLSpanElement>('span'))
+  const dot=tips.querySelector('span')!
   const returning=(x:number,y:number)=>{
    if(orbitTarget.hidden)return false
    const {left,top,right,bottom}=orbitTarget.getBoundingClientRect()
@@ -134,14 +134,13 @@ export function ManoplaScene({graphics,onFallback}:Props){
      tips.hidden=!view
      orbitTarget.hidden=!view?.holding
      orbitTarget.dataset.active=String(view?.action==='orbit')
-     view?.points.forEach(({x,y},i)=>{
-      const dot=dots[i],selected=i===view.finger
-      dot.hidden=view.holding&&!selected
+     if(view){
+      const {x,y}=view.point
       dot.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`
-      dot.style.setProperty('--progress',selected?`${view.progress*100}%`:'0%')
-      dot.dataset.selected=String(selected)
+      dot.style.setProperty('--progress',`${view.progress*100}%`)
+      dot.dataset.selected=String(view.holding||!!view.action)
       dot.dataset.holding=String(view.holding)
-     })
+     }
     }
     if(hand.pinch||!marker.hidden){
      const point=pinch.update(m,hand.pinch,t,window.innerWidth,window.innerHeight,ray,near,
@@ -227,7 +226,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
  return <><canvas className="cursor-grab active:cursor-grabbing" ref={ref} aria-label="Manopla 3D"/>
  <span ref={cursor} className="pinch-cursor" hidden aria-hidden="true"/>
  <div ref={dwellUI} className="dwell-fingers" hidden aria-hidden="true">
-  {[0,1,2,3,4].map(i=><span key={i}/>)}
+  <span/>
  </div>
  <div ref={orbitUI} className="dwell-orbit" hidden>Voltar à órbita</div>
  {error&&<p role="alert" className="pointer-events-none fixed inset-0 grid place-items-center">{error}</p>}</>

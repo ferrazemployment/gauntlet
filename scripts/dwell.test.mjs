@@ -12,7 +12,7 @@ function scene(){
  const socket=(x,y)=>Math.abs(x-400)<24&&Math.abs(y-300)<24
  const orbit=(x,y)=>Math.abs(x-600)<48&&Math.abs(y-70)<20
  let now=0
- const sample=(x,y=300,finger=2,step=50)=>{
+ const sample=(x,y=300,finger=1,step=50)=>{
   now+=step
   for(const [i,index] of [4,8,12,16,20].entries()){
    hand.points[index]={x:i===finger?1-x/800:.96,y:i===finger?y/600:.92,z:0}
@@ -29,57 +29,59 @@ function scene(){
  return {m,zone,sample,pass,lose}
 }
 
-test('qualquer ponta desacelera a órbita em 60% e captura somente após 1,5 s',()=>{
- for(let finger=0;finger<5;finger++){
-  const {m,zone,sample,pass}=scene()
-  sample(200,300,finger)
-  assert.equal(m.aimedStone,zone)
-  m.advance(.1)
-  assert.ok(Math.abs(m.state.orbitTime-.04)<1e-8)
-  pass(200,300,finger,29)
-  assert.equal(m.held,undefined)
-  assert.equal(sample(206,300,finger).holding,true)
-  assert.equal(m.held?.zone,zone)
-  assert.equal(m.held?.input,'dwell')
+test('só o indicador desacelera a órbita e captura a joia aos 500 ms',()=>{
+ const {m,zone,sample,pass}=scene()
+ for(const finger of [0,2,3,4]){
+  pass(200,300,finger,15)
   assert.equal(m.orbitRate,1)
-  sample(420,300,(finger+1)%5)
-  assert.notEqual(m.held?.x,420)
+  assert.equal(m.held,undefined)
  }
+ sample(200)
+ assert.equal(m.aimedStone,zone)
+ m.advance(.1)
+ assert.ok(Math.abs(m.state.orbitTime-.04)<1e-8)
+ pass(200,300,1,9)
+ sample(200,300,1,49)
+ assert.equal(m.held,undefined)
+ assert.equal(sample(206,300,1,1).holding,true)
+ assert.equal(m.held?.zone,zone)
+ assert.equal(m.orbitRate,1)
+ sample(420,300,2)
+ assert.notEqual(m.held?.x,420)
 })
 
-test('a permanência reinicia ao mover o dedo, trocar de dedo ou perder o rastreamento',()=>{
+test('a permanência reinicia ao mover o indicador ou perder o rastreamento',()=>{
  const {m,sample,pass,lose}=scene()
- pass(172,300,0,24)
- sample(225,300,0)
- pass(225,300,0,13)
- sample(225,300,1)
- pass(225,300,1,25)
+ pass(172,300,1,8)
+ sample(225)
+ pass(225,300,1,7)
+ assert.equal(m.held,undefined)
  lose(65)
  assert.equal(m.orbitRate,1)
- pass(225,300,1,20)
+ pass(225,300,1,10)
  assert.equal(m.held,undefined)
- pass(225,300,1,11)
+ sample(225)
  assert.ok(m.held)
 })
 
 test('pausar no meio do trajeto conserva a joia e soquete e órbita exigem confirmação',()=>{
  const {m,zone,pass,lose}=scene()
- pass(200,300,2,31)
- pass(310,300,2,40)
+ pass(200,300,1,11)
+ pass(310,300,1,40)
  assert.equal(m.held?.zone,zone)
  lose(180)
  assert.equal(m.held?.zone,zone)
- pass(400,300,2,30)
+ pass(400,300,1,10)
  assert.ok(m.held)
- pass(400,300,2,1)
+ pass(400,300,1,1)
  assert.ok(m.seated.has(zone))
  assert.equal(m.held,undefined)
 
- pass(310,300,2,1)
- pass(200,300,2,45)
- pass(600,70,2,30)
+ pass(310,300,1,1)
+ pass(200,300,1,45)
+ pass(600,70,1,10)
  assert.ok(m.held)
- pass(600,70,2,1)
+ pass(600,70,1,1)
  assert.equal(m.held,undefined)
  assert.equal(m.seated.has(zone),false)
 })
@@ -87,7 +89,7 @@ test('pausar no meio do trajeto conserva a joia e soquete e órbita exigem confi
 test('perda prolongada cancela o arraste e restaura a joia ao estado anterior',()=>{
  const {m,zone,pass,lose}=scene()
  m.seated.add(zone)
- pass(200,300,4,31)
+ pass(200,300,1,11)
  assert.ok(m.held)
  lose(400)
  assert.equal(m.held,undefined)
@@ -97,7 +99,7 @@ test('perda prolongada cancela o arraste e restaura a joia ao estado anterior',(
 test('o mouse conserva prioridade enquanto o dedo mira',()=>{
  const {m,pass}=scene()
  m.pointerActive=true
- pass(200,300,0,45)
+ pass(200,300,1,45)
  assert.equal(m.held,undefined)
  assert.equal(m.orbitRate,1)
 })
