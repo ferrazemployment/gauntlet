@@ -1,0 +1,56 @@
+{
+  "viewport": [
+    1000,
+    800
+  ],
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+  "antes": {
+    "cpuSemMão": {
+      "fps": 60.001500037500946,
+      "p1": 59.52380952380888,
+      "frameMs": 16.666249999999998,
+      "dpr": 1,
+      "drawCalls": 35,
+      "triangles": 62283,
+      "hz": 20.03205127057048,
+      "steadyMs": 22.97816087459696,
+      "steadyDelay": 23.234482830968396,
+      "discarded": 0,
+      "withHand": 0,
+      "withoutHand": 87
+    }
+  },
+  "depois": {
+    "cpuSemMão": {
+      "fps": 60.00150003750093,
+      "p1": 59.52380952380888,
+      "frameMs": 16.66625,
+      "dpr": 1,
+      "drawCalls": 35,
+      "triangles": 62283,
+      "hz": 20.00400079634381,
+      "steadyMs": 23.730337019716757,
+      "steadyDelay": 23.980898830328094,
+      "discarded": 0,
+      "withHand": 0,
+      "withoutHand": 89
+    },
+    "pausaNoTrajeto": true,
+    "simulação": {
+      "fps": 60.00150003750093,
+      "p1": 59.52380952380566,
+      "frameMs": 16.66625,
+      "dpr": 1,
+      "drawCalls": 35,
+      "triangles": 62283,
+      "hz": 20.01200721196115,
+      "steadyMs": 0,
+      "steadyDelay": 0.28376075549003404,
+      "discarded": 0,
+      "withHand": 117,
+      "withoutHand": 0
+    },
+    "encaixou": "stone:reality",
+    "voltouÀÓrbita": "stone:mind"
+  }
+}

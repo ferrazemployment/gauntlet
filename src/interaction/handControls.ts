@@ -1,3 +1,4 @@
+import type {FingertipFilter} from '../tracking/fingertips.ts'
 import type {PinchFilter} from '../tracking/pinch.ts'
 import type {HandPose} from './handPose.ts'
 import type {HandFilter} from '../tracking/filter.ts'
@@ -8,6 +9,7 @@ import {wrap} from '../scene/animations/angleSectors.ts'
 export class HandControls{
  source?:HandFilter
  pinch?:PinchFilter
+ fingertips?:FingertipFilter
  x=0
  y=0
  tilt=0

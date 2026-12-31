@@ -2,7 +2,7 @@ import {capture,cameraError} from './camera'
 import {vision} from './vision'
 import {mockHand} from './mock'
 import {HandFilter} from './filter'
-import {selectHandRoles,type PinchFilter} from './pinch'
+import {selectHandRoles} from './pinch'
 import type {Backend,Hand} from './types'
 
 export const empty={
@@ -14,12 +14,12 @@ export const empty={
 }
 type Options={
  source:'mock'|'camera',video:HTMLVideoElement,backend:Backend,id:string,signal:AbortSignal,
- hand:HandFilter,pinch?:PinchFilter,draw:(hand?:Hand,secondary?:Hand)=>void,report:(stats:typeof empty)=>void,
+ hand:HandFilter,secondaryInput?:{sample:(hand:Hand|undefined,at:number,aspect:number)=>void},draw:(hand?:Hand,secondary?:Hand)=>void,report:(stats:typeof empty)=>void,
  connected:()=>void,error:(message:string)=>void
 }
 
 // One signal owns capture, inference and both clocks. Nothing here depends on React or Three.
-export async function runSession({source,video,backend,id,signal,hand,pinch,draw,report,connected,error}:Options){
+export async function runSession({source,video,backend,id,signal,hand,secondaryInput,draw,report,connected,error}:Options){
  let latest:Hand|undefined,latestSecondary:Hand|undefined,lastSampleAt=-Infinity
  let count=0,frames=0,ms=0,latency=0,blocked=0
  let start=performance.now(),last=start,frameCount=0,sampleCount=0
@@ -34,12 +34,12 @@ export async function runSession({source,video,backend,id,signal,hand,pinch,draw
   if(delay>=250)discarded++
   count++;ms+=cost;latency+=delay;blocked=denied
   const usable=delay>=250?[]:hands
-  const [result,secondary]=pinch?selectHandRoles(usable):[usable[0]]
+  const [result,secondary]=secondaryInput?selectHandRoles(usable):[usable[0]]
   const aspect=video.videoWidth/video.videoHeight||4/3
   hand.sample(result,at,aspect)
-  pinch?.sample(secondary,at,aspect)
+  secondaryInput?.sample(secondary,at,aspect)
   latest=hand.present?result:undefined
-  latestSecondary=pinch?.samplePoint?secondary:undefined
+  latestSecondary=secondary?.points.length===21?secondary:undefined
   lastSampleAt=at
   // Compare warm, usable camera results without retaining images or coordinates.
   if(source==='camera'&&count>1&&delay<250){
@@ -52,7 +52,7 @@ export async function runSession({source,video,backend,id,signal,hand,pinch,draw
   const now=performance.now(),dt=now-last,samples=count-sampleCount
   if(now-lastSampleAt>=250&&(latest||latestSecondary)){
    hand.sample(undefined,now)
-   pinch?.sample(undefined,now,1)
+   secondaryInput?.sample(undefined,now,1)
    latest=latestSecondary=undefined
    draw()
   }
@@ -84,6 +84,6 @@ export async function runSession({source,video,backend,id,signal,hand,pinch,draw
   if(signal.aborted)return
   start=last=performance.now()
   connected()
-  vision(video,backend,!!pinch,signal,receive,()=>frames++,fail)
+  vision(video,backend,!!secondaryInput,signal,receive,()=>frames++,fail)
  }catch(e){fail(cameraError(e))}
 }

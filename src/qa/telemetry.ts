@@ -27,7 +27,7 @@ export function telemetry(r:WebGLRenderer,m:Machine,graphics?:import('../app/gra
    frameMs:avg,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,...r.info.memory,dpr:r.getPixelRatio(),
    tier:tiers[tierIndex(s.velocity)],radPerSec:s.velocity,sector:m.angleSector,angle:((Math.round(m.viewYaw*180/Math.PI)%360)+360)%360,
    zoom:s.zoom,assembly:m.assembly,auto:s.auto,rest:s.rest,zone:s.motion.zone,action:s.motion.action,handPose:m.handPose,clicks:s.count,focus:s.focus,
-   power:powerAt(s.focus,s.time-s.start),orbitTime:s.orbitTime,orbit,held:m.held?.zone,seated:[...m.seated]}
+   power:powerAt(s.focus,s.time-s.start),orbitTime:s.orbitTime,orbitRate:m.orbitRate,aimedStone:m.aimedStone,orbit,held:m.held?.zone,seated:[...m.seated]}
   r.domElement.dataset.telemetry=JSON.stringify(data)
   controls.dispatchEvent(new CustomEvent('status',{detail:data}))
  }

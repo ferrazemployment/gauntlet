@@ -59,9 +59,9 @@ export function TutorialModal({ close }: { close: () => void }) {
               ou aberto. Abra a mão para voltar à pose aberta.
             </p>
             <p className="mb-4 text-sm leading-relaxed text-stone-300">
-              Mire uma joia com a esquerda e aproxime o polegar do indicador para
-              pegá-la. Abra bem os dois dedos por um instante para soltá-la no
-              soquete iluminado.
+              Mire a joia com a ponta de um dedo da mão esquerda por 1,5 segundo.
+              A órbita desacelera durante a mira. Para soltar, faça a mesma pausa no
+              soquete iluminado ou no alvo Voltar à órbita.
             </p>
           </>
         )}

@@ -1,4 +1,5 @@
 import {handControls as hand} from '../interaction/handControls'
+import {DwellControls} from '../interaction/dwellControls'
 import {PinchControls} from '../interaction/pinchControls'
 import {socketLight} from './rig/metal'
 import {createAura} from './stones/aura'
@@ -36,6 +37,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
  const load=useRef<((mode?:Graphics)=>void)|null>(null)
  const ref=useRef<HTMLCanvasElement>(null)
  const cursor=useRef<HTMLSpanElement>(null)
+ const dwellUI=useRef<HTMLDivElement>(null),orbitUI=useRef<HTMLDivElement>(null)
  const [error,setError]=useState('')
  useEffect(()=>{
   const canvas=ref.current!
@@ -55,7 +57,14 @@ export function ManoplaScene({graphics,onFallback}:Props){
   resize();window.addEventListener('resize',resize)
   const m=new Machine(config.restMode,config.autoAssemblyInterval,
    config.target==='mobile'?manifest.stones.map(({id})=>'stone:'+id):[])
-  const pinch=new PinchControls(),marker=cursor.current!
+  const pinch=new PinchControls(),dwell=new DwellControls(),marker=cursor.current!
+  const tips=dwellUI.current!,orbitTarget=orbitUI.current!
+  const dots=Array.from(tips.querySelectorAll<HTMLSpanElement>('span'))
+  const returning=(x:number,y:number)=>{
+   if(orbitTarget.hidden)return false
+   const {left,top,right,bottom}=orbitTarget.getBoundingClientRect()
+   return x>=left&&x<=right&&y>=top&&y<=bottom
+  }
   const near=(x:number,y:number)=>stones?.near(x,y)??false
   const ray=raycastZones(root,camera,canvas)
   const avatar=import.meta.env.VITE_TARGET==='tauri-avatar'?avatarHitTest(canvas,ray,m):undefined
@@ -95,7 +104,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
     frame=import.meta.env.VITE_TARGET==='tauri-avatar'?fitAvatar(root,camera,value=>{halfHeight=value}):undefined
     stones=undefined
     enableStones=()=>{stones??=desktopStones(model,root,camera,m,light)}
-    if(config.target!=='mobile'||hand.pinch||m.held||m.seated.size<manifest.stones.length)enableStones()
+    if(config.target!=='mobile'||hand.pinch||hand.fingertips||m.held||m.seated.size<manifest.stones.length)enableStones()
     delete document.documentElement.dataset.economy
     r.setPixelRatio(Math.min(devicePixelRatio,profile?.dpr??config.dpr))
     report=telemetry(r,m,mode)
@@ -117,7 +126,23 @@ export function ManoplaScene({graphics,onFallback}:Props){
     // Use elapsed time for the gesture timeline even on slow frames.
     // Hidden windows reset the clock instead of skipping a whole cycle.
     const elapsed=last?(t-last)*.001:0
-    if(hand.pinch)enableStones?.()
+    if(hand.pinch||hand.fingertips)enableStones?.()
+    if(hand.fingertips||!tips.hidden){
+     const view=dwell.update(m,hand.fingertips,t,window.innerWidth,window.innerHeight,
+      (x,y)=>stones?.pick(x,y,ray),(x,y)=>stones?.near(x,y,8)??false,returning,
+      !!document.querySelector('dialog[open]'))
+     tips.hidden=!view
+     orbitTarget.hidden=!view?.holding
+     orbitTarget.dataset.active=String(view?.action==='orbit')
+     view?.points.forEach(({x,y},i)=>{
+      const dot=dots[i],selected=i===view.finger
+      dot.hidden=view.holding&&!selected
+      dot.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`
+      dot.style.setProperty('--progress',selected?`${view.progress*100}%`:'0%')
+      dot.dataset.selected=String(selected)
+      dot.dataset.holding=String(view.holding)
+     })
+    }
     if(hand.pinch||!marker.hidden){
      const point=pinch.update(m,hand.pinch,t,window.innerWidth,window.innerHeight,ray,near,
       !!document.querySelector('dialog[open]'))
@@ -136,7 +161,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
     // needs repainting once camera easing and joint motion have settled.
     if(s.zoom!==lastZoom||s.dragging||focus||m.assembly!=='locked')wakeUntil=t+1250
     lastZoom=s.zoom
-    const limited=!hand.moving&&s.rest==='still'&&s.time-s.lastInput>1.6&&t>wakeUntil&&!m.pending
+    const limited=!m.aimedStone&&!hand.moving&&s.rest==='still'&&s.time-s.lastInput>1.6&&t>wakeUntil&&!m.pending
     const ms=rendered?t-rendered:0
     if(limited&&rendered!==0&&ms<49)return
     rendered=t
@@ -186,11 +211,11 @@ export function ManoplaScene({graphics,onFallback}:Props){
      const x=(bounds.x+originX+(w-width)*.5)*(1-centering)
      offsetX=x;offsetY=y
      canvas.style.transform='translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px)'
-     stones?.update(pose.jewels,dt,width,height,x,y)
+     stones?.update(pose.jewels,dt,width,height,x,y,!!hand.fingertips?.present)
     }else if(stones){
      root.updateMatrixWorld()
      camera.updateMatrixWorld()
-     stones.update(pose.jewels,dt,canvas.clientWidth,canvas.clientHeight,0,0)
+     stones.update(pose.jewels,dt,canvas.clientWidth,canvas.clientHeight,0,0,!!hand.fingertips?.present)
     }
     aura.update(s.focus,s.time-s.start,camera,root.scale.x,offsetX,offsetY,canvas.clientWidth,canvas.clientHeight)
     r.render(scene,camera)
@@ -201,5 +226,9 @@ export function ManoplaScene({graphics,onFallback}:Props){
  useEffect(()=>{load.current?.(graphics)},[graphics,onFallback])
  return <><canvas className="cursor-grab active:cursor-grabbing" ref={ref} aria-label="Manopla 3D"/>
  <span ref={cursor} className="pinch-cursor" hidden aria-hidden="true"/>
+ <div ref={dwellUI} className="dwell-fingers" hidden aria-hidden="true">
+  {[0,1,2,3,4].map(i=><span key={i}/>)}
+ </div>
+ <div ref={orbitUI} className="dwell-orbit" hidden>Voltar à órbita</div>
  {error&&<p role="alert" className="pointer-events-none fixed inset-0 grid place-items-center">{error}</p>}</>
 }

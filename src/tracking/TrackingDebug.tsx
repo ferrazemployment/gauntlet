@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import {createRoot,type Root} from 'react-dom/client'
 import {fixedPoseNames} from '../interaction/handPose'
 import {handControls} from '../interaction/handControls'
+import {FingertipFilter} from './fingertips'
 import {PinchFilter} from './pinch'
 import {HandFilter,defaults} from './filter'
 import {empty,runSession} from './session'
@@ -51,7 +52,8 @@ function TrackingDebug({simulate}:{simulate:boolean}){
  const [config]=useState(()=>({...defaults}))
  const [devices,list]=useState<MediaDeviceInfo[]>([])
  const [id,choose]=useState('')
- const [twoHands,setTwoHands]=useState(true)
+ const [gemInput,setGemInput]=useState<'dwell'|'pinch'|'off'>('dwell')
+ const twoHands=gemInput!=='off'
  const [backend,select]=useState<Backend>('CPU')
  const [mode,setMode]=useState<'mock'|'camera'|'off'>('off')
  const [mini,minimize]=useState(false)
@@ -63,6 +65,7 @@ function TrackingDebug({simulate}:{simulate:boolean}){
   session.current=null
   handControls.source=undefined
   handControls.pinch=undefined
+  handControls.fingertips=undefined
  }
  function stop(message=''){
   release()
@@ -83,11 +86,12 @@ function TrackingDebug({simulate}:{simulate:boolean}){
   const {signal}=controller
   const v=video.current!,c=canvas.current!
   const hand=handControls.source=new HandFilter()
-  const pinch=handControls.pinch=source==='camera'&&twoHands?new PinchFilter():undefined
+  const pinch=handControls.pinch=source==='camera'&&gemInput==='pinch'?new PinchFilter():undefined
+  const fingertips=handControls.fingertips=source==='camera'&&gemInput==='dwell'?new FingertipFilter():undefined
   hand.config=config
   handControls.resetTiming()
   setMode(source)
-  void runSession({source,video:v,id,backend,hand,pinch,signal,error:stop,
+  void runSession({source,video:v,id,backend,hand,secondaryInput:fingertips??pinch,signal,error:stop,
    draw:(result,secondary)=>{if(!c.closest('[hidden]'))skeleton(c,result,secondary)},
    connected:()=>void enumerate(signal),
    report:values=>{
@@ -133,14 +137,17 @@ function TrackingDebug({simulate}:{simulate:boolean}){
      {devices.map((d,i)=><option key={d.deviceId} value={d.deviceId}>{d.label||'Câmera '+(i+1)}</option>)}
     </select><select aria-label="Processador" value={backend} onChange={e=>select(e.target.value as Backend)}>
      <option>CPU</option><option>GPU</option></select></div>
-    <label>Pinça com a mão esquerda<input type="checkbox" checked={twoHands} onChange={e=>setTwoHands(e.target.checked)}/></label>
+    <label>Mão esquerda<select value={gemInput} onChange={e=>setGemInput(e.target.value as typeof gemInput)}>
+     <option value="dwell">Pausa sobre a joia</option><option value="pinch">Pinça</option><option value="off">Desligada</option>
+    </select></label>
     <div className="hand-line"><button onClick={()=>start('mock')}>Simular</button>
      <button onClick={()=>start('camera')}>Ativar câmera</button></div>
     {summary&&<p role="status" className="whitespace-pre-line"><b>Última sessão · inferência média</b><br/>{summary}</p>}
     {error&&<p role="alert">{error}</p>}
    </>:<>
     <div className="hand-line"><b>{state}</b><span>{stats.side&&((stats.side==='Right'?'Direita':stats.side==='Left'?'Esquerda':'Indefinida')+' · '+Math.round(stats.score*100)+'%')}</span></div>
-    {camera&&twoHands&&<p>Gire a manopla com a direita. Mire com a esquerda e aproxime o polegar do indicador para pegar uma joia. Abra bem os dois dedos por um instante para soltar ou encaixar no soquete iluminado.</p>}
+    {camera&&gemInput==='dwell'&&<p>Mire a joia com a ponta de qualquer dedo da esquerda por 1,5 s. Para soltar, faça a mesma pausa sobre o soquete ou sobre Voltar à órbita.</p>}
+    {camera&&gemInput==='pinch'&&<p>Gire a manopla com a direita. Mire com a esquerda e aproxime o polegar do indicador para pegar uma joia. Abra bem os dois dedos por um instante para soltar ou encaixar no soquete iluminado.</p>}
     <dl>{[
      ['Manopla',stats.fps.toFixed(1)+' FPS'],['Rastreamento',stats.hz.toFixed(1)+' Hz'],
      ['Câmera',camera?stats.camera.toFixed(1)+' FPS':'—'],['Resolução',camera?stats.width+' × '+stats.height:'—'],
