@@ -7,6 +7,81 @@ import {HandControls} from '../src/interaction/handControls.ts'
 import {Machine} from '../src/interaction/stateMachine.ts'
 import {bind} from '../src/interaction/controls.ts'
 
+const digits=['thumb','index','middle','ring','little']
+test('cada dedo dobra isoladamente, com a palma girada, espelhada ou sem coordenadas mundiais',()=>{
+ for(const [i,name] of digits.entries()){
+  const input=mockHand(6500,digits.map(d=>Number(d===name)))
+  const mirror=point=>({...point,x:-point.x})
+  for(const hand of [input,{...input,world:input.world.map(mirror)},{...input,world:[]}]){
+   const {fingers}=normalize(hand,4/3)
+   for(const id of digits){
+    assert.ok(fingers[id].every(v=>id===name?v>.75&&v<=1:v===0),name+' / '+id)
+   }
+  }
+ }
+})
+test('a ponta do indicador pode dobrar com a base estendida, sem alterar os vizinhos',()=>{
+ const pose=mockHand(0)
+ const [tip,hinge]=[pose.world[8],pose.world[7]]
+ tip.y=hinge.y
+ tip.z=hinge.z-.024
+ const {fingers}=normalize(pose,4/3)
+ assert.deepEqual(fingers.index,[0,0,1])
+ assert.deepEqual(fingers.middle,[0,0,0])
+ pose.world[8]={...hinge}
+ assert.equal(normalize(pose,4/3),undefined)
+})
+test('calibração por sessão requer pose estável e aproveita a amplitude de cada dedo',()=>{
+ const f=new HandFilter()
+ f.config.smoothing=0
+ const closed=mockHand(0,digits.map(()=>.82))
+ f.sample(closed,0)
+ assert.equal(f.calibrateFingers('fechada'),false)
+ f.sample(closed,50);f.sample(closed,100)
+ assert.equal(f.calibrateFingers('aberta'),false)
+ assert.ok(f.target.fingers.middle[1]<.9)
+ assert.equal(f.calibrateFingers('fechada'),true)
+ f.sample(closed,150)
+ assert.deepEqual(f.target.fingers.middle,[1,1,1])
+ f.sample(undefined,200)
+ assert.equal(f.calibrateFingers('fechada'),false)
+ const other=new HandFilter()
+ other.sample(closed,0)
+ assert.ok(other.target.fingers.middle[1]<.9)
+})
+test('profundidade relativa respeita rotação, escala, limite e calibração neutra',()=>{
+ const f=new HandFilter()
+ f.config.smoothing=0
+ f.sample(mockHand(0),0)
+ f.sample(mockHand(6500),50)
+ assert.equal(Math.abs(f.target.depth),0)
+ f.sample(mockHand(3500),100)
+ assert.ok(f.target.depth>.06)
+ f.calibrate()
+ assert.equal(f.target.depth,0)
+ const distant=mockHand(0)
+ for(const p of distant.points){p.x*=.4;p.y*=.4;p.z*=.4}
+ f.sample(distant,150)
+ assert.equal(f.target.depth,-.12)
+ f.config.depth=0
+ assert.equal(Math.abs(f.target.depth),0)
+})
+test('apontar mantém o indicador livre e devolve o controle a um estalo manual',()=>{
+ const {a,tick,m}=setup()
+ tick(5500,12)
+ assert.ok(a.fingers.index.every(v=>v<.05))
+ assert.ok(a.fingers.little.every(v=>v>.95))
+ assert.equal(m.state.closed,false)
+ m.command('snap')
+ tick(5500,8)
+ assert.equal(a.fingers,undefined)
+ assert.equal(m.state.motion.action,'snap')
+ tick(5500,25)
+ assert.ok(a.fingers.little[0]>.95)
+ tick(9300,6)
+ assert.equal(a.fingers,undefined)
+})
+
 test('21 pontos, centro, inclinação e rotação nos dois espaços',()=>{
  const hand=mockHand(6500)
  assert.equal(hand.points.length,21)

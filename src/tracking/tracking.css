@@ -17,7 +17,9 @@
 .hand-image{position:relative;aspect-ratio:4/3;background:#0f1010;border-radius:10px;overflow:hidden;transform:scaleX(-1)}
 .hand-image :is(video,canvas){position:absolute;width:100%;height:100%;object-fit:fill}
 .hand-head{position:sticky;top:0;z-index:1;background:#191918}
-.hand-panel:not([data-mode=off]) .hand-image{width:min(100%,max(115px,calc((86dvh - 380px) * 1.333)));margin-inline:auto}
+.hand-bends{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:9px;font-size:10px;text-align:center;font-variant-numeric:tabular-nums;color:#d9c4a4}
+.hand-bends meter{display:block;width:100%;height:9px}
+.hand-panel:not([data-mode=off]) .hand-image{width:min(100%,max(115px,calc((86dvh - 495px) * 1.333)));margin-inline:auto}
 .hand-panel [role=alert]{overflow-wrap:anywhere}
 @media(max-height:520px){
  .hand-panel{top:6px;max-height:calc(100dvh - 12px);font-size:12px}

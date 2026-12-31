@@ -128,7 +128,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
      s.yaw+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*6))
      s.pitch=T.MathUtils.damp(s.pitch,pitch,6,dt)
     }
-    const pose=animate(m,dt)
+    const pose=animate(m,dt,hand.fingers)
     const {explode,energy,sector}=pose
     wrist=T.MathUtils.damp(wrist,pose.wrist,32,dt)
     const clock=s.rest==='still'?0:s.time
@@ -137,7 +137,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
     baseRoll=T.MathUtils.damp(baseRoll,m.held?0:roll+energy*.025,7,dt)
     root.rotation.set(s.pitch+wrist+hand.tilt,s.yaw,baseRoll+hand.roll,'XYZ')
     // Keep the native surface fixed. Only the camera interpolates wheel input.
-    const scale=frame?1:s.zoom
+    const scale=(frame?1:s.zoom)*(1+hand.depth)
     // The wrist panels slide sideways beyond the fingers on narrow screens.
     const clearance=frame?0:.22*(1-T.MathUtils.smoothstep(camera.aspect,.59,.74))
     root.scale.setScalar(T.MathUtils.damp(root.scale.x,scale*(focus?1.065:1)/(1+(.48+clearance)*explode),7,dt))

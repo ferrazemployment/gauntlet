@@ -1,4 +1,5 @@
 import type {HandFilter} from '../tracking/filter.ts'
+import type {Fingers} from '../tracking/fingers.ts'
 import type {Machine} from './stateMachine.ts'
 
 export class HandControls{
@@ -7,6 +8,8 @@ export class HandControls{
  y=0
  tilt=0
  roll=0
+ depth=0
+ fingers?:Fingers
  active=false
  moving=false
  private previous?:boolean
@@ -34,6 +37,7 @@ export class HandControls{
     now<this.manualUntil||(s.time-s.lastInput<1.5&&(!own||s.lastInput!==s.start)&&s.lastInput>0)
   const target=fresh&&!manual?hand.target:undefined
   this.active=!!target
+  this.fingers=target?.fingers
   if(target&&hand){
    if(hand.last!==this.seen){
     this.seen=hand.last
@@ -57,11 +61,12 @@ export class HandControls{
    }
   }
   const k=1-Math.exp(-dt*(target?24:9))
-  for(const key of ['x','y','tilt','roll'] as const){
-   this[key]+=((target?.[key]??0)-this[key])*k
+  for(const key of ['x','y','tilt','roll','depth'] as const){
+   const value=key==='depth'&&s.zoom!==1?0:target?.[key]??0
+   this[key]+=(value-this[key])*k
    if(!target&&Math.abs(this[key])<.0001)this[key]=0
   }
-  this.moving=!!target||this.previous!==undefined||!!(this.x||this.y||this.tilt||this.roll)
+  this.moving=!!target||this.previous!==undefined||!!(this.x||this.y||this.tilt||this.roll||this.depth)
  }
 }
 export const handControls=new HandControls()
