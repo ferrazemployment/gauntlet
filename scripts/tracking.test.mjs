@@ -6,6 +6,8 @@ import {capture,cameraError} from '../src/tracking/camera.ts'
 import {HandControls} from '../src/interaction/handControls.ts'
 import {Machine} from '../src/interaction/stateMachine.ts'
 import {bind} from '../src/interaction/controls.ts'
+import {selectHandRoles,PinchFilter,pinchLossMs} from '../src/tracking/pinch.ts'
+import {PinchControls} from '../src/interaction/pinchControls.ts'
 import {Gestures} from '../src/tracking/gestures.ts'
 
 test('giro em ambos os sentidos separa inclinações, face e profundidade',()=>{
@@ -379,8 +381,8 @@ async function fakeVision(t){
  t.after(()=>{controller.abort();delete globalThis.Worker;delete globalThis.window;delete globalThis.createImageBitmap})
  const v={currentTime:0,readyState:4,requestVideoFrameCallback(fn){callback=fn;return 10},
   cancelVideoFrameCallback(id){assert.equal(id,10);callback=undefined}}
- vision(v,'CPU',controller.signal,()=>received++,()=>{},assert.fail)
- assert.deepEqual(sent,[{backend:'CPU'}])
+ vision(v,'CPU',true,controller.signal,()=>received++,()=>{},assert.fail)
+ assert.deepEqual(sent,[{backend:'CPU',twoHands:true}])
  worker.onmessage({data:{ready:true}})
  return {worker,sent,v,controller,tick:()=>callback(),status:()=>({received,terminated,closed,callback})}
 }
@@ -389,7 +391,7 @@ test('apenas um quadro em voo, sem fila e com descarte na desativação',async t
  await callback()
  for(let i=1;i<5;i++){v.currentTime=i;await callback()}
  assert.equal(sent.length,2)
- worker.onmessage({data:{at:sent[1].at,ms:2,blocked:0}})
+ worker.onmessage({data:{at:sent[1].at,ms:2,hands:[],blocked:0}})
  assert.equal(status().received,1)
  await new Promise(resolve=>setTimeout(resolve,60))
  v.currentTime++
@@ -414,7 +416,7 @@ test('busca cara só faz pausa após dois segundos sem mão e retoma ao detectar
   assert.equal(sent.length-before,Number(expected),'quadro em '+at+' ms')
   if(!expected)return
   now+=ms
-  worker.onmessage({data:{at,ms,hand,blocked:0}})
+  worker.onmessage({data:{at,ms,hands:hand?[hand]:[],blocked:0}})
  }
  await frame(0,true)
  await frame(50,true)
@@ -443,4 +445,94 @@ test('hit-test do avatar inclui apenas controles do painel sobre o fundo vazio',
  control=false;await next()
  await next()
  assert.deepEqual(probes.map(p=>p.hit),[false,false,true,false])
+})
+
+test('direita controla a manopla e esquerda faz a pinça em qualquer ordem',()=>{
+ const right=mockHand(0),left={...mockHand(0),side:'Left'}
+ assert.deepEqual(selectHandRoles([left]),[undefined,left])
+ assert.deepEqual(selectHandRoles([right,left]),[right,left])
+ assert.deepEqual(selectHandRoles([left,right]),[right,left])
+ assert.deepEqual(selectHandRoles([right]),[right,undefined])
+ assert.deepEqual(selectHandRoles([right,{...left,score:.5}]),[right,undefined])
+ assert.deepEqual(selectHandRoles([right,{...left,side:'Right'}]),[undefined,undefined])
+})
+
+function pinchFixture(){
+ const filter=new PinchFilter(),controls=new PinchControls(),m=new Machine('still',30)
+ const hand=mockHand(0)
+ const size=Math.hypot(...['x','y','z'].map(k=>hand.world[9][k]-hand.world[0][k]))
+ const zone='stone:power'
+ let at=0
+ const update=()=>controls.update(m,filter,at,800,600,()=>zone,x=>x===400)
+ const sample=(gap,x=.75,step=50)=>{
+  at+=step
+  if(gap!==undefined){
+   hand.world[8]={...hand.world[4],x:hand.world[4].x+gap*size}
+   hand.points[4]=hand.points[8]={x,y:.5,z:0}
+  }
+  filter.sample(gap===undefined?undefined:hand,at,4/3)
+  return update()
+ }
+ const wait=ms=>{at+=ms;return update()}
+ return {m,zone,sample,wait}
+}
+
+test('pinça pega com os dedos próximos e tolera oscilação e perda breve durante o arraste',()=>{
+ const {m,zone,sample,wait}=pinchFixture()
+ assert.equal(sample(.1).closed,false)
+ sample(.5)
+ assert.equal(sample(.35).x,200)
+ assert.equal(m.held?.zone,zone)
+ assert.equal(m.held?.input,'pinch')
+ assert.equal(sample(.49,.5).closed,true)
+ assert.equal(m.held?.x,400)
+ assert.equal(sample(.75,.7).closed,true)
+ assert.equal(m.held?.x,400)
+ sample(undefined)
+ wait(220)
+ assert.equal(m.held?.zone,zone)
+ assert.equal(m.held?.x,400)
+ assert.equal(sample(.51,.6).closed,true)
+ assert.equal(m.held?.x,320)
+})
+
+test('encaixe exige abertura sustentada e usa a posição anterior à abertura',()=>{
+ const {m,zone,sample}=pinchFixture()
+ sample(.65)
+ sample(.35)
+ sample(.35,.5)
+ for(let i=0;i<3;i++){
+  assert.equal(sample(.7,.6).closed,true)
+  assert.equal(m.held?.x,400)
+ }
+ assert.equal(sample(.7,.6).closed,false)
+ assert.equal(m.held,undefined)
+ assert.ok(m.seated.has(zone))
+})
+
+test('uma perda curta interrompe a confirmação de abertura',()=>{
+ const {m,zone,sample}=pinchFixture()
+ sample(.65)
+ sample(.35)
+ sample(.76)
+ sample(.78)
+ sample(undefined)
+ sample(.75)
+ sample(.75)
+ assert.equal(m.held?.zone,zone)
+})
+
+test('perda prolongada cancela a pinça e exige nova abertura',()=>{
+ const {m,zone,sample,wait}=pinchFixture()
+ m.seated.add(zone)
+ sample(.65)
+ sample(.35)
+ wait(pinchLossMs)
+ assert.equal(m.held,undefined)
+ assert.ok(m.seated.has(zone))
+ assert.equal(sample(.35).closed,false)
+ sample(.65)
+ m.pointerActive=true
+ sample(.35)
+ assert.equal(m.held,undefined)
 })

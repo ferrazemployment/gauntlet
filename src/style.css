@@ -21,3 +21,11 @@ button:focus-visible{outline:2px solid #eac887;outline-offset:3px}
 .graphics-menu label{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;cursor:pointer}
 .graphics-menu label:hover,.graphics-menu label:focus-within{background:#f3c88415}
 .graphics-menu input{accent-color:#ffd28c;color-scheme:dark;cursor:pointer;width:15px;height:15px}
+
+.pinch-cursor{
+ position:fixed;top:0;left:0;z-index:3;pointer-events:none;
+ width:22px;height:22px;border:2px solid #83e9e4;border-radius:50%;
+ box-shadow:0 0 0 1px #101817,0 0 9px #83e9e480;
+}
+.pinch-cursor[data-closed=true]{width:13px;height:13px;background:#83e9e466}
+.pinch-cursor[data-holding=true]{border-color:#ffe1a0;background:#ffe1a066}

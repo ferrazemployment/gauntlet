@@ -41,7 +41,7 @@ export function avatarHitTest(canvas:HTMLCanvasElement,ray:(x:number,y:number)=>
  async function poll(){
   if(!active||!invoke)return
   try{
-   const held=machine?.held
+   const held=machine?.held?.input==='pointer'?machine.held:undefined
    // Keep the compact window until the pointer actually drags the gem.
    if(held)restoreAt=performance.now()+460
    const stage=held&&machine?machine.state.dragging:

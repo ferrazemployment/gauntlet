@@ -29,10 +29,11 @@ export function bind(canvas:HTMLCanvasElement,m:Machine,hit:(x:number,y:number)=
  function finish(){
   m.pressedStone=undefined
   m.drop(false,true)
+  m.pointerActive=false
   pointer=-1;anchor=undefined;m.state.dragging=false;canvas.style.cursor=''
  }
  canvas.addEventListener('pointerdown',e=>{
-  if(pointer!==-1||e.button!==0||(move&&e.ctrlKey))return
+  if(pointer!==-1||m.held||e.button!==0||(move&&e.ctrlKey))return
   x=e.clientX;y=e.clientY;sx=e.screenX;sy=e.screenY
   if(avatar||nearSocket){
    const zone=hit(x,y)
@@ -46,6 +47,7 @@ export function bind(canvas:HTMLCanvasElement,m:Machine,hit:(x:number,y:number)=
     e.preventDefault()
    }
   }
+  m.pointerActive=true
   pointer=e.pointerId
   m.brake()
   m.state.lastInput=m.state.time

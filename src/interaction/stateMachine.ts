@@ -4,7 +4,7 @@ import {sector} from '../scene/animations/angleSectors.ts'
 import {tiers,tierIndex,VelocityTracker} from './velocityTracker.ts'
 export type Zone='palm'|'back'|'cuff'|'void'|`finger:${string}`|`stone:${string}`
 export type Command='spin'|'auto'|'reset'|'assembly'|'snap'|'fist'|'wave'|`stone:${string}`
-type HeldStone={zone:`stone:${string}`,x:number,y:number}
+type HeldStone={zone:`stone:${string}`,x:number,y:number,input:'pointer'|'pinch'}
 export function transition(count:number,zone:Zone,speed:number){
  const single=zone.startsWith('stone:')?'focus':zone.startsWith('finger:')?'flex':
   zone==='palm'?'close':zone==='back'?'open':zone==='cuff'?'assembly':'spin'
@@ -20,6 +20,7 @@ export function initial(rest:'slow-spin'|'still'){
 export class Machine {
  state:ReturnType<typeof initial>
  readonly seated=new Set<string>()
+ pointerActive=false
  pressedStone?:HeldStone['zone']
  held?:HeldStone
  docked?:{zone:string,time:number}
@@ -30,8 +31,11 @@ export class Machine {
  pending?:{zone:Zone,count:number,until:number,speed:number}
  interval:number
  defaultRest:'slow-spin'|'still'
- constructor(rest:'slow-spin'|'still',interval:number){
+ private readonly defaultSeated:readonly string[]
+ constructor(rest:'slow-spin'|'still',interval:number,defaultSeated:readonly string[]=[]){
   this.state=initial(rest);this.interval=interval;this.defaultRest=rest
+  this.defaultSeated=defaultSeated
+  defaultSeated.forEach(zone=>this.seated.add(zone))
  }
  get assembly(){return phase(this.state.time-this.state.cycle)}
  get viewYaw(){return this.state.yaw+this.state.handYaw}
@@ -41,14 +45,14 @@ export class Machine {
   this.pressedStone=zone
   return true
  }
- hold(zone:HeldStone['zone'],x:number,y:number){
+ hold(zone:HeldStone['zone'],x:number,y:number,input:HeldStone['input']='pointer'){
   if(this.assembly!=='locked'||this.held)return false
   const s=this.state
   this.brake()
   s.focus=''
   s.lastInput=s.time
   this.pressedStone=undefined
-  this.held={zone,x,y}
+  this.held={zone,x,y,input}
   return true
  }
  moveStone(x:number,y:number){
@@ -106,6 +110,7 @@ export class Machine {
   if(c==='reset'){
    this.pressedStone=this.held=this.docked=undefined
    this.seated.clear()
+   this.defaultSeated.forEach(zone=>this.seated.add(zone))
    this.state=initial(this.defaultRest);this.tracker=new VelocityTracker();return
   }
   if(c==='auto'){s.auto=!s.auto;return}

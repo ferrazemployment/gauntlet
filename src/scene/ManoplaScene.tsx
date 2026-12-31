@@ -1,4 +1,5 @@
 import {handControls as hand} from '../interaction/handControls'
+import {PinchControls} from '../interaction/pinchControls'
 import {socketLight} from './rig/metal'
 import {createAura} from './stones/aura'
 import {avatarBounds} from '../interaction/avatarZoom'
@@ -34,6 +35,7 @@ type Props={graphics?:Graphics,onFallback?:(mode:Graphics)=>void}
 export function ManoplaScene({graphics,onFallback}:Props){
  const load=useRef<((mode?:Graphics)=>void)|null>(null)
  const ref=useRef<HTMLCanvasElement>(null)
+ const cursor=useRef<HTMLSpanElement>(null)
  const [error,setError]=useState('')
  useEffect(()=>{
   const canvas=ref.current!
@@ -51,14 +53,18 @@ export function ManoplaScene({graphics,onFallback}:Props){
    camera.updateProjectionMatrix();r.setSize(width,height)
   }
   resize();window.addEventListener('resize',resize)
-  const m=new Machine(config.restMode,config.autoAssemblyInterval)
+  const m=new Machine(config.restMode,config.autoAssemblyInterval,
+   config.target==='mobile'?manifest.stones.map(({id})=>'stone:'+id):[])
+  const pinch=new PinchControls(),marker=cursor.current!
+  const near=(x:number,y:number)=>stones?.near(x,y)??false
   const ray=raycastZones(root,camera,canvas)
   const avatar=import.meta.env.VITE_TARGET==='tauri-avatar'?avatarHitTest(canvas,ray,m):undefined
   let halfHeight=0,shiftY=0,room=0,baseY=0
   const panY=(dy:number)=>{shiftY=T.MathUtils.clamp(baseY+shiftY+dy,-room,room)-baseY}
+  let enableStones:(()=>void)|undefined
   let stones:ReturnType<typeof desktopStones>|undefined
   const unbind=bind(canvas,m,ray,avatar?.move,!!avatar,avatar?.move?panY:undefined,
-   config.target==='mobile'?undefined:(x,y)=>stones?.near(x,y)??false)
+   config.target==='mobile'?undefined:near)
   const aim=new T.Vector3()
   const screenAxis=new T.Vector3(0,0,1)
   let centering=0,focusX=0,focusY=0,baseRoll=0
@@ -87,7 +93,9 @@ export function ManoplaScene({graphics,onFallback}:Props){
     model.position.y=-.883;root.add(model)
     animate=next
     frame=import.meta.env.VITE_TARGET==='tauri-avatar'?fitAvatar(root,camera,value=>{halfHeight=value}):undefined
-    if(import.meta.env.VITE_TARGET!=='mobile')stones=desktopStones(model,root,camera,m,light)
+    stones=undefined
+    enableStones=()=>{stones??=desktopStones(model,root,camera,m,light)}
+    if(config.target!=='mobile'||hand.pinch||m.held||m.seated.size<manifest.stones.length)enableStones()
     delete document.documentElement.dataset.economy
     r.setPixelRatio(Math.min(devicePixelRatio,profile?.dpr??config.dpr))
     report=telemetry(r,m,mode)
@@ -109,6 +117,17 @@ export function ManoplaScene({graphics,onFallback}:Props){
     // Use elapsed time for the gesture timeline even on slow frames.
     // Hidden windows reset the clock instead of skipping a whole cycle.
     const elapsed=last?(t-last)*.001:0
+    if(hand.pinch)enableStones?.()
+    if(hand.pinch||!marker.hidden){
+     const point=pinch.update(m,hand.pinch,t,window.innerWidth,window.innerHeight,ray,near,
+      !!document.querySelector('dialog[open]'))
+     marker.hidden=!point
+     if(point){
+      marker.style.transform=`translate(${point.x}px,${point.y}px) translate(-50%,-50%)`
+      marker.dataset.closed=String(point.closed)
+      marker.dataset.holding=String(point.holding)
+     }
+    }
     if(hand.source||hand.moving)hand.update(m,t,elapsed)
     m.advance(elapsed,hand.active)
     last=t
@@ -181,5 +200,6 @@ export function ManoplaScene({graphics,onFallback}:Props){
  },[onFallback])
  useEffect(()=>{load.current?.(graphics)},[graphics,onFallback])
  return <><canvas className="cursor-grab active:cursor-grabbing" ref={ref} aria-label="Manopla 3D"/>
+ <span ref={cursor} className="pinch-cursor" hidden aria-hidden="true"/>
  {error&&<p role="alert" className="pointer-events-none fixed inset-0 grid place-items-center">{error}</p>}</>
 }

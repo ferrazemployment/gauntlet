@@ -1,3 +1,4 @@
+import type {PinchFilter} from '../tracking/pinch.ts'
 import type {HandFilter} from '../tracking/filter.ts'
 import type {Gesture} from '../tracking/gestures.ts'
 import type {Machine} from './stateMachine.ts'
@@ -5,6 +6,7 @@ import {wrap} from '../scene/animations/angleSectors.ts'
 
 export class HandControls{
  source?:HandFilter
+ pinch?:PinchFilter
  x=0
  y=0
  tilt=0

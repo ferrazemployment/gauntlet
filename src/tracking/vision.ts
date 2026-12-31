@@ -1,7 +1,7 @@
 import type {Backend,Hand,Reply} from './types'
 
-export function vision(video:HTMLVideoElement,backend:Backend,signal:AbortSignal,
- receive:(hand:Hand|undefined,at:number,ms:number,blocked:number)=>void,
+export function vision(video:HTMLVideoElement,backend:Backend,twoHands:boolean,signal:AbortSignal,
+ receive:(hands:Hand[],at:number,ms:number,blocked:number)=>void,
  cameraFrame:()=>void,fail:(message:string)=>void){
  const worker=new Worker(new URL('./tracking.worker.ts',import.meta.url),{type:'module'})
  let ready=false,busy=false,next=0,handle=0,lastVideo=-1,first=true
@@ -38,12 +38,12 @@ export function vision(video:HTMLVideoElement,backend:Backend,signal:AbortSignal
   busy=false
   // Give the renderer breathing room only during sustained, costly palm searches.
   // A detection restores the normal cadence immediately, even before grip confirmation.
-  if(data.hand)missingSince=undefined
+  if(data.hands.length)missingSince=undefined
   else{
    missingSince??=data.at
    if(data.at-missingSince>=2000&&data.ms>=40)next=Math.max(next,performance.now()+50)
   }
-  receive(data.hand,data.at,data.ms,data.blocked)
+  receive(data.hands,data.at,data.ms,data.blocked)
  }
  worker.onerror=e=>{if(!signal.aborted)fail(e.message||'Worker incompatível. Use a simulação.')}
  signal.addEventListener('abort',()=>{
@@ -52,6 +52,6 @@ export function vision(video:HTMLVideoElement,backend:Backend,signal:AbortSignal
   else cancelAnimationFrame(handle)
   worker.terminate()
  },{once:true})
- worker.postMessage({backend})
+ worker.postMessage({backend,twoHands})
  schedule()
 }

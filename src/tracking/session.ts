@@ -2,6 +2,7 @@ import {capture,cameraError} from './camera'
 import {vision} from './vision'
 import {mockHand} from './mock'
 import {HandFilter} from './filter'
+import {selectHandRoles,type PinchFilter} from './pinch'
 import type {Backend,Hand} from './types'
 
 export const empty={
@@ -13,36 +14,48 @@ export const empty={
 }
 type Options={
  source:'mock'|'camera',video:HTMLVideoElement,backend:Backend,id:string,signal:AbortSignal,
- hand:HandFilter,draw:(hand?:Hand)=>void,report:(stats:typeof empty)=>void,
+ hand:HandFilter,pinch?:PinchFilter,draw:(hand?:Hand,secondary?:Hand)=>void,report:(stats:typeof empty)=>void,
  connected:()=>void,error:(message:string)=>void
 }
 
 // One signal owns capture, inference and both clocks. Nothing here depends on React or Three.
-export async function runSession({source,video,backend,id,signal,hand,draw,report,connected,error}:Options){
- let latest:Hand|undefined,count=0,frames=0,ms=0,latency=0,blocked=0
+export async function runSession({source,video,backend,id,signal,hand,pinch,draw,report,connected,error}:Options){
+ let latest:Hand|undefined,latestSecondary:Hand|undefined,lastSampleAt=-Infinity
+ let count=0,frames=0,ms=0,latency=0,blocked=0
  let start=performance.now(),last=start,frameCount=0,sampleCount=0
  let firstMs=0,firstAt=0,firstDelay=0,discarded=0
  let previousMs=0,previousDelay=0
  let withHand=0,withoutHand=0,withCost=0,withoutCost=0
  const fail=(message:string)=>{if(!signal.aborted)error(message)}
- function receive(result:Hand|undefined,at:number,cost=0,denied=0){
+ function receive(hands:Hand[],at:number,cost=0,denied=0){
   if(signal.aborted)return
   const now=performance.now(),delay=now-at
   if(!count){firstMs=cost;firstAt=now;firstDelay=delay}
   if(delay>=250)discarded++
   count++;ms+=cost;latency+=delay;blocked=denied
-  hand.sample(delay>=250?undefined:result,at,video.videoWidth/video.videoHeight||4/3)
+  const usable=delay>=250?[]:hands
+  const [result,secondary]=pinch?selectHandRoles(usable):[usable[0]]
+  const aspect=video.videoWidth/video.videoHeight||4/3
+  hand.sample(result,at,aspect)
+  pinch?.sample(secondary,at,aspect)
   latest=hand.present?result:undefined
+  latestSecondary=pinch?.samplePoint?secondary:undefined
+  lastSampleAt=at
   // Compare warm, usable camera results without retaining images or coordinates.
   if(source==='camera'&&count>1&&delay<250){
-   if(latest){withHand++;withCost+=cost}
+   if(latest||latestSecondary){withHand++;withCost+=cost}
    else{withoutHand++;withoutCost+=cost}
   }
-  draw(latest)
+  draw(latest,latestSecondary)
  }
  const timer=setInterval(()=>{
   const now=performance.now(),dt=now-last,samples=count-sampleCount
-  if(now-hand.last>250&&hand.present){hand.sample(undefined,now);latest=undefined;draw()}
+  if(now-lastSampleAt>=250&&(latest||latestSecondary)){
+   hand.sample(undefined,now)
+   pinch?.sample(undefined,now,1)
+   latest=latestSecondary=undefined
+   draw()
+  }
   report({
    hz:samples*1000/dt,camera:(frames-frameCount)*1000/dt,
    recentMs:samples?(ms-previousMs)/samples:null,recentDelay:samples?(latency-previousDelay)/samples:null,
@@ -58,7 +71,7 @@ export async function runSession({source,video,backend,id,signal,hand,draw,repor
  },500)
  signal.addEventListener('abort',()=>clearInterval(timer))
  if(source==='mock'){
-  const mock=setInterval(()=>{const now=performance.now();receive(mockHand(now-start),now)},49)
+  const mock=setInterval(()=>{const now=performance.now();const result=mockHand(now-start);receive(result?[result]:[],now)},49)
   signal.addEventListener('abort',()=>clearInterval(mock))
   return
  }
@@ -71,6 +84,6 @@ export async function runSession({source,video,backend,id,signal,hand,draw,repor
   if(signal.aborted)return
   start=last=performance.now()
   connected()
-  vision(video,backend,signal,receive,()=>frames++,fail)
+  vision(video,backend,!!pinch,signal,receive,()=>frames++,fail)
  }catch(e){fail(cameraError(e))}
 }
