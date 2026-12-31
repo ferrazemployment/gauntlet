@@ -41,7 +41,8 @@ export class HandControls{
    s.yaw=m.viewYaw
    s.handYaw=0
   }else if(target?.yaw!==undefined){
-   s.handYaw=wrap(s.handYaw+wrap(target.yaw-m.viewYaw)*(1-Math.exp(-dt*20)))
+   // Show the opposite face without reversing the tracked turn.
+   s.handYaw=wrap(s.handYaw+wrap(target.yaw+Math.PI-m.viewYaw)*(1-Math.exp(-dt*20)))
   }else if(!hand||now-hand.last>650){
    s.handYaw*=Math.exp(-dt*9)
    if(Math.abs(s.handYaw)<.0001)s.handYaw=0

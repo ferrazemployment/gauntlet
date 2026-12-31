@@ -56,7 +56,7 @@
   observer.observe(canvas,{attributes:true,attributeFilter:['data-telemetry']})
   try{data.mock=await sample(12000)}finally{observer.disconnect()}
   if(data.actions.join(',')!=='wave,snap,close')data.errors.push('Gestos inesperados '+data.actions.join(','))
-  if(data.turn.map(v=>v.sector).join(',')!=='Dorso,Lateral,Palma,Lateral,Dorso')data.errors.push('Giro incompleto')
+  if(data.turn.map(v=>v.sector).join(',')!=='Palma,Polegar,Dorso,Polegar,Palma')data.errors.push('Giro incompleto')
   button('Parar')
   await sleep(600)
   const camera=document.createElement('canvas')

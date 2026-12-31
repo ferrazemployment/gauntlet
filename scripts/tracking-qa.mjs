@@ -107,7 +107,7 @@ try{
   await p.waitForFunction(()=>JSON.parse(document.querySelector('[data-stats]').dataset.stats).active)
   if(turn){
    data.turn=[]
-   for(const [angle,name] of [[0,'dorso'],[90,'perfil'],[180,'palma'],[0,'retorno']]){
+   for(const [angle,name] of [[180,'palma'],[-90,'perfil'],[0,'dorso'],[180,'retorno']]){
     const frame=await p.waitForFunction(expected=>{
      const {angle,sector,fps,action}=JSON.parse(document.querySelector('canvas').dataset.telemetry)
      if(Math.abs((angle-expected+540)%360-180)<7)return {angle,sector,fps,action}
@@ -115,7 +115,7 @@ try{
     data.turn.push(await frame.jsonValue())
     if(name!=='retorno')await p.screenshot({path:output+name+'.png',style:'.hand-panel { visibility: hidden }'})
    }
-   assert.deepEqual(data.turn.map(x=>x.sector),['Dorso','Lateral','Palma','Dorso'])
+   assert.deepEqual(data.turn.map(x=>x.sector),['Palma','Polegar','Dorso','Palma'])
    await stop()
    await click('Simular')
   }

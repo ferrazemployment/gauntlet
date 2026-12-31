@@ -59,13 +59,13 @@ test('a palma cruza 180° pelo caminho curto e tolera uma leitura sem largura',(
 test('a cena acompanha o giro, segura o perfil na perda breve e cede ao arraste',()=>{
  const {a,m,tick}=setup()
  tick(6500,12)
- assert.equal(m.angleSector,'Lateral')
- assert.ok(Math.abs(m.viewYaw-Math.PI/2)<.04)
+ assert.equal(m.angleSector,'Polegar')
+ assert.ok(Math.abs(m.viewYaw+Math.PI/2)<.04)
  const profile=m.viewYaw
  tick(9500,9)
  assert.ok(Math.abs(m.viewYaw-profile)<.04)
  tick(7500,15)
- assert.equal(m.angleSector,'Palma')
+ assert.equal(m.angleSector,'Dorso')
  const palm=m.viewYaw
  m.drag(.15,0)
  tick(0)
@@ -73,7 +73,7 @@ test('a cena acompanha o giro, segura o perfil na perda breve e cede ao arraste'
  assert.equal(m.state.handYaw,0)
  m.release()
  tick(0,50)
- assert.equal(m.angleSector,'Dorso')
+ assert.equal(m.angleSector,'Palma')
  a.source=undefined
  tick(0,35)
  assert.equal(m.state.handYaw,0)
