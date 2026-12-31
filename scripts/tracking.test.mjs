@@ -8,6 +8,78 @@ import {Machine} from '../src/interaction/stateMachine.ts'
 import {bind} from '../src/interaction/controls.ts'
 import {Gestures} from '../src/tracking/gestures.ts'
 
+test('giro em ambos os sentidos separa inclinações, face e profundidade',()=>{
+ for(const ms of [0,6500,8100]){
+  const reference=normalize(mockHand(ms,0),4/3)
+  for(const angle of [0,.45,Math.PI/2,-Math.PI/2,Math.PI,-2.6]){
+   const hand=mockHand(ms,angle)
+   for(const sample of [hand,{...hand,world:[]}]){
+    const pose=normalize(sample,4/3)
+    assert.ok(Math.abs(wrap(pose.yaw-angle))<1e-6)
+    assert.ok(Math.abs(pose.tilt-reference.tilt)<1e-6)
+    assert.ok(Math.abs(pose.roll-reference.roll)<1e-6)
+    assert.equal(pose.grip,reference.grip)
+   }
+  }
+ }
+})
+test('giro espelhado e calibração preservam a face e a meia-volta',()=>{
+ const f=new HandFilter()
+ f.config.smoothing=0
+ f.config.sensitivity=.25
+ const left=angle=>{
+  const h=mockHand(0,angle)
+  h.side='Left'
+  for(const p of h.world)p.x=-p.x
+  for(const p of h.points)p.x=1-p.x
+  return h
+ }
+ f.sample(left(.12),0)
+ assert.ok(Math.abs(f.target.yaw+.12)<1e-6)
+ f.calibrate()
+ assert.ok(Math.abs(f.target.yaw)<1e-6)
+ f.sample({...left(.12+Math.PI/2),side:'Right'},50)
+ assert.ok(Math.abs(f.target.yaw+Math.PI/2)<1e-6)
+ f.sample(left(.12+Math.PI),100)
+ assert.ok(Math.abs(Math.abs(f.target.yaw)-Math.PI)<1e-6)
+ f.sample(mockHand(0,0),1500)
+ assert.ok(Math.abs(f.target.yaw)<1e-6)
+})
+test('a palma cruza 180° pelo caminho curto e tolera uma leitura sem largura',()=>{
+ const f=new HandFilter()
+ f.sample(mockHand(0,Math.PI-.04),0)
+ f.sample(mockHand(0,-Math.PI+.04),50)
+ assert.ok(Math.abs(f.target.yaw)>3.1)
+ const yaw=f.target.yaw,hand=mockHand(0)
+ for(const i of [5,13,17])hand.world[i]={...hand.world[9]}
+ f.sample(hand,100)
+ assert.equal(f.target.yaw,yaw)
+ assert.ok(f.present)
+})
+test('a cena acompanha o giro, segura o perfil na perda breve e cede ao arraste',()=>{
+ const {a,m,tick}=setup()
+ tick(6500,12)
+ assert.equal(m.angleSector,'Lateral')
+ assert.ok(Math.abs(m.viewYaw-Math.PI/2)<.04)
+ const profile=m.viewYaw
+ tick(9500,9)
+ assert.ok(Math.abs(m.viewYaw-profile)<.04)
+ tick(7500,15)
+ assert.equal(m.angleSector,'Palma')
+ const palm=m.viewYaw
+ m.drag(.15,0)
+ tick(0)
+ assert.ok(Math.abs(m.viewYaw-palm-.15)<1e-6)
+ assert.equal(m.state.handYaw,0)
+ m.release()
+ tick(0,50)
+ assert.equal(m.angleSector,'Dorso')
+ a.source=undefined
+ tick(0,35)
+ assert.equal(m.state.handYaw,0)
+ assert.equal(a.moving,false)
+})
+
 test('simulação aciona uma onda, um estalo e o punho sem controlar falanges',()=>{
  for(const interval of [33,49,50,70,100]){
   const a=new HandControls(),m=new Machine('slow-spin',32)

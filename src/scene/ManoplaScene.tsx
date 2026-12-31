@@ -60,6 +60,7 @@ export function ManoplaScene({graphics,onFallback}:Props){
   const unbind=bind(canvas,m,ray,avatar?.move,!!avatar,avatar?.move?panY:undefined,
    config.target==='mobile'?undefined:(x,y)=>stones?.near(x,y)??false)
   const aim=new T.Vector3()
+  const screenAxis=new T.Vector3(0,0,1)
   let centering=0,focusX=0,focusY=0,baseRoll=0
   let request=0,active:Graphics|undefined
   let current:T.Group|undefined
@@ -135,7 +136,8 @@ export function ManoplaScene({graphics,onFallback}:Props){
     const rock=Math.sin(clock*1.75)
     const roll=sector==='Polegar'?.05:sector==='Lateral'?-.05:sector==='Palma'?.03:-.09
     baseRoll=T.MathUtils.damp(baseRoll,m.held?0:roll+energy*.025,7,dt)
-    root.rotation.set(s.pitch+wrist+hand.tilt,s.yaw,baseRoll+hand.roll,'XYZ')
+    root.rotation.set(s.pitch+wrist+hand.tilt,m.viewYaw,baseRoll,'XYZ')
+    if(hand.roll)root.rotateOnWorldAxis(screenAxis,hand.roll)
     // Keep the native surface fixed. Only the camera interpolates wheel input.
     const scale=frame?1:s.zoom
     // The wrist panels slide sideways beyond the fingers on narrow screens.

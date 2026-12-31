@@ -69,12 +69,15 @@ Após `pnpm install --frozen-lockfile`, escolha um comando por vez. Ambos usam o
 | `pnpm test:tracking` | Executa os testes do módulo sem câmera física. |
 | `pnpm qa:tracking` | Compila a Web e executa o Playwright com vídeo virtual e modelo local. |
 | `pnpm qa:tracking --gestures` | Confere as animações de onda, estalo e punho com a mão simulada. |
+| `pnpm qa:tracking --turn` | Verifica a meia-volta e o retorno. Salva capturas do dorso, do perfil e da palma. |
 | `pnpm qa:webkit -- --tracking` | Compara simulação, CPU e GPU no exemplo nativo de QA com vídeo sintético. |
 | `pnpm qa:webkit -- --soak` | Mede 15 minutos de inferência em CPU no exemplo nativo. |
 
 Para testar com câmera, use localhost, HTTPS ou o aplicativo macOS. Selecione CPU ou GPU e o dispositivo, se disponível. Alguns navegadores só identificam as câmeras depois da primeira autorização. Nesse caso, use **Parar**, escolha a câmera e ative novamente. Autorize apenas vídeo. Mantenha uma mão visível e use **Calibrar posição neutra**. Mova a palma, incline, gire o pulso, abra ou feche a mão. O percentual ao lado de direita ou esquerda é a confiança na lateralidade.
 
-A câmera acompanha a posição e a inclinação da palma. Para os dedos, ela aciona três animações prontas. O simulador demonstra as três em um ciclo de 12 segundos.
+A câmera acompanha a posição, as inclinações e o giro da mão em torno do eixo do pulso. Com os dedos para cima, mostre a palma, vire a mão de perfil e continue até mostrar o dorso. Mantenha o pulso e a base dos dedos visíveis. Para corrigir um pequeno desalinhamento, use **Calibrar posição neutra** com a palma ou o dorso de frente para a câmera. A sensibilidade de deslocamento não limita a meia-volta. [Veja a sequência simulada](reports/tracking/giro/README.md).
+
+Para os dedos, a câmera aciona três animações prontas. O simulador demonstra as três e o giro em um ciclo de 12 segundos.
 
 | Movimento | Como acionar pela câmera | Atalho |
 |---|---|---|

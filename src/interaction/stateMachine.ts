@@ -13,7 +13,7 @@ export function transition(count:number,zone:Zone,speed:number){
  return {action,zone,tier:tiers[index],gain:1+index*.26}
 }
 export function initial(rest:'slow-spin'|'still'){
- return {yaw:-.45,pitch:.14,zoom:1,rest,auto:true,closed:false,dragging:false,velocity:0,
+ return {yaw:-.45,handYaw:0,pitch:.14,zoom:1,rest,auto:true,closed:false,dragging:false,velocity:0,
   time:0,orbitTime:0,lastTracking:0,lastInput:0,start:-100,cycle:-100,focus:'',motion:transition(1,'back',0),count:0,
   view:sector(-.45,.14) as ReturnType<typeof sector>,gripStart:-100}
 }
@@ -34,7 +34,8 @@ export class Machine {
   this.state=initial(rest);this.interval=interval;this.defaultRest=rest
  }
  get assembly(){return phase(this.state.time-this.state.cycle)}
- get angleSector(){return sector(this.state.yaw,this.state.pitch)}
+ get viewYaw(){return this.state.yaw+this.state.handYaw}
+ get angleSector(){return sector(this.viewYaw,this.state.pitch)}
  pressStone(zone:HeldStone['zone']){
   if(this.assembly!=='locked'||this.held||this.pressedStone)return false
   this.pressedStone=zone

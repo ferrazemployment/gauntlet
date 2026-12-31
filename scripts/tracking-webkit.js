@@ -47,13 +47,16 @@
   button('Simular')
   await until(()=>stats().active)
   data.actions=[]
+  data.turn=[]
   const observer=new MutationObserver(()=>{
-   const {action}=state()
+   const {action,sector,angle}=state()
    if(['wave','snap','close'].includes(action)&&data.actions.at(-1)!==action)data.actions.push(action)
+   if(data.turn.at(-1)?.sector!==sector)data.turn.push({sector,angle})
   })
   observer.observe(canvas,{attributes:true,attributeFilter:['data-telemetry']})
   try{data.mock=await sample(12000)}finally{observer.disconnect()}
   if(data.actions.join(',')!=='wave,snap,close')data.errors.push('Gestos inesperados '+data.actions.join(','))
+  if(data.turn.map(v=>v.sector).join(',')!=='Dorso,Lateral,Palma,Lateral,Dorso')data.errors.push('Giro incompleto')
   button('Parar')
   await sleep(600)
   const camera=document.createElement('canvas')

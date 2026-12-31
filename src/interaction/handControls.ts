@@ -1,6 +1,7 @@
 import type {HandFilter} from '../tracking/filter.ts'
 import type {Gesture} from '../tracking/gestures.ts'
 import type {Machine} from './stateMachine.ts'
+import {wrap} from '../scene/animations/angleSectors.ts'
 
 export class HandControls{
  source?:HandFilter
@@ -35,6 +36,16 @@ export class HandControls{
   const manual=s.dragging||m.held||m.pressedStone||m.pending||s.focus||m.assembly!=='locked'||
     now<this.manualUntil||(s.time-s.lastInput<1.5&&(!own||s.lastInput!==s.start)&&s.lastInput>0)
   const target=fresh&&!manual?hand.target:undefined
+  if(manual){
+   // Start dragging or focusing a stone at the angle already on screen.
+   s.yaw=m.viewYaw
+   s.handYaw=0
+  }else if(target?.yaw!==undefined){
+   s.handYaw=wrap(s.handYaw+wrap(target.yaw-m.viewYaw)*(1-Math.exp(-dt*20)))
+  }else if(!hand||now-hand.last>650){
+   s.handYaw*=Math.exp(-dt*9)
+   if(Math.abs(s.handYaw)<.0001)s.handYaw=0
+  }
   this.active=!!target
   const playing=own&&s.time-s.start<1.35&&(s.motion.action==='wave'||s.motion.action==='snap')
   this.gesture=playing?s.motion.action as Gesture:undefined
@@ -71,7 +82,7 @@ export class HandControls{
    this[key]+=((target?.[key]??0)-this[key])*k
    if(!target&&Math.abs(this[key])<.0001)this[key]=0
   }
-  this.moving=!!target||this.previous!==undefined||!!(this.x||this.y||this.tilt||this.roll)
+  this.moving=!!target||this.previous!==undefined||!!(this.x||this.y||this.tilt||this.roll||s.handYaw)
  }
 }
 export const handControls=new HandControls()
