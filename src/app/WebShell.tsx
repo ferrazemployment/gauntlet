@@ -1,3 +1,14 @@
+import heroImage from '../../reports/landing/media/inteira.webp'
+import palmImage from '../../reports/landing/media/palma.webp'
+import rotationAnimation from '../../reports/landing/media/giro.webp'
+import gemsImage from '../../reports/landing/media/joias-capa.webp'
+import gemsAnimation from '../../reports/landing/media/joias.webp'
+import fistImage from '../../reports/landing/media/punho-estalo-capa.webp'
+import fistAnimation from '../../reports/landing/media/punho-estalo.webp'
+import assemblyImage from '../../reports/landing/media/armadura-capa.webp'
+import assemblyAnimation from '../../reports/landing/media/armadura.webp'
+import tutorialImage from '../../reports/landing/media/sequencia.webp'
+import tutorialAnimation from '../../reports/landing/media/onda.webp'
 import {useEffect,useState} from 'react'
 import {CameraPoseGuide} from '../components/CameraPoseGuide'
 import {Icon,Mark} from '../components/Icon'
@@ -62,34 +73,44 @@ const steps = [
   number: '01',
   title: 'Explore em 360°',
   description: 'Arraste em qualquer direção para girar a manopla e use a roda do mouse para aproximar. A velocidade do movimento transforma os reflexos e as reações.',
-  footage: 'Mostre a rotação do dorso à palma, com uma pausa em três quartos para destacar os reflexos no metal.',
+  image: heroImage, animation: rotationAnimation, alt: 'Manopla inteira vista pelo dorso.',
  },
  {
   number: '02',
   title: 'Descubra as joias',
   description: 'Clique em uma joia ou use as teclas de 1 a 6 para ativar seu poder. Arraste as joias entre a órbita e os encaixes iluminados.',
-  footage: 'Mostre uma joia acendendo em órbita e sendo arrastada até o encaixe iluminado.',
+  image: gemsImage, animation: gemsAnimation, alt: 'Manopla inteira com uma joia em destaque.',
  },
  {
   number: '03',
   title: 'Dê vida à manopla',
   description: 'Clique nos dedos para flexioná-los, na palma para fechar o punho e no dorso para abri-lo. Cada região tem uma resposta.',
-  footage: 'Filme em três quartos para mostrar a flexão dos dedos, o punho fechado e o estalo.',
+  image: fistImage, animation: fistAnimation, alt: 'Manopla com os dedos flexionados em punho.',
  },
  {
   number: '04',
   title: 'Monte e desmonte',
   description: 'Use o controle de montagem ou clique na base para separar e reencaixar as peças. O ciclo automático também pode ser ativado ou pausado.',
-  footage: 'Enquadre a manopla inteira durante a separação e o reencaixe das placas.',
+  image: assemblyImage, animation: assemblyAnimation, alt: 'Placas e falanges da manopla separadas durante a desmontagem.',
  },
 ]
 const clicks = [['1×','Explore as regiões','Joias, dedos, palma, dorso e base respondem de formas diferentes.'],['2×','Punho','Abre ou fecha a manopla.'],['3×','Estalo','Aproxima os dedos e acende as seis joias.'],['4×','Onda','Uma sequência que muda conforme o ângulo.'],['5×+','Montagem','Separa e reencaixa as peças em etapas.']]
-function MediaPlaceholder({label, description}: {label: string; description: string}) {
+function LandingMedia({image, alt, animation, eager = false}: {
+ image: string
+ alt: string
+ animation?: string
+ eager?: boolean
+}) {
+ const [playing, setPlaying] = useState(false)
  return (
-  <div className="landing-placeholder">
-   <span className="landing-eyebrow">ESPAÇO PARA {label}</span>
-   <p>{description}</p>
-  </div>
+  <figure className="landing-media">
+   <img src={playing && animation ? animation : image} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async"/>
+   {animation && (
+    <button type="button" className="landing-media-control" onClick={() => setPlaying(!playing)}>
+     {playing ? 'Parar demonstração' : 'Ver demonstração'}
+    </button>
+   )}
+  </figure>
  )
 }
 
@@ -98,12 +119,12 @@ export default function WebShell(){
  if(experience)return <Experience close={()=>setExperience(false)}/>
  return <main className="landing">
   <header className="landing-header"><a className="landing-brand" href="#inicio"><Mark/> MANOPLA</a><nav aria-label="Navegação principal"><a href="#sobre">A manopla</a><a href="#recursos">Recursos</a><a href="#tutorial">Como usar</a></nav><button className="landing-button landing-button-small" onClick={()=>setExperience(true)}>Abrir experiência <span>↗</span></button></header>
-  <section className="landing-hero landing-wrap" id="inicio"><div className="hero-copy"><span className="landing-eyebrow"><i/> UMA EXPERIÊNCIA INTERATIVA EM 3D</span><h1>O poder está<br/><em>em suas mãos.</em></h1><p>Explore cada detalhe da manopla. Gire, descubra suas joias e dê movimento a uma armadura feita para surpreender.</p><div className="hero-actions"><button className="landing-button" onClick={()=>setExperience(true)}>Explorar a manopla <span>↗</span></button><a className="landing-text-link" href="#sobre">Conheça a experiência <span>↓</span></a></div></div><MediaPlaceholder label="IMAGEM" description="Manopla vista de três quartos, com as joias acesas e reflexos dourados nas placas."/><div className="hero-bottom"><span>UMA NOVA PERSPECTIVA</span><span>ROLE PARA EXPLORAR ↓</span><span>01 — 04</span></div></section>
+  <section className="landing-hero landing-wrap" id="inicio"><div className="hero-copy"><span className="landing-eyebrow"><i/> UMA EXPERIÊNCIA INTERATIVA EM 3D</span><h1>O poder está<br/><em>em suas mãos.</em></h1><p>Explore cada detalhe da manopla. Gire, descubra suas joias e dê movimento a uma armadura feita para surpreender.</p><div className="hero-actions"><button className="landing-button" onClick={()=>setExperience(true)}>Explorar a manopla <span>↗</span></button><a className="landing-text-link" href="#sobre">Conheça a experiência <span>↓</span></a></div></div><LandingMedia image={heroImage} alt="Manopla dourada inteira, com joias luminosas em órbita." eager/><div className="hero-bottom"><span>UMA NOVA PERSPECTIVA</span><span>ROLE PARA EXPLORAR ↓</span><span>01 — 04</span></div></section>
   <section className="landing-section landing-wrap about-section" id="sobre"><div><span className="landing-eyebrow">01 / A MANOPLA</span><h2>Uma peça.<br/><em>Infinitas possibilidades.</em></h2></div><div className="section-copy"><p>Uma armadura articulada, feita para ser explorada de todos os ângulos. Cada placa, dedo e joia faz parte de uma experiência que responde ao seu toque.</p><a className="landing-text-link" href="#recursos">Descubra os recursos <span>↘</span></a></div></section>
-  <section className="landing-wrap feature-intro"><MediaPlaceholder label="IMAGEM" description="Detalhe das placas, articulações e joias, com luz lateral para destacar o relevo do metal."/><div className="feature-note"><span className="landing-eyebrow">CRIADA PARA EXPLORAR</span><p>Detalhes que ganham vida a cada interação.</p><span>360° / MOVIMENTO / DESCOBERTA</span></div></section>
-  <section className="landing-section landing-wrap" id="recursos"><div className="section-heading"><div><span className="landing-eyebrow">02 / RECURSOS</span><h2>Conheça cada<br/><em>movimento.</em></h2></div><p>Da primeira volta à última peça, há sempre algo novo para descobrir.</p></div><div className="feature-grid">{steps.map(({number, title, description, footage}) => (
+  <section className="landing-wrap feature-intro"><LandingMedia image={palmImage} alt="Manopla inteira vista pela palma, com as falanges abertas."/><div className="feature-note"><span className="landing-eyebrow">CRIADA PARA EXPLORAR</span><p>Detalhes que ganham vida a cada interação.</p><span>360° / MOVIMENTO / DESCOBERTA</span></div></section>
+  <section className="landing-section landing-wrap" id="recursos"><div className="section-heading"><div><span className="landing-eyebrow">02 / RECURSOS</span><h2>Conheça cada<br/><em>movimento.</em></h2></div><p>Da primeira volta à última peça, há sempre algo novo para descobrir.</p></div><div className="feature-grid">{steps.map(({number, title, description, image, animation, alt}) => (
    <article className="feature-card" key={number}>
-    <MediaPlaceholder label="IMAGEM OU VÍDEO" description={footage}/>
+    <LandingMedia image={image} alt={alt} animation={animation}/>
     <div className="feature-card-copy">
      <span>{number} / 04</span>
      <h3>{title}</h3>
@@ -111,7 +132,7 @@ export default function WebShell(){
     </div>
    </article>
   ))}</div></section>
-  <section className="landing-section tutorial-section" id="tutorial"><div className="landing-wrap"><div className="section-heading"><div><span className="landing-eyebrow">03 / GUIA DE USO</span><h2>O controle está<br/><em>com você.</em></h2></div><p>Pequenos gestos revelam grandes movimentos. Faça os cliques seguidos na mesma região.</p></div><div className="tutorial-layout"><div className="click-list">{clicks.map(([count,title,description])=><div className="click-row" key={count}><strong>{count}</strong><div><h3>{title}</h3><p>{description}</p></div><span>↗</span></div>)}</div><MediaPlaceholder label="VÍDEO" description="Mostre onde clicar na manopla e como cliques seguidos acionam o punho, o estalo, a onda e a montagem."/></div><div className="tips-grid">
+  <section className="landing-section tutorial-section" id="tutorial"><div className="landing-wrap"><div className="section-heading"><div><span className="landing-eyebrow">03 / GUIA DE USO</span><h2>O controle está<br/><em>com você.</em></h2></div><p>Pequenos gestos revelam grandes movimentos. Faça os cliques seguidos na mesma região.</p></div><div className="tutorial-layout"><div className="click-list">{clicks.map(([count,title,description])=><div className="click-row" key={count}><strong>{count}</strong><div><h3>{title}</h3><p>{description}</p></div><span>↗</span></div>)}</div><LandingMedia image={tutorialImage} alt="Sequências de poses para estalo, desmontagem e onda." animation={tutorialAnimation}/></div><div className="tips-grid">
     <div>
      <h3>Atalhos</h3>
      <p>S: giro · F: punho · E: estalo · V: onda · A: montagem · C: ciclo · R: restaurar</p>
