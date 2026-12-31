@@ -1,45 +1,41 @@
 import type {Hand,Point} from './types.ts'
 
 // Milliseconds from session start. A whole cycle is exactly twelve seconds.
-// Optional curls in MediaPipe order for reproducible, isolated movements.
-export function mockHand(ms:number,curls?:readonly number[]):Hand|undefined{
+export function mockHand(ms:number):Hand|undefined{
  const t=ms%12000/1000
  if(t>=9&&t<10.2)return
  const wave=(start:number,end:number)=>t<start||t>end?0:Math.sin((t-start)*Math.PI*2/(end-start))
- const x=.5+.235*wave(1,3)+.002*Math.sin(t*41)
+ const x=.5+.235*(wave(1.25,2.25)+wave(2.25,3.25))+.002*Math.sin(t*41)
  const y=.59+.14*wave(3,5)
  const roll=.55*wave(5,7),tilt=.6*wave(6,8)
- const distance=1+.23*wave(3,5)
  const points:Point[]=[],world:Point[]=[]
  function add(u:number,v:number,z=0){
-  const h=v*Math.cos(tilt)-z*Math.sin(tilt)
+  const h=v*Math.cos(tilt)
   const dx=u*Math.cos(roll)-h*Math.sin(roll),dy=h*Math.cos(roll)+u*Math.sin(roll)
-  const depth=z*Math.cos(tilt)+v*Math.sin(tilt)
-  points.push({x:x+dx*.75*distance,y:y+dy*distance,z:depth*.75*distance})
+  const depth=z+v*Math.sin(tilt)
+  points.push({x:x+dx*.75,y:y+dy,z:depth*.75})
   world.push({x:dx*.4,y:dy*.4,z:depth*.4})
  }
  add(0,.17)
- const pulse=(start:number,end:number)=>Math.max(0,wave(start,end*2-start))
- const grip=t>=7?Math.min(1,(t-7)*1.75)*Math.min(1,Math.max(0,(10.8-t)*2)):0
- const point=pulse(4.5,6.7)
- const bends=curls??[Math.max(grip,point),Math.max(grip,pulse(1,2.5)),
-  Math.max(grip,point,pulse(2.5,4)),Math.max(grip,point),Math.max(grip,point,pulse(3.5,4.5))]
- let tx=-.07,ty=.105,angle=-.91+1.25*bends[0]
- add(tx,ty,0)
- for(const [j,len] of [.102,.078,.068].entries()){
-  if(j)angle+=bends[0]*(j===1?.89:1)
-  tx+=len*Math.sin(angle);ty-=len*Math.cos(angle)
-  add(tx,ty,-.015*(j+1))
+ const curl=t>=7.8&&t<10.7?1:t>=7&&t<7.8?.35:0
+ const snap=t>=4&&t<4.92
+ const release=t>=4.62
+ for(let i=1;i<=4;i++){
+  if(snap)add(-.06-(release?.034:.006)*i,.14-i*.047,-.024*i)
+  else add(-.06-i*.045+curl*i*.075,.14-i*.047,-.02*i)
  }
  for(let i=0;i<4;i++){
-  const base=(i-1.5)*.082,curl=bends[i+1]
-  let v=Math.abs(i-1)*.025-.065,z=0
-  add(base,v,z)
-  for(const [j,len] of [.115,.075,.06].entries()){
-   const a=[1.35,3.02,4.09][j]*curl
-   v-=len*Math.cos(a);z-=len*Math.sin(a)
-   add(base,v,z)
+  const base=(i-1.5)*.082,v=Math.abs(i-1)*.025-.065
+  add(base,v)
+  if(snap&&i===1){
+   add(-.041,-.135,-.078)
+   add(-.055,release?-.036:-.112,-.13)
+   add(-.08,release?.074:-.052,-.10)
+   continue
   }
+  add(base*1.07,v-.115,-.065*curl)
+  add(base*1.12,v-.19+.17*curl,-.1*curl)
+  add(base*1.16,v-.25+.35*curl,-.075*curl)
  }
  return {points,world,side:'Right',score:1}
 }

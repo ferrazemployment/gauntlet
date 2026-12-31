@@ -6,80 +6,68 @@ import {capture,cameraError} from '../src/tracking/camera.ts'
 import {HandControls} from '../src/interaction/handControls.ts'
 import {Machine} from '../src/interaction/stateMachine.ts'
 import {bind} from '../src/interaction/controls.ts'
+import {Gestures} from '../src/tracking/gestures.ts'
 
-const digits=['thumb','index','middle','ring','little']
-test('cada dedo dobra isoladamente, com a palma girada, espelhada ou sem coordenadas mundiais',()=>{
- for(const [i,name] of digits.entries()){
-  const input=mockHand(6500,digits.map(d=>Number(d===name)))
-  const mirror=point=>({...point,x:-point.x})
-  for(const hand of [input,{...input,world:input.world.map(mirror)},{...input,world:[]}]){
-   const {fingers}=normalize(hand,4/3)
-   for(const id of digits){
-    assert.ok(fingers[id].every(v=>id===name?v>.75&&v<=1:v===0),name+' / '+id)
-   }
+test('simulação aciona uma onda, um estalo e o punho sem controlar falanges',()=>{
+ for(const interval of [33,49,50,70,100]){
+  const a=new HandControls(),m=new Machine('slow-spin',32)
+  const f=a.source=new HandFilter()
+  const actions=[]
+  for(let ms=0;ms<9000;ms+=interval){
+   const before=m.state.motion
+   f.sample(mockHand(ms),ms)
+   a.update(m,ms,interval/1000)
+   m.advance(interval/1000,a.active)
+   if(m.state.motion!==before)actions.push(m.state.motion.action)
+   assert.equal('fingers' in f.target,false)
   }
+  assert.deepEqual(actions,['wave','snap','close'])
  }
 })
-test('a ponta do indicador pode dobrar com a base estendida, sem alterar os vizinhos',()=>{
- const pose=mockHand(0)
- const [tip,hinge]=[pose.world[8],pose.world[7]]
- tip.y=hinge.y
- tip.z=hinge.z-.024
- const {fingers}=normalize(pose,4/3)
- assert.deepEqual(fingers.index,[0,0,1])
- assert.deepEqual(fingers.middle,[0,0,0])
- pose.world[8]={...hinge}
- assert.equal(normalize(pose,4/3),undefined)
+
+test('onda exige mão aberta e duas inversões e respeita a pausa entre gestos',()=>{
+ const series=(xs,step,grip='aberta')=>{
+  const detector=new Gestures()
+  return xs.map((x,i)=>detector.sample({grip,x,span:.2,gap:1,reach:2},i*step)).filter(Boolean)
+ }
+ const wave=[.5,.66,.34,.67]
+ assert.deepEqual(series(wave,100),['wave'])
+ assert.deepEqual(series([...wave,...wave],100),['wave'])
+ assert.deepEqual(series(wave,100,'fechada'),[])
+ assert.deepEqual(series(wave,620),[])
+ assert.deepEqual(series([.3,.45,.6,.7,.62,.46,.3],100),[])
+ assert.deepEqual(series([.5,.51,.48,.52,.47,.5],100),[])
 })
-test('calibração por sessão requer pose estável e aproveita a amplitude de cada dedo',()=>{
- const f=new HandFilter()
- f.config.smoothing=0
- const closed=mockHand(0,digits.map(()=>.82))
- f.sample(closed,0)
- assert.equal(f.calibrateFingers('fechada'),false)
- f.sample(closed,50);f.sample(closed,100)
- assert.equal(f.calibrateFingers('aberta'),false)
- assert.ok(f.target.fingers.middle[1]<.9)
- assert.equal(f.calibrateFingers('fechada'),true)
- f.sample(closed,150)
- assert.deepEqual(f.target.fingers.middle,[1,1,1])
- f.sample(undefined,200)
- assert.equal(f.calibrateFingers('fechada'),false)
- const other=new HandFilter()
- other.sample(closed,0)
- assert.ok(other.target.fingers.middle[1]<.9)
+
+test('estalo exige contato confirmado e soltura rápida em direção à palma',()=>{
+ const contact={grip:'parcial',gap:.12,reach:1.22,span:.2,x:.5}
+ const release={...contact,gap:.7,reach:.58}
+ for(const kind of ['rápido','lento','invertido','perda','isolado']){
+  const detector=new Gestures()
+  if(kind!=='isolado')detector.sample(contact,0)
+  detector.sample(contact,50)
+  if(kind==='perda')detector.reset()
+  const result=detector.sample(kind==='invertido'?{...release,reach:1.8}:release,kind==='lento'?400:120)
+  assert.equal(result,kind==='rápido'?'snap':undefined)
+ }
 })
-test('profundidade relativa respeita rotação, escala, limite e calibração neutra',()=>{
- const f=new HandFilter()
- f.config.smoothing=0
- f.sample(mockHand(0),0)
- f.sample(mockHand(6500),50)
- assert.equal(Math.abs(f.target.depth),0)
- f.sample(mockHand(3500),100)
- assert.ok(f.target.depth>.06)
- f.calibrate()
- assert.equal(f.target.depth,0)
- const distant=mockHand(0)
- for(const p of distant.points){p.x*=.4;p.y*=.4;p.z*=.4}
- f.sample(distant,150)
- assert.equal(f.target.depth,-.12)
- f.config.depth=0
- assert.equal(Math.abs(f.target.depth),0)
-})
-test('apontar mantém o indicador livre e devolve o controle a um estalo manual',()=>{
- const {a,tick,m}=setup()
- tick(5500,12)
- assert.ok(a.fingers.index.every(v=>v<.05))
- assert.ok(a.fingers.little.every(v=>v>.95))
- assert.equal(m.state.closed,false)
- m.command('snap')
- tick(5500,8)
- assert.equal(a.fingers,undefined)
+
+test('uma tecla interrompe a detecção, sem disparar o gesto atrasado',()=>{
+ const {a,m,tick}=setup()
+ tick(4500,4)
+ m.command('wave')
+ tick(4700,2)
+ assert.equal(m.state.motion.action,'wave')
+ assert.equal(a.gesture,undefined)
+ tick(4700,32)
+ assert.equal(m.state.motion.action,'wave')
+ tick(4500,3)
+ tick(4700)
  assert.equal(m.state.motion.action,'snap')
- tick(5500,25)
- assert.ok(a.fingers.little[0]>.95)
- tick(9300,6)
- assert.equal(a.fingers,undefined)
+ tick(8100,18)
+ assert.equal(m.state.motion.action,'snap')
+ tick(8100,15)
+ assert.equal(m.state.closed,true)
 })
 
 test('21 pontos, centro, inclinação e rotação nos dois espaços',()=>{
@@ -205,7 +193,12 @@ test('mouse, zoom e teclado prevalecem sobre a pose e não mudam o modo de repou
  tick(8100,6)
  assert.ok(!a.active&&!m.state.closed&&m.state.dragging)
  pointer('up',30)
- window.dispatchEvent(Object.assign(new Event('keydown'),{key:'e'}))
+ for(const [key,action] of [['v','wave'],['f','fist'],['F','fist'],['e','snap']]){
+  window.dispatchEvent(Object.assign(new Event('keydown'),{key}))
+  tick(8100)
+  assert.equal(m.state.motion.action,action)
+  assert.equal(a.active,false)
+ }
  tick(8100,20)
  assert.equal(m.state.motion.action,'snap')
  tick(8100,15)

@@ -46,7 +46,14 @@
   await until(panel)
   button('Simular')
   await until(()=>stats().active)
-  data.mock=await sample(12000)
+  data.actions=[]
+  const observer=new MutationObserver(()=>{
+   const {action}=state()
+   if(['wave','snap','close'].includes(action)&&data.actions.at(-1)!==action)data.actions.push(action)
+  })
+  observer.observe(canvas,{attributes:true,attributeFilter:['data-telemetry']})
+  try{data.mock=await sample(12000)}finally{observer.disconnect()}
+  if(data.actions.join(',')!=='wave,snap,close')data.errors.push('Gestos inesperados '+data.actions.join(','))
   button('Parar')
   await sleep(600)
   const camera=document.createElement('canvas')

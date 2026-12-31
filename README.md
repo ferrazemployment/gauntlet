@@ -68,19 +68,21 @@ Após `pnpm install --frozen-lockfile`, escolha um comando por vez. Ambos usam o
 | `pnpm dev:desktop` | Inicia o avatar. Clique na manopla para dar foco à janela e pressione **H**. |
 | `pnpm test:tracking` | Executa os testes do módulo sem câmera física. |
 | `pnpm qa:tracking` | Compila a Web e executa o Playwright com vídeo virtual e modelo local. |
-| `pnpm qa:tracking --fingers` | Verifica quatro poses e os botões de calibração. Salva as capturas em `reports/tracking/dedos/`. |
+| `pnpm qa:tracking --gestures` | Confere as animações de onda, estalo e punho com a mão simulada. |
 | `pnpm qa:webkit -- --tracking` | Compara simulação, CPU e GPU no exemplo nativo de QA com vídeo sintético. |
 | `pnpm qa:webkit -- --soak` | Mede 15 minutos de inferência em CPU no exemplo nativo. |
 
 Para testar com câmera, use localhost, HTTPS ou o aplicativo macOS. Selecione CPU ou GPU e o dispositivo, se disponível. Alguns navegadores só identificam as câmeras depois da primeira autorização. Nesse caso, use **Parar**, escolha a câmera e ative novamente. Autorize apenas vídeo. Mantenha uma mão visível e use **Calibrar posição neutra**. Mova a palma, incline, gire o pulso, abra ou feche a mão. O percentual ao lado de direita ou esquerda é a confiança na lateralidade.
 
-A manopla acompanha a flexão de cada dedo desde a base até a ponta. Experimente dobrar só o indicador e depois apontar. Os cinco medidores vão de 0% (estendido) a 100% (dobrado) e mostram a média das três articulações de cada dedo.
+A câmera acompanha a posição e a inclinação da palma. Para os dedos, ela aciona três animações prontas. O simulador demonstra as três em um ciclo de 12 segundos.
 
-Para ajustar a amplitude, mantenha a mão aberta até o botão **Aberta** ficar disponível e clique nele. Feche o punho confortavelmente e clique em **Fechada**. A marca ✓ confirma cada leitura. A calibração é opcional e vale até encerrar a sessão. Se algum dedo ficar oculto, volte a mostrar a palma e repita a leitura.
+| Movimento | Como acionar pela câmera | Atalho |
+|---|---|---|
+| Onda | Com a mão aberta, acene para um lado, volte e mude de direção mais uma vez, em ritmo contínuo. | `V` |
+| Punho | Feche a mão e mantenha a posição por três leituras. Abra a mão para soltar. | `F` |
+| Estalo | Encoste o polegar no dedo médio por um instante e solte o médio rapidamente em direção à palma. | `E` |
 
-**Calibrar posição neutra** também define a distância de referência. Aproximar ou afastar a palma varia o tamanho da manopla em até 12% para cada lado. A estimativa usa o tamanho aparente da palma e pode variar com o ângulo. Ajuste **Profundidade** para zero se preferir tamanho fixo. O zoom manual do avatar tem prioridade até voltar ao tamanho inicial com `0`.
-
-[Veja as quatro poses e os testes de desempenho](reports/tracking/dedos/README.md).
+O estalo é visual e dispensa o microfone. A câmera precisa captar o contato e a soltura. Mantenha a mão bem iluminada e visível. O painel indica **Onda** ou **Estalo** durante a animação. Há uma pausa de 1,5 segundo entre esses dois comandos para evitar repetições. [Testes e capturas](reports/tracking/gestos/README.md)
 
 **Parar**, **×**, **H** ou ocultar a página libera a câmera. **−** apenas recolhe o painel e mantém o indicador visível. O processamento é local, sem gravação ou envio de quadros. Mouse, teclado e animações em curso têm prioridade. Para excluir o modelo, o Worker e o painel do pacote, use `VITE_TRACKING=0 pnpm build:all` ou `VITE_TRACKING=0 pnpm build:desktop`.
 

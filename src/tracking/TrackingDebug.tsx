@@ -52,7 +52,6 @@ function TrackingDebug({simulate}:{simulate:boolean}){
  const [error,warn]=useState('')
  const [stats,report]=useState(initial)
  const [summary,setSummary]=useState<string>()
- const [limits,setLimits]=useState({aberta:false,fechada:false})
  function release(){
   session.current?.abort()
   session.current=null
@@ -73,7 +72,6 @@ function TrackingDebug({simulate}:{simulate:boolean}){
  }
  function start(source:'mock'|'camera'){
   stop()
-  setLimits({aberta:false,fechada:false})
   const controller=session.current=new AbortController()
   const {signal}=controller
   const v=video.current!,c=canvas.current!
@@ -88,10 +86,9 @@ function TrackingDebug({simulate}:{simulate:boolean}){
     const scene=document.querySelector<HTMLCanvasElement>('canvas[data-telemetry]')
     const fps=scene&&JSON.parse(scene.dataset.telemetry!).fps
     const sceneDelay=handControls.samples?handControls.totalDelay/handControls.samples:null
-    const pose=hand.present&&hand.pose?.fingers
-    const bends=pose?[pose.thumb,pose.index,pose.middle,pose.ring,pose.little]
-     .map(([a,b,c])=>Math.round(100*(a+b+c)/3)):[]
-    report({...values,fps:fps??0,sceneDelay,active:handControls.active,bends})
+    const gesture=handControls.gesture
+    report({...values,fps:fps??0,sceneDelay,active:handControls.active,
+     gesture:gesture==='wave'?'Onda':gesture==='snap'?'Estalo':''})
    }
   })
  }
@@ -113,7 +110,7 @@ function TrackingDebug({simulate}:{simulate:boolean}){
   return ()=>{release();window.removeEventListener('pagehide',leave);document.removeEventListener('visibilitychange',hide)}
  },[])
  const camera=mode==='camera',off=mode==='off'
- const state=stats.grip?stats.grip:stats.count?'Sem mão':camera?'Iniciando…':'Aguardando'
+ const state=stats.gesture||stats.grip||(stats.count?'Sem mão':camera?'Iniciando…':'Aguardando')
  return <aside className="hand-panel" aria-label="Rastreamento experimental" data-mode={mode} data-stats={JSON.stringify(stats)}>
   <div className="hand-head"><strong>{off?'RASTREAMENTO':camera?'● CÂMERA':'● SIMULAÇÃO'}</strong>
    {!off&&<button onClick={finish}>Parar</button>}
@@ -139,22 +136,12 @@ function TrackingDebug({simulate}:{simulate:boolean}){
      ['Inferência recente',camera?duration(stats.recentMs):'—'],['Até a resposta',camera?duration(stats.recentDelay):'—'],
      ['Motor',camera?backend+' · Worker':'Simulado'],['Perdas',stats.losses]
     ].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-    <div className="hand-bends" aria-label="Flexão dos dedos">
-     {['Polegar','Indicador','Médio','Anelar','Mínimo'].map((name,i)=>
-      <div key={name}>{name}<meter min="0" max="100" aria-label={name}
-       value={stats.bends[i]??0}/>{stats.bends.length?stats.bends[i]+'%':'—'}</div>)}
-    </div>
     <button disabled={!stats.grip} onClick={()=>handControls.source?.calibrate()}>Calibrar posição neutra</button>
-    <div className="hand-line">Calibrar dedos
-     {(['aberta','fechada'] as const).map(grip=><button key={grip} disabled={stats.grip!==grip}
-      onClick={()=>{if(handControls.source?.calibrateFingers(grip))setLimits({...limits,[grip]:true})}}>
-      {limits[grip]?'✓ ':''}{grip==='aberta'?'Aberta':'Fechada'}</button>)}
-    </div>
    </>}
-   {([['sensitivity','Sensibilidade',.2,2,.1],['smoothing','Suavização',0,.9,.01],['dead','Zona morta',0,.04,.001],['depth','Profundidade',0,1,.05]] as const).map(([key,name,min,max,step])=>
+   {([['sensitivity','Sensibilidade',.2,2,.1],['smoothing','Suavização',0,.9,.01],['dead','Zona morta',0,.04,.001]] as const).map(([key,name,min,max,step])=>
     <label key={key}>{name}<input type="range" min={min} max={max} step={step} defaultValue={config[key]}
      onChange={e=>{config[key]=e.target.valueAsNumber}}/></label>)}
   </div>
  </aside>
 }
-const initial={...empty,sceneDelay:null as number|null,fps:0,active:false,bends:[] as number[]}
+const initial={...empty,sceneDelay:null as number|null,fps:0,active:false,gesture:''}

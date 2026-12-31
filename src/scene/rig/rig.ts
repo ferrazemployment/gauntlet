@@ -5,7 +5,6 @@ import {brushedGold,type SocketLight} from './metal'
 import * as T from 'three'
 import manifest from '../manifest.json'
 import type {Machine} from '../../interaction/stateMachine'
-import type {Fingers} from '../../tracking/fingers'
 import {tierIndex} from '../../interaction/velocityTracker'
 import {smooth,spread} from '../animations/autoAssembly'
 import {gripProgress,mechanism,waveFlex,wristMotion} from '../animations/choreography'
@@ -46,7 +45,7 @@ export function buildRig(model:T.Group,aura:AuraUniforms,light:SocketLight,close
    joint.add(mesh);mesh.position.copy(pivot).negate()
    parent=joint;previous=pivot
    const grip=Number(closedAtStart)
-   return {joint,rest:joint.position.clone(),j,grip,from:grip,curl:grip,previousX:0,previousZ:0}
+   return {joint,rest:joint.position.clone(),j,grip,from:grip,previousX:0,previousZ:0}
   })
   const bend=id==='thumb'?undefined:bindFingerBends(parts,id,pivots,joints)
   return {id,joints,i,bend}
@@ -55,8 +54,7 @@ export function buildRig(model:T.Group,aura:AuraUniforms,light:SocketLight,close
  const adjustThumb=bindThumb(parts,manifest.digits[thumbIndex].pivots)
  let closing=closedAtStart
  let previousMotion:Machine['state']['motion']|undefined
- let following=false
- return (machine:Machine,dt:number,tracked?:Fingers)=>{
+ return (machine:Machine,dt:number)=>{
   const s=machine.state,elapsed=s.time-s.start,t=s.time-s.cycle
   const {zone,action,gain}=s.motion,sector=machine.angleSector
   const pulse=Math.sin(Math.PI*Math.min(1,elapsed/.88))**2
@@ -86,11 +84,8 @@ export function buildRig(model:T.Group,aura:AuraUniforms,light:SocketLight,close
    pivot.rotation.x=(id==='palm'?.21:id==='back'?-.17:0)*distance
    pivot.rotation.z=(id==='edge'?-.18:id==='back'?.12:0)*arc
   }
-  const follow=1-Math.exp(-dt*(tracked?32:18))
-  let settling=false
   for(const {id,joints,i,bend} of fingers){
    const thumb=id==='thumb'
-   const curls=tracked?.[id as keyof Fingers]
    const direct=zone==='finger:'+id
    for(const link of joints){
     const {joint,rest,j}=link
@@ -103,15 +98,7 @@ export function buildRig(model:T.Group,aura:AuraUniforms,light:SocketLight,close
     link.grip=T.MathUtils.lerp(link.from,Number(s.closed),gripProgress(gripTime,i,j,s.closed))
     const wave=action==='wave'?waveFlex(elapsed,s.view,i,j,gain):0
     const local=(direct&&action==='flex'?pulse:wave)*gain
-    const scripted=T.MathUtils.clamp(link.grip+(1-2*link.grip)*local*.68,0,1)
-    const desired=curls?.[j]??scripted
-    // New manual commands already blend from the last rendered angles.
-    // After losing the hand, settle back even when the motion didn't change.
-    if((curls||following&&!changed)&&Math.abs(desired-link.curl)>.002){
-     link.curl+=follow*(desired-link.curl)
-     settling=true
-    }else link.curl=desired
-    const flex=poseScale*link.curl
+    const flex=poseScale*T.MathUtils.clamp(link.grip+(1-2*link.grip)*local*.68,0,1)
     const {distance:k,arc}=mechanism(t,1.5+(2-j)*.9+i*.31)
     joint.position.copy(rest)
     joint.position.y+=k*(j===0?.16:.105)
@@ -124,7 +111,6 @@ export function buildRig(model:T.Group,aura:AuraUniforms,light:SocketLight,close
    bend?.(poseScale)
   }
   adjustThumb(fingers[thumbIndex].joints,poseScale)
-  following=!!tracked||settling
   closing=s.closed
   jewels.forEach(({mesh:gem,illuminate},i)=>{
    const spec=manifest.stones[i],active=s.focus===gem.name, k=spread(t,i*.14)

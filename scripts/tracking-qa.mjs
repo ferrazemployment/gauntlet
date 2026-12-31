@@ -5,8 +5,8 @@ process.env.PLAYWRIGHT_BROWSERS_PATH=resolve('.cache/browsers')
 process.env.TMPDIR=resolve('.cache/tmp')
 const {chromium}=await import('playwright')
 const browser=await chromium.launch({args:[...(process.platform==='darwin'?['--enable-gpu','--use-gl=angle','--use-angle=metal']:[]),'--disable-crash-reporter','--disable-breakpad','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
-const fingers=process.argv.includes('--fingers')
-const output=fingers?'reports/tracking/dedos/':process.argv.includes('--motion')?'reports/tracking/poc-01/movimento/':'reports/tracking/poc-01/'
+const gestures=process.argv.includes('--gestures')
+const output=gestures?'reports/tracking/gestos/':process.argv.includes('--motion')?'reports/tracking/poc-01/movimento/':'reports/tracking/poc-01/'
 mkdirSync(output,{recursive:true})
 const base=process.argv.includes('--before')
 const duration=Number(process.argv.find(v=>v.startsWith('--seconds='))?.split('=')[1]??10)
@@ -104,33 +104,16 @@ try{
   await p.keyboard.press('h')
   await click('Simular')
   await p.waitForFunction(()=>JSON.parse(document.querySelector('[data-stats]').dataset.stats).active)
-  if(fingers){
-   data.poses={}
-   const pose=async(name,test)=>{
-    await p.waitForFunction(test)
-    data.poses[name]=await panel.evaluate(el=>JSON.parse(el.dataset.stats).bends)
+  if(gestures){
+   data.actions=[]
+   for(const [action,name] of [['wave','onda'],['snap','estalo'],['close','punho']]){
+    await p.waitForFunction(expected=>JSON.parse(document.querySelector('canvas').dataset.telemetry).action===expected,action)
+    await p.waitForTimeout(action==='close'?600:420)
+    const state=await p.evaluate(()=>JSON.parse(document.querySelector('canvas').dataset.telemetry))
+    assert.equal(state.action,action)
+    data.actions.push({action,state:state.assembly,fps:state.fps})
     await p.screenshot({path:output+name+'.png'})
    }
-   await pose('indicador',()=>{
-    const {bends,active}=JSON.parse(document.querySelector('[data-stats]').dataset.stats)
-    return active&&bends[1]>70&&bends.every((v,i)=>i===1||v<10)
-   })
-   await pose('apontar',()=>{
-    const {bends,active}=JSON.parse(document.querySelector('[data-stats]').dataset.stats)
-    return active&&bends[1]<10&&bends.every((v,i)=>i===1||v>60)
-   })
-   await pose('punho',()=>{
-    const {bends,active,grip}=JSON.parse(document.querySelector('[data-stats]').dataset.stats)
-    return active&&grip==='fechada'&&bends.every(v=>v>75)
-   })
-   await click('Fechada')
-   await panel.getByText('✓ Fechada',{exact:true}).waitFor()
-   await pose('aberta',()=>{
-    const {active,grip,bends}=JSON.parse(document.querySelector('[data-stats]').dataset.stats)
-    return active&&grip==='aberta'&&bends.every(v=>v<10)
-   })
-   await click('Aberta')
-   await panel.getByText('✓ Aberta',{exact:true}).waitFor()
    await stop()
    await click('Simular')
   }
