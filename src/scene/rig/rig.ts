@@ -4,14 +4,15 @@ import type {AuraUniforms} from '../stones/aura'
 import {brushedGold,type SocketLight} from './metal'
 import * as T from 'three'
 import manifest from '../manifest.json'
+import type {HandPose} from '../../interaction/handPose'
 import type {Machine} from '../../interaction/stateMachine'
 import {tierIndex} from '../../interaction/velocityTracker'
 import {smooth,spread} from '../animations/autoAssembly'
 import {gripProgress,mechanism,waveFlex,wristMotion} from '../animations/choreography'
-import {articulation,snapPhases} from './poses'
+import {articulation,poseCurl,poseSplay,snapPhases} from './poses'
 import {gems} from '../stones/gems'
 
-export function buildRig(model:T.Group,aura:AuraUniforms,light:SocketLight,closedAtStart=false){
+export function buildRig(model:T.Group,aura:AuraUniforms,light:SocketLight,initialPose:HandPose='open'){
  const parts=new Map<string,T.Mesh>()
  model.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.name,o)})
  const source=parts.get('back')!.material as T.MeshStandardMaterial
@@ -44,21 +45,24 @@ export function buildRig(model:T.Group,aura:AuraUniforms,light:SocketLight,close
    const mesh=parts.get(id+'_'+j)!
    joint.add(mesh);mesh.position.copy(pivot).negate()
    parent=joint;previous=pivot
-   const grip=Number(closedAtStart)
-   return {joint,rest:joint.position.clone(),j,grip,from:grip,previousX:0,previousZ:0}
+   const grip=poseCurl[initialPose][i]
+   const splay=j===0?(poseSplay[initialPose]?.[i]??0):0
+   return {joint,rest:joint.position.clone(),j,grip,from:grip,splay,fromSplay:splay,previousX:0,previousZ:0}
   })
   const bend=id==='thumb'?undefined:bindFingerBends(parts,id,pivots,joints)
   return {id,joints,i,bend}
  })
  const thumbIndex=manifest.digits.findIndex(d=>d.id==='thumb')
  const adjustThumb=bindThumb(parts,manifest.digits[thumbIndex].pivots)
- let closing=closedAtStart
+ let previousPose=initialPose
  let previousMotion:Machine['state']['motion']|undefined
  return (machine:Machine,dt:number)=>{
   const s=machine.state,elapsed=s.time-s.start,t=s.time-s.cycle
   const {zone,action,gain}=s.motion,sector=machine.angleSector
   const pulse=Math.sin(Math.PI*Math.min(1,elapsed/.88))**2
   const energy=tierIndex(s.velocity)
+  const handPose=machine.handPose
+  const poseChanged=handPose!==previousPose
   const snap=snapPhases(action==='snap'?elapsed: -10)
   const unfold=spread(t,0)
   const poseScale=1-smooth(unfold*1.65)
@@ -87,15 +91,20 @@ export function buildRig(model:T.Group,aura:AuraUniforms,light:SocketLight,close
   for(const {id,joints,i,bend} of fingers){
    const thumb=id==='thumb'
    const direct=zone==='finger:'+id
+   const curl=poseCurl[handPose][i],splay=poseSplay[handPose]?.[i]??0
    for(const link of joints){
     const {joint,rest,j}=link
     if(changed){
      link.previousX=joint.rotation.x
      link.previousZ=joint.rotation.z
     }
-    if(s.closed!==closing)link.from=link.grip
-    const gripTime=s.time-s.gripStart
-    link.grip=T.MathUtils.lerp(link.from,Number(s.closed),gripProgress(gripTime,i,j,s.closed))
+    if(poseChanged){
+     link.from=link.grip
+     link.fromSplay=link.splay
+    }
+    const progress=gripProgress(s.time-s.gripStart,i,j,curl===1)
+    link.grip=T.MathUtils.lerp(link.from,curl,progress)
+    link.splay=T.MathUtils.lerp(link.fromSplay,j===0?splay:0,progress)
     const wave=action==='wave'?waveFlex(elapsed,s.view,i,j,gain):0
     const local=(direct&&action==='flex'?pulse:wave)*gain
     const flex=poseScale*T.MathUtils.clamp(link.grip+(1-2*link.grip)*local*.68,0,1)
@@ -106,12 +115,12 @@ export function buildRig(model:T.Group,aura:AuraUniforms,light:SocketLight,close
     joint.position.z+=k*(thumb?-.09:.044)+arc*(thumb?-.025:.021)
     const pose=articulation(i,j,flex,snap.weight,snap.strike)
     joint.rotation.set(T.MathUtils.lerp(link.previousX,pose.x-.13*arc,blend),
-     (i-2)*.055*k,T.MathUtils.lerp(link.previousZ,pose.z+k*(1.5-i)*.046,blend))
+     (i-2)*.055*k,T.MathUtils.lerp(link.previousZ,pose.z+link.splay*poseScale+k*(1.5-i)*.046,blend))
    }
    bend?.(poseScale)
   }
   adjustThumb(fingers[thumbIndex].joints,poseScale)
-  closing=s.closed
+  previousPose=handPose
   jewels.forEach(({mesh:gem,illuminate},i)=>{
    const spec=manifest.stones[i],active=s.focus===gem.name, k=spread(t,i*.14)
    const wave=action==='wave'?Math.sin(Math.PI*smooth((elapsed-i*.12)/.58)):0

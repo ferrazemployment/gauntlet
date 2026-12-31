@@ -1,0 +1,100 @@
+{
+  "antes": {
+    "cpuUmaMãoSemDetecção": {
+      "fps": 60.001500037500946,
+      "p1": 59.52380952380888,
+      "frameMs": 16.666249999999998,
+      "triangles": 62283,
+      "drawCalls": 35,
+      "dpr": 1,
+      "hz": 20.016012814069008,
+      "steadyMs": 24.995192371881924,
+      "steadyDelay": 25.27788452918713,
+      "discarded": 0,
+      "withHand": 0,
+      "withoutHand": 104
+    },
+    "cpuDuasMãosSemDetecção": {
+      "fps": 60.00150003750092,
+      "p1": 59.52380952380566,
+      "frameMs": 16.666250000000005,
+      "triangles": 62283,
+      "drawCalls": 35,
+      "dpr": 1,
+      "hz": 19.996000803653203,
+      "steadyMs": 24.558333264456856,
+      "steadyDelay": 24.876851956049602,
+      "discarded": 0,
+      "withHand": 0,
+      "withoutHand": 108
+    },
+    "capturouComAberturaParcial": false,
+    "joia": "stone:power",
+    "sobreviveuÀOscilação": false,
+    "simulação": {
+      "fps": 60.00300015000751,
+      "p1": 59.52380952380888,
+      "frameMs": 16.66583333333333,
+      "triangles": 62283,
+      "drawCalls": 35,
+      "dpr": 1,
+      "hz": 20.03205127057048,
+      "steadyMs": 0,
+      "steadyDelay": 0.6964071839155551,
+      "discarded": 0,
+      "withHand": 167,
+      "withoutHand": 0
+    }
+  },
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+  "depois": {
+    "cpuUmaMãoSemDetecção": {
+      "fps": 60.003000150007495,
+      "p1": 59.52380952380888,
+      "frameMs": 16.665833333333335,
+      "triangles": 62283,
+      "drawCalls": 35,
+      "dpr": 1,
+      "hz": 19.956096591305453,
+      "steadyMs": 24.151851852734882,
+      "steadyDelay": 24.444444453274762,
+      "discarded": 0,
+      "withHand": 0,
+      "withoutHand": 108
+    },
+    "cpuDuasMãosSemDetecção": {
+      "fps": 60.001500037500946,
+      "p1": 59.52380952380566,
+      "frameMs": 16.666249999999998,
+      "triangles": 62283,
+      "drawCalls": 35,
+      "dpr": 1,
+      "hz": 19.99200318728557,
+      "steadyMs": 24.036111111994142,
+      "steadyDelay": 24.330555611186558,
+      "discarded": 0,
+      "withHand": 0,
+      "withoutHand": 108
+    },
+    "esquerdaPrimeiroAtivaPinça": true,
+    "capturouComAberturaParcial": true,
+    "joia": "stone:mind",
+    "sobreviveuÀOscilação": true,
+    "sobreviveuÀPerdaBreve": true,
+    "simulação": {
+      "fps": 58.82525956645783,
+      "p1": 59.52380952380888,
+      "frameMs": 16.9995,
+      "triangles": 62283,
+      "drawCalls": 35,
+      "dpr": 1,
+      "hz": 20.036064920678797,
+      "steadyMs": 0,
+      "steadyDelay": 0.5807017778095446,
+      "discarded": 0,
+      "withHand": 57,
+      "withoutHand": 0
+    },
+    "encaixouComAberturaIntencional": true
+  }
+}

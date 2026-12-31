@@ -1,11 +1,14 @@
 import {resolve} from 'node:path'
-import {writeFileSync} from 'node:fs'
+import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 process.env.PLAYWRIGHT_BROWSERS_PATH=resolve('.cache/browsers')
 process.env.TMPDIR=resolve('.cache/tmp')
 const {chromium}=await import('playwright')
 const browser=await chromium.launch({args:[...(process.platform==='darwin'?['--enable-gpu','--use-gl=angle','--use-angle=metal']:[]),'--disable-crash-reporter','--disable-breakpad','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
-const output='reports/tracking/poc-01/'
+const gestures=process.argv.includes('--gestures')
+const turn=process.argv.includes('--turn')
+const output=turn?'reports/tracking/giro/':gestures?'reports/tracking/gestos/':process.argv.includes('--motion')?'reports/tracking/poc-01/movimento/':'reports/tracking/poc-01/'
+mkdirSync(output,{recursive:true})
 const base=process.argv.includes('--before')
 const duration=Number(process.argv.find(v=>v.startsWith('--seconds='))?.split('=')[1]??10)
 const data={duration,external:[],errors:[]}
@@ -102,6 +105,33 @@ try{
   await p.keyboard.press('h')
   await click('Simular')
   await p.waitForFunction(()=>JSON.parse(document.querySelector('[data-stats]').dataset.stats).active)
+  if(turn){
+   data.turn=[]
+   for(const [angle,name] of [[180,'palma'],[-90,'perfil'],[0,'dorso'],[180,'retorno']]){
+    const frame=await p.waitForFunction(expected=>{
+     const {angle,sector,fps,action}=JSON.parse(document.querySelector('canvas').dataset.telemetry)
+     if(Math.abs((angle-expected+540)%360-180)<7)return {angle,sector,fps,action}
+    },angle,{timeout:11000})
+    data.turn.push(await frame.jsonValue())
+    if(name!=='retorno')await p.screenshot({path:output+name+'.png',style:'.hand-panel { visibility: hidden }'})
+   }
+   assert.deepEqual(data.turn.map(x=>x.sector),['Palma','Polegar','Dorso','Palma'])
+   await stop()
+   await click('Simular')
+  }
+  if(gestures){
+   data.actions=[]
+   for(const [action,name] of [['wave','onda'],['snap','estalo'],['close','punho']]){
+    await p.waitForFunction(expected=>JSON.parse(document.querySelector('canvas').dataset.telemetry).action===expected,action)
+    await p.waitForTimeout(action==='close'?600:420)
+    const state=await p.evaluate(()=>JSON.parse(document.querySelector('canvas').dataset.telemetry))
+    assert.equal(state.action,action)
+    data.actions.push({action,state:state.assembly,fps:state.fps})
+    await p.screenshot({path:output+name+'.png'})
+   }
+   await stop()
+   await click('Simular')
+  }
   data.mock=await measure(5)
   await click('Calibrar posição neutra')
   await p.keyboard.press('f')
@@ -110,12 +140,13 @@ try{
   await p.keyboard.press('c')
   await p.waitForFunction(()=>JSON.parse(document.querySelector('[data-stats]').dataset.stats).grip==='fechada')
   await p.waitForTimeout(470)
-  await p.screenshot({path:output+'simulacao.png'})
+  if(!turn)await p.screenshot({path:output+'simulacao.png'})
   assert.equal(await p.evaluate(()=>window.streams.length),0)
   assert(!requests.some(x=>/worker|wasm|vision|task$/i.test(x)))
   await p.waitForFunction(()=>JSON.parse(document.querySelector('[data-stats]').dataset.stats).losses===1)
   await p.waitForFunction(()=>JSON.parse(document.querySelector('[data-stats]').dataset.stats).grip==='aberta')
   await stop()
+  assert.equal(await panel.getByRole('status').count(),0)
   for(const backend of ['CPU','GPU']){
    await panel.getByLabel('Processador').selectOption(backend)
    await click('Ativar câmera')
@@ -123,9 +154,17 @@ try{
    const error=await panel.locator('[role=alert]').allTextContents()
    if(error.length){data.errors.push(...error);console.error(error);continue}
    data[backend]=await measure(duration)
-   assert(data[backend].tracking.count>8)
+   const {tracking}=data[backend]
+   assert(tracking.count>8)
+   assert.equal(tracking.withHand,0)
+   assert(tracking.withoutHand>0&&tracking.withoutHandMs>0)
+   assert.equal(await panel.getByRole('status').count(),0)
    console.log(backend,data[backend])
    await stop()
+   const summary=await panel.getByRole('status').innerText()
+   assert.match(summary,/Com mão —/)
+   assert.match(summary,/Sem mão [\d.]+ ms/)
+   if(!turn&&backend==='CPU')await panel.screenshot({path:output+'resumo.png'})
   }
   await click('Fechar e desligar')
   assert.equal(await panel.count(),0)

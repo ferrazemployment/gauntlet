@@ -50,6 +50,21 @@ export function TutorialModal({ close }: { close: () => void }) {
           Solte-a sobre a luz. Para retirá-la,
           puxe-a para fora do encaixe e solte. Esc cancela o gesto e R devolve todas à órbita.
         </p>
+        {import.meta.env.VITE_TRACKING !== "0" && (
+          <>
+            <p className="mb-4 text-sm leading-relaxed text-stone-300">
+              Pressione H e ative a câmera. Com a mão direita, gire a manopla ou
+              faça uma pose fixa. Estenda o indicador e o médio para Vitória.
+              Para Rock, estenda o indicador e o mindinho, com o polegar recolhido
+              ou aberto. Abra a mão para voltar à pose aberta.
+            </p>
+            <p className="mb-4 text-sm leading-relaxed text-stone-300">
+              Mire a joia com a ponta de um dedo da mão esquerda por 1,5 segundo.
+              A órbita desacelera durante a mira. Para soltar, faça a mesma pausa no
+              soquete iluminado ou no alvo Voltar à órbita.
+            </p>
+          </>
+        )}
         {gestures.map(([n, what, how]) => (
           <div
             key={what}

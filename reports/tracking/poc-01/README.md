@@ -1,5 +1,7 @@
 # PoC 01 · Uma mão na MANOPLA
 
+**Atualização posterior à PoC.** O usuário confirmou que a câmera física funcionou tanto na Web quanto no avatar do MacBook com vídeo integrado. A avaliação foi qualitativa. O relato e os testes de suavização estão no [acompanhamento da movimentação](movimento/README.md). As medições originais abaixo usaram entradas simuladas.
+
 **🟡 GO COM RESSALVAS.** A integração é viável para continuar a avaliação. O modelo local funciona simultaneamente com a cena, e a simulação movimenta e fecha a manopla. A decisão de avançar depende de validar a câmera física, a precisão e a latência percebida com uma mão real. Na Web, a GPU ultrapassou o orçamento de memória. Mantive a CPU como padrão.
 
 ![Punho fechado com o esqueleto simulado no painel](punho.png)

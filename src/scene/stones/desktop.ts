@@ -1,6 +1,6 @@
 import type {SocketLight} from '../rig/metal'
 import * as T from 'three'
-import type {Machine} from '../../interaction/stateMachine'
+import type {Machine,StoneZone,Zone} from '../../interaction/stateMachine'
 import manifest from '../manifest.json'
 import type {Jewel} from './gems'
 import {trails} from './trails'
@@ -9,7 +9,7 @@ import {orbit,orbitRadius,isNear} from './orbit'
 const {damp,clamp}=T.MathUtils
 const front=new T.Vector3(0,0,1)
 const specs=manifest.stones.map(s=>({
- ...s,zone:'stone:'+s.id,center:new T.Vector3().fromArray(s.position),
+ ...s,zone:`stone:${s.id}` as StoneZone,center:new T.Vector3().fromArray(s.position),
  rotation:new T.Quaternion().setFromUnitVectors(front,new T.Vector3().fromArray(s.normal).normalize())
 }))
 
@@ -50,8 +50,21 @@ export function desktopStones(model:T.Group,root:T.Group,camera:T.PerspectiveCam
  const orbitWorld=wake.points.matrixWorld
  const frame={matrix:orbitWorld.elements,x:0,y:0,focal:0,distance:0}
  const target={x:0,y:0,radius:0,zone:''}
- const near=(x:number,y:number)=>target.zone===m.held?.zone&&isNear(x,y,target.x,target.y,target.radius)
- function update(jewels:Jewel[],dt:number,width:number,height:number,left:number,top:number){
+ const near=(x:number,y:number,margin=0)=>target.zone===m.held?.zone&&isNear(x,y,target.x,target.y,target.radius+margin)
+ const projections=specs.map(({zone})=>({zone,x:0,y:0,radius:0,visible:undefined as boolean|undefined}))
+ function pick(x:number,y:number,hit:(x:number,y:number)=>Zone){
+  let closest:typeof projections[number]|undefined
+  let distance=Infinity
+  for(const candidate of projections){
+   if(!candidate.radius)continue
+   const gap=Math.hypot(x-candidate.x,y-candidate.y)
+   if(gap>candidate.radius+(m.aimedStone===candidate.zone?12:0)||gap>=distance)continue
+   candidate.visible??=hit(candidate.x,candidate.y)===candidate.zone
+   if(candidate.visible){closest=candidate;distance=gap}
+  }
+  if(closest)return {zone:closest.zone,distance}
+ }
+ function update(jewels:Jewel[],dt:number,width:number,height:number,left:number,top:number,aiming=false){
   const s=m.state
   inverse.copy(model.matrixWorld).invert()
   rotation.copy(root.quaternion).invert()
@@ -125,6 +138,17 @@ export function desktopStones(model:T.Group,root:T.Group,camera:T.PerspectiveCam
     scale.lerp(motion.scale,1-motion.blend)
     q.slerp(motion.rot,1-motion.blend)
    }
+   const projected=projections[i]
+   projected.visible=undefined
+   projected.radius=0
+   if(aiming&&!grabbed&&m.assembly==='locked'){
+    const pixels=focal/(camera.position.z-pos.z)
+    local.copy(pos).project(camera)
+    projected.x=left+(local.x+1)*width*.5
+    projected.y=top+(1-local.y)*height*.5
+    projected.radius=clamp(scale.y*pixels+12,23,36)
+   }
+   if(m.aimedStone===spec.zone)illuminate(s.time,1.3)
    motion.last.copy(pos)
    motion.rot.copy(q)
    motion.scale.copy(scale)
@@ -134,5 +158,5 @@ export function desktopStones(model:T.Group,root:T.Group,camera:T.PerspectiveCam
   }
   wake.update(s.orbitTime,radius,motions,!!document.documentElement.dataset.economy,s.time)
  }
- return {update,near,frame}
+ return {update,near,pick,frame}
 }

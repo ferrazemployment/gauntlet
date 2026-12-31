@@ -1,0 +1,47 @@
+{
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+  "cpuUmaMãoSemDetecção": {
+    "fps": 58.10420780799028,
+    "p1": 20,
+    "frameMs": 17.21045751633987,
+    "triangles": 62283,
+    "drawCalls": 35,
+    "dpr": 1,
+    "hz": 20,
+    "steadyMs": 23.559459428529482,
+    "steadyDelay": 23.832432540687353,
+    "discarded": 0,
+    "withHand": 0,
+    "withoutHand": 37
+  },
+  "cpuDuasMãosSemDetecção": {
+    "fps": 60.00150003750093,
+    "p1": 59.52380952380888,
+    "frameMs": 16.66625,
+    "triangles": 62283,
+    "drawCalls": 35,
+    "dpr": 1,
+    "hz": 20.004000815424927,
+    "steadyMs": 23.053846053588085,
+    "steadyDelay": 23.325641130789734,
+    "discarded": 0,
+    "withHand": 0,
+    "withoutHand": 39
+  },
+  "simulaçãoCaptura": {
+    "fps": 60.003000150007495,
+    "p1": 59.52380952380888,
+    "frameMs": 16.665833333333335,
+    "triangles": 62283,
+    "drawCalls": 35,
+    "dpr": 1,
+    "hz": 19.97602876928698,
+    "steadyMs": 0,
+    "steadyDelay": 0.48378383791124496,
+    "discarded": 0,
+    "withHand": 37,
+    "withoutHand": 0
+  },
+  "joia": "stone:space",
+  "simulaçãoPerdaCancela": true
+}
