@@ -12,7 +12,7 @@ const browser=await chromium.launch({args:[...graphics,'--disable-crash-reporter
 const metrics={},errors=[]
 try{
 for(const [name,target,width,height] of [['web','web-desktop',1360,860],['mobile','mobile',390,844],['avatar','tauri-avatar',396,600]]){
- const p=await browser.newPage({viewport:{width,height}})
+ const p=await browser.newPage({viewport:{width,height},hasTouch:name==='mobile'})
  p.on('pageerror',e=>{errors.push(e.message);console.error(e)})
  p.on('console',e=>{if(e.type()==='error')console.log(e.text().slice(0,350))})
  const dir=resolve('dist',target)
@@ -50,7 +50,26 @@ for(const [name,target,width,height] of [['web','web-desktop',1360,860],['mobile
  await snap(name,name==='avatar')
  const initial=await state()
  if(name==='web'){
-  assert.equal(await p.getByRole('button',{name:'Teclado e mouse',exact:true}).count(),1)
+  const guide=p.getByRole('button',{name:'Teclado e mouse',exact:true})
+  const waitPose=pose=>p.waitForFunction(expected=>
+   JSON.parse(document.querySelector('canvas').dataset.telemetry).handPose===expected,pose)
+  for(const [key,pose,label] of [
+   ['7','victory','Vitória'],
+   ['8','horns','Rock com polegar dobrado'],
+   ['9','horns-thumb','Rock com polegar aberto']
+  ]){
+   await guide.click()
+   await p.getByRole('dialog').getByRole('button',{name:label,exact:true}).click()
+   await p.waitForSelector('dialog[open]',{state:'hidden'})
+   await waitPose(pose)
+   await p.keyboard.press(key)
+   await waitPose('open')
+   await p.keyboard.press(key)
+   await waitPose(pose)
+   await guide.click()
+   await p.getByRole('dialog').getByRole('button',{name:label,exact:true}).click()
+   await waitPose('open')
+  }
   await p.keyboard.press('s')
   await p.keyboard.press('a')
   await p.waitForFunction(()=>JSON.parse(document.querySelector('canvas').dataset.telemetry).assembly==='disassembling')
@@ -81,8 +100,20 @@ for(const [name,target,width,height] of [['web','web-desktop',1360,860],['mobile
    await p.waitForTimeout(450);await snap('palma')
  }
  if(name==='mobile'){
-   await p.getByRole('button',{name:'Espaço cósmico'}).click()
-   assert.equal(await p.locator('button').getAttribute('aria-pressed'),'false')
+   const cosmic=p.getByRole('button',{name:'Espaço cósmico'})
+   assert.equal(await cosmic.getAttribute('aria-pressed'),'true')
+   await cosmic.tap()
+   assert.equal(await cosmic.getAttribute('aria-pressed'),'false')
+   await p.keyboard.press('s')
+   const before=await state()
+   const input=await p.context().newCDPSession(p)
+   await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:110,y:height/2}]})
+   await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:220,y:height/2}]})
+   await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+   await p.waitForFunction(angle=>{
+     const current=JSON.parse(document.querySelector('canvas').dataset.telemetry).angle
+     return Math.abs((current-angle+540)%360-180)>30
+   },before.angle)
  }
  await p.keyboard.press('r')
  await p.waitForFunction(()=>JSON.parse(document.querySelector('canvas').dataset.telemetry).frames>=65)
